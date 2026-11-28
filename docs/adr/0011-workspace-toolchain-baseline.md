@@ -40,3 +40,7 @@ Phase P1 verified the concrete toolchain versions for the monorepo against autho
 
 - Not tracking `typescript@latest` for tooling delays native-compiler speedups in the monorepo (negligible at current package size).
 - A narrow Node.js `engines` range excludes Node 22 contributors until P23 verifies broader support.
+
+## P3 Update
+
+The TypeScript `6.0.3` pin is no longer limited to monorepo tooling: [ADR-0013](./0013-code-quality-toolchain-and-typescript-6-pin.md) applies the same exact version to the base template and generated apps because typescript-eslint (type-aware linting) does not support TypeScript 7. The `~6.0.3` range in the workspace catalog became the exact version `6.0.3`. This ADR's other decisions (Node.js, pnpm, tsup) are unchanged.

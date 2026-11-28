@@ -40,7 +40,9 @@ All commits and squash-merge PR titles must follow [Conventional Commits](https:
 ```
 
 ### Allowed Types
-`feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `chore`, `ci`, `build`, `revert`.
+`feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `chore`, `ci`, `build`, `style`, `revert`.
+
+Commitlint (`@commitlint/config-conventional` with this type list and a 72-character header limit) validates every commit message through the `commit-msg` hook, and CI validates the PR title. `style` is for formatting-only changes that do not affect behavior. See [Engineering Standards §7](./engineering-standards.md#7-code-quality-tooling) for hook behavior and bypassing with `HUSKY=0`.
 
 ### Recommended Scopes
 `architecture`, `workspace`, `base`, `ui`, `api`, `auth`, `rbac`, `query`, `forms`, `i18n`, `seo`, `testing`, `docker`, `modules`, `profiles`, `generator`, `cli`, `release`, `deps`.
@@ -66,7 +68,40 @@ chore(deps): update dependencies
 
 1. **No Direct Commits to `main`:** All changes—including documentation and solo-maintainer phases—flow through a Pull Request targeting `main`.
 2. **Pull Request Template:** Every PR completes `.github/pull_request_template.md`, documenting the roadmap phase, scope boundaries, architectural alignment, and executed verification steps.
-3. **Required CI Gates:** Once CI workflows are introduced (P3+), lint, type-check, test, and build checks must pass before merging. **Never bypass failing required checks.**
+3. **Required CI Gates:** Format, lint, architecture, type-check, and build checks (see [CI Quality Gates](#4-ci-quality-gates)) must pass before merging. The `test` gate joins them when the testing infrastructure exists. **Never bypass failing required checks.**
 4. **Solo-Maintainer Review Policy:** Because this repository may be maintained by a single principal engineer, GitHub branch protection **must not** require an external second human reviewer approval that would deadlock solo merges—automated CI status checks, PR self-review, and conversation resolution serve as the merge gates.
 5. **Squash Merge Strategy:** Merge pull requests into `main` using **Squash and Merge** with a clean Conventional Commit title so `main` maintains a linear, atomic history (one clean commit per phase or cohesive unit of work).
 6. **Branch Hygiene:** Automatically delete feature/phase branches immediately after merging into `main`.
+
+---
+
+## 4. CI Quality Gates
+
+Git hooks are developer conveniences and can be skipped; **the GitHub Actions workflow (`.github/workflows/ci.yml`) runs every required check independently**, with read-only permissions, pinned Node.js (`.node-version`) and pnpm (`packageManager`), no publishing credentials, no `continue-on-error`, and `HUSKY=0` so hooks are never installed in CI.
+
+### Job `Quality gates`
+
+Steps run in dependency order and stop at the first failure:
+
+1. Materialize the playground from `templates/base` (plain `node`, before install).
+2. `pnpm install --frozen-lockfile`.
+3. `pnpm run format:check` (Prettier: workspace and template).
+4. `pnpm run lint` (ESLint: workspace and template, `--max-warnings 0`).
+5. `pnpm run check:architecture` (workspace dependency direction, template boundary fixtures, workspace import fixtures, Commitlint fixtures).
+6. `pnpm run typecheck`.
+7. `pnpm run build`.
+8. `pnpm run smoke:cli` (built CLIs: `--help`, `--version`, unknown option).
+9. On pull requests: the PR title is validated as a Conventional Commit.
+
+### Job `Standalone template`
+
+Runs `node scripts/validate-standalone-template.mjs`: installs a copy of `templates/base` outside the repository and verifies lint, format, type-check, build, architecture rules, the absence of workspace dependencies, Git hook lifecycle edge cases, and staged-file/commit-message hook behavior in a temporary Git repository.
+
+### Branch protection
+
+Mark these status checks as **required** on `main` (names are the job names above):
+
+- `Quality gates`
+- `Standalone template`
+
+Per the solo-maintainer policy, do not require an external approving review. Remote workflow execution has not been verified from a local environment; confirm the first run on GitHub before enabling the required checks.

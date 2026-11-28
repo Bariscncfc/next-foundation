@@ -12,13 +12,17 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Git hooks are a local convenience; CI runs every check itself and never installs them.
+  HUSKY: "0"
+
 jobs:
+  # Required status check: "Quality gates".
   verify:
-    name: Typecheck and build
+    name: Quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,8 +45,60 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Format check (Prettier)
+        run: pnpm run format:check
+
+      - name: Lint (ESLint)
+        run: pnpm run lint
+
+      # Workspace dependency direction, template architecture rules, and Commitlint fixtures.
+      - name: Architecture validation
+        run: pnpm run check:architecture
+
       - name: Typecheck
-        run: pnpm typecheck
+        run: pnpm run typecheck
 
       - name: Build
-        run: pnpm build
+        run: pnpm run build
+
+      - name: CLI smoke tests
+        run: pnpm run smoke:cli
+
+      # Pull requests are squash-merged: the PR title becomes the commit message on main.
+      - name: Validate PR title (Conventional Commits)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+
+  # Required status check: "Standalone template". Proves templates/base works outside the monorepo.
+  standalone-template:
+    name: Standalone template
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      # The validation installs a copy of the template outside the repository, where Corepack has no
+      # `packageManager` field to read, so the pnpm version is pinned explicitly (keep in sync).
+      - name: Enable Corepack with the pinned pnpm version
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
+
+      - name: Configure Git identity for the temporary validation repository
+        run: |
+          git config --global user.email "ci@example.invalid"
+          git config --global user.name "CI"
+
+      # The script removes CI and HUSKY from its own child environments to test the real hook lifecycle.
+      - name: Validate the template as a standalone application
+        run: node scripts/validate-standalone-template.mjs

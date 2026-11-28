@@ -36,7 +36,9 @@ function main(args: readonly string[]): number {
     return 0;
   }
 
-  process.stderr.write(`${NAME}: unknown option or command "${first}"\nRun "${NAME} --help" for usage.\n`);
+  process.stderr.write(
+    `${NAME}: unknown option or command "${first}"\nRun "${NAME} --help" for usage.\n`,
+  );
   return 2;
 }
 

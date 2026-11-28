@@ -41,7 +41,7 @@ Verified on Node.js `24.15.0` with pnpm `12.23.0`, against npm registry metadata
 | :--- | :--- | :--- |
 | `next` | `16.4.6` | Latest stable (`latest` dist-tag); `engines.node >=20.9.0`; peers `react`/`react-dom` `^18.2.0 \|\| ^19.0.0`. Turbopack is the default for `dev` and `build`. |
 | `react`, `react-dom` | `19.3.1` | Latest stable; satisfies the Next.js peer range. |
-| `typescript` | `^7.0.2` | Latest stable. `next build` type-checks through the TypeScript 7 native CLI and fails on type errors (verified with an intentional error). The monorepo tooling pin `~6.0.3` ([ADR-0011](./0011-workspace-toolchain-baseline.md)) does not apply to generated apps. TypeScript 7 does not load language-service plugins, so the `next` plugin entry in `tsconfig.json` is inert in editors. |
+| `typescript` | ~~`^7.0.2`~~ → `6.0.3` (P3) | **Superseded in P3 by [ADR-0013](./0013-code-quality-toolchain-and-typescript-6-pin.md):** pinned to `6.0.3` because typescript-eslint does not support TypeScript 7. The P2 record follows. Latest stable at P2. `next build` type-checks through the TypeScript 7 native CLI and fails on type errors (verified with an intentional error). The monorepo tooling pin `~6.0.3` ([ADR-0011](./0011-workspace-toolchain-baseline.md)) does not apply to generated apps. TypeScript 7 does not load language-service plugins, so the `next` plugin entry in `tsconfig.json` is inert in editors. |
 | `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` | CSS-first configuration (`@import "tailwindcss"`, `@theme inline`) via `postcss.config.mjs`; utilities verified in production CSS output. |
 | `zod` | `^4.6.7` | Environment validation (`z.url({ protocol })`, `safeParse`). |
 | `server-only` | `^0.0.1` | Importing a `server-only` module from a Client Component fails `next build` (verified). |
@@ -53,3 +53,7 @@ Additional findings:
 - `next typegen` generates route types without a full build; the template's `typecheck` script runs `next typegen && tsc --noEmit` so standalone type-checking works on a fresh checkout.
 - `next dev` writes a managed `AGENTS.md` block when it detects an AI coding agent (`agentRules`, enabled by default). The template keeps the default and does not ship the file.
 - `NODE_ENV` is forced and inlined by Next.js during `next build`, so a non-standard value only produces a warning; it cannot fail the server environment schema in practice.
+
+## P3 Update
+
+The `typescript` row above was superseded in P3: generated apps pin TypeScript `6.0.3` exactly, the `next` language-service plugin is active in editors again, and the TypeScript 7 limitations listed above remain the reason for the future upgrade conditions in [ADR-0013](./0013-code-quality-toolchain-and-typescript-6-pin.md).

@@ -52,7 +52,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Intentional cross-feature import violation fails ESLint; `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` execute cleanly locally and in CI.
 - **Expected branch:** `chore/p3-code-quality`
 - **Explicit out-of-scope items:** Design system components, Playwright E2E, Storybook, CLI packages.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Delivered ESLint 9 flat config (type-aware typescript-eslint, `eslint-plugin-boundaries`, `import/no-cycle`, server/client import rule), `simple-import-sort`, Prettier (+ Tailwind plugin), Husky + lint-staged + Commitlint with a never-failing `prepare`, editor settings, root and template scripts, extended GitHub Actions CI, and `node:test` fixture suites proving positive and negative cases. **Deviations from the original scope:** the Vitest smoke runner and `pnpm test` are **not** delivered (no fake test scripts; the testing infrastructure belongs to `P13`), and the GitLab CI reference template is deferred to `P15` (DevOps & Deployment); the acceptance criterion for `pnpm test` therefore does not apply. **TypeScript is pinned to `6.0.3`** (supersedes the P2 TypeScript 7.0.2 choice) because typescript-eslint does not support TypeScript 7: [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md). Branch was `feat/p3-code-quality` per the P3 task instead of `chore/p3-code-quality`.
 
 ---
 

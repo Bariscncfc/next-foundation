@@ -1,0 +1,315 @@
+// ESLint flat configuration for this application. It is self-contained: every plugin it uses is a
+// devDependency of this project, and it never references a monorepo or an unpublished package.
+//
+// Responsibilities (in order):
+//   1. Next.js, React, React Hooks, accessibility, and Core Web Vitals rules (eslint-config-next).
+//   2. Type-aware TypeScript rules through typescript-eslint's project service.
+//   3. Architecture boundaries (eslint-plugin-boundaries, import/no-cycle, server/client guard).
+//   4. Import ordering (eslint-plugin-simple-import-sort).
+//   5. Formatting compatibility (eslint-config-prettier, last). Prettier runs as its own tool.
+import { createRequire } from "node:module";
+import path from "node:path";
+
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier/flat";
+import boundaries from "eslint-plugin-boundaries";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import tseslint from "typescript-eslint";
+
+const require = createRequire(import.meta.url);
+// The TypeScript import resolver that eslint-config-next already registers (same absolute path, so
+// the settings below extend its entry instead of adding a second resolver).
+const typescriptResolver = createRequire(require.resolve("eslint-config-next")).resolve(
+  "eslint-import-resolver-typescript",
+);
+
+const sourceFiles = ["**/*.{ts,tsx,mts,cts}"];
+const scriptFiles = ["**/*.{js,jsx,mjs,cjs}"];
+
+/**
+ * Elements of the architecture documented in docs/architecture/application-architecture.md.
+ * Each element is a folder under `src/`; patterns are anchored at the project root.
+ */
+const elements = [
+  { type: "app", pattern: "src/app" },
+  { type: "feature", pattern: "src/features/*", capture: ["feature"] },
+  { type: "ui", pattern: "src/components/ui" },
+  { type: "shared", pattern: "src/components/shared" },
+  { type: "services", pattern: "src/services" },
+  { type: "stores", pattern: "src/stores" },
+  { type: "hooks", pattern: "src/hooks" },
+  { type: "providers", pattern: "src/providers" },
+  { type: "i18n", pattern: "src/i18n" },
+  { type: "lib", pattern: "src/lib" },
+  { type: "config", pattern: "src/config" },
+  { type: "types", pattern: "src/types" },
+  { type: "utils", pattern: "src/utils" },
+  { type: "styles", pattern: "src/styles" },
+].map((element) => ({ ...element, partialMatch: false }));
+
+/** The only files other layers may import from a feature (its public API). */
+const featurePublicEntries = ["index.{ts,tsx}", "server.{ts,tsx}"];
+
+const toElements = (...types) => ({ to: { element: { type: types } } });
+
+const boundaryPolicies = [
+  {
+    from: { element: { type: "app" } },
+    allow: [
+      {
+        to: { element: { type: "feature", fileInternalPath: featurePublicEntries } },
+      },
+      toElements(
+        "ui",
+        "shared",
+        "providers",
+        "services",
+        "i18n",
+        "lib",
+        "config",
+        "types",
+        "utils",
+        "styles",
+      ),
+    ],
+  },
+  {
+    // A feature may import its own internals (same element, not evaluated) and shared layers.
+    from: { element: { type: "feature" } },
+    allow: toElements(
+      "ui",
+      "shared",
+      "services",
+      "stores",
+      "hooks",
+      "i18n",
+      "lib",
+      "config",
+      "types",
+      "utils",
+      "styles",
+    ),
+  },
+  {
+    from: { element: { type: "shared" } },
+    allow: toElements("ui", "hooks", "i18n", "lib", "config", "types", "utils"),
+  },
+  {
+    from: { element: { type: "ui" } },
+    allow: toElements("types", "utils"),
+  },
+  {
+    from: { element: { type: ["services", "stores", "hooks", "i18n"] } },
+    allow: toElements("lib", "config", "types", "utils"),
+  },
+  {
+    // Composes the provider tree, so it may use the shared layers beneath it.
+    from: { element: { type: "providers" } },
+    allow: toElements(
+      "ui",
+      "shared",
+      "services",
+      "stores",
+      "hooks",
+      "i18n",
+      "lib",
+      "config",
+      "types",
+      "utils",
+    ),
+  },
+  {
+    from: { element: { type: "lib" } },
+    allow: toElements("config", "types", "utils"),
+  },
+  {
+    from: { element: { type: "utils" } },
+    allow: toElements("config", "types"),
+  },
+  {
+    from: { element: { type: "config" } },
+    allow: toElements("types", "utils"),
+  },
+  // Cross-feature imports are never allowed, even through public entry points (a feature's own
+  // files are internal dependencies and are not evaluated). To permit a specific public contract,
+  // add an explicit `allow` policy for it after this entry (the last matching policy wins).
+  {
+    from: { element: { type: "feature" } },
+    disallow: { to: { element: { type: "feature" } } },
+    message:
+      "Features must not import other features. Compose them in src/app/, use URL state, or promote a minimal shared contract.",
+  },
+];
+
+/** Static detection of server-only imports in files that start with the "use client" directive. */
+const serverModuleSource =
+  /(?:^server-only$|\.server(?:\.[cm]?[jt]sx?)?$|\/server(?:\.[cm]?[jt]sx?)?$)/;
+
+const noServerImportsInClient = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      serverImport:
+        'Client Component imports server-only module "{{ source }}". Pass data through props from a Server Component instead.',
+    },
+  },
+  create(context) {
+    let isClientModule = false;
+
+    /** @param {import("estree").Node & { source?: { value?: unknown } | null }} node */
+    const check = (node) => {
+      const source = node.source?.value;
+      if (isClientModule && typeof source === "string" && serverModuleSource.test(source)) {
+        context.report({ node, messageId: "serverImport", data: { source } });
+      }
+    };
+
+    return {
+      Program(program) {
+        isClientModule = program.body.some(
+          (statement) =>
+            statement.type === "ExpressionStatement" && statement.directive === "use client",
+        );
+      },
+      ImportDeclaration(node) {
+        if (node.importKind !== "type") check(node);
+      },
+      ExportNamedDeclaration(node) {
+        if (node.exportKind !== "type") check(node);
+      },
+      ExportAllDeclaration(node) {
+        if (node.exportKind !== "type") check(node);
+      },
+      ImportExpression: check,
+    };
+  },
+};
+
+export default defineConfig([
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+
+  // 1. Next.js, React, React Hooks, jsx-a11y (subset), and Core Web Vitals.
+  ...nextVitals,
+  ...nextTypescript,
+
+  // 2. Type-aware TypeScript rules (typescript-eslint project service, no hand-written project list).
+  {
+    files: sourceFiles,
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrors: "all",
+          caughtErrorsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { prefer: "type-imports", fixStyle: "separate-type-imports" },
+      ],
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/no-unnecessary-type-assertion": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/only-throw-error": "error",
+      "@typescript-eslint/prefer-promise-reject-errors": "error",
+      "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
+      // Justified exception: Next.js requires route handlers, Server Actions, and async Server
+      // Components to be `async` even when they do not await. TypeScript already checks the types.
+      "@typescript-eslint/require-await": "off",
+    },
+  },
+
+  // Plain JavaScript and config files are outside tsconfig.json: skip rules that need type information.
+  {
+    files: scriptFiles,
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+
+  // Hooks and accessibility violations are bugs, not suggestions.
+  {
+    files: [...sourceFiles, ...scriptFiles],
+    rules: {
+      "react-hooks/exhaustive-deps": "error",
+      "jsx-a11y/alt-text": ["error", { elements: ["img"], img: ["Image"] }],
+      "jsx-a11y/aria-props": "error",
+      "jsx-a11y/aria-proptypes": "error",
+      "jsx-a11y/aria-unsupported-elements": "error",
+      "jsx-a11y/role-has-required-aria-props": "error",
+      "jsx-a11y/role-supports-aria-props": "error",
+      "import/no-anonymous-default-export": "error",
+    },
+  },
+
+  // 3. Architecture boundaries (see docs/architecture/application-architecture.md, section 3).
+  {
+    files: ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    plugins: {
+      boundaries,
+      local: { rules: { "no-server-imports-in-client": noServerImportsInClient } },
+    },
+    settings: {
+      // Anchor element patterns to this project, not to the directory ESLint was started from
+      // (editors and parent workspaces run ESLint from other working directories).
+      "boundaries/root-path": import.meta.dirname,
+      "boundaries/elements": elements,
+      // Resolve the `@/*` alias from this project's tsconfig.json regardless of the working
+      // directory; otherwise aliased imports stay unresolved and are silently not checked.
+      "import/resolver": {
+        [typescriptResolver]: {
+          alwaysTryTypes: true,
+          project: path.join(import.meta.dirname, "tsconfig.json"),
+        },
+      },
+    },
+    rules: {
+      "boundaries/dependencies": ["error", { default: "disallow", policies: boundaryPolicies }],
+      // Circular imports cause initialization-order bugs. `import type` cycles are erased at compile
+      // time and are ignored by the rule.
+      "import/no-cycle": "error",
+      "local/no-server-imports-in-client": "error",
+    },
+  },
+
+  // 4. Import ordering. Side-effect imports first (their order is preserved), then Node.js built-ins,
+  // external packages, the `@/` alias, relative imports, and finally stylesheets.
+  {
+    files: [...sourceFiles, ...scriptFiles],
+    plugins: { "simple-import-sort": simpleImportSort },
+    rules: {
+      "simple-import-sort/imports": [
+        "error",
+        {
+          groups: [
+            ["^\\u0000(?!.*\\.s?css$)"],
+            ["^node:"],
+            ["^@?\\w"],
+            ["^@/"],
+            ["^\\."],
+            ["^.+\\.s?css$"],
+          ],
+        },
+      ],
+      "simple-import-sort/exports": "error",
+    },
+  },
+
+  // 5. Formatting compatibility. Must stay last.
+  prettier,
+]);

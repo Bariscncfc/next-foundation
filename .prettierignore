@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules
+dist
+.next
+out
+build
+coverage
+.husky/_
+
+# Generated: apps/playground is materialized from templates/base and checked by its own scripts.
+# templates/base is formatted with its own Prettier config (Tailwind plugin) through that copy.
+apps/playground
+templates/base
+
+# Intentionally invalid inputs for the quality-tooling test suites
+quality-fixtures/cases
+
+# Lockfiles are written by the package manager
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Markdown (docs, ADRs, changesets) is authored by hand and is not reformatted
+*.md

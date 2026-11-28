@@ -80,7 +80,7 @@ Dependencies are **opt-in by module**. A generated project installs only the pac
 | :--- | :--- | :--- | :--- |
 | **Next.js** | `16.x` (App Router) | Full-stack React framework | Always (`base`) |
 | **React & React DOM** | Compatible with selected Next.js `16.x` release | UI runtime (Server & Client Components) | Always (`base`) |
-| **TypeScript** | Latest stable (`strict: true`) for generated apps; monorepo tooling pinned to `~6.0.3` ([ADR-0011](../adr/0011-workspace-toolchain-baseline.md)) | Static type safety | Always (`base`) |
+| **TypeScript** | Exactly `6.0.3` (`strict: true`) for generated apps and the monorepo; TypeScript 7 is a future conditional upgrade ([ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) | Static type safety | Always (`base`) |
 | **Tailwind CSS** | `v4` | CSS-first utility styling & design tokens | Always (`base`) |
 | **shadcn/ui** | Compatible with Tailwind v4 / Radix primitives | Owned accessible UI component primitives | Core UI (`ui`) |
 | **Lucide React** | Latest compatible | Tree-shakeable icon library | Core UI (`ui`) |
@@ -103,7 +103,7 @@ Dependencies are **opt-in by module**. A generated project installs only the pac
 
 | Technology | Module / Scope | Role |
 | :--- | :--- | :--- |
-| **ESLint & Prettier** | `base` | Static analysis, architectural import boundary rules, deterministic formatting |
+| **ESLint & Prettier** | `base` | Static analysis (ESLint 9 flat config, typescript-eslint type-aware rules), architectural import boundary rules, deterministic formatting; Husky, lint-staged, and Commitlint enforce them locally ([ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) |
 | **Husky & lint-staged** | `base` (optional skip in CI) | Pre-commit quality gates |
 | **Vitest & React Testing Library** | `testing` | Fast unit and behavioral component testing |
 | **Playwright** | `testing` | Cross-browser end-to-end testing |

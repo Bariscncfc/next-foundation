@@ -7,7 +7,8 @@ const capabilities = [
   },
   {
     title: "Server Components first",
-    description: "Pages render on the server by default and ship no client JavaScript unless needed.",
+    description:
+      "Pages render on the server by default and ship no client JavaScript unless needed.",
   },
   {
     title: "Strict TypeScript",

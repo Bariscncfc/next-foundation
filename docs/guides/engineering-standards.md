@@ -103,3 +103,82 @@ Classify every piece of state into exactly one owner ([ADR-0006](../adr/0006-ser
    - Configure `@next/bundle-analyzer` script support so engineers can inspect server and client chunk graphs.
    - Establish baseline client JS budgets during P12 to catch accidental barrel-import bloat (e.g., importing entire icon packs or locale bundles).
 5. **Core Web Vitals Targets:** Architect templates and layouts to meet healthy CWV thresholds out of the box: **LCP < 2.5s**, **INP < 200ms**, **CLS < 0.1**.
+
+---
+
+## 7. Code Quality Tooling
+
+Quality is enforced by tools, not by review comments. Two toolchains exist, deliberately separate ([ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)):
+
+| | Monorepo tooling | Standalone application tooling |
+| :--- | :--- | :--- |
+| Applies to | `packages/*`, `scripts/`, root config files | `templates/base`, the generated `apps/playground`, every generated project |
+| ESLint | Root `eslint.config.mjs` composing `@next-foundation/config/eslint` | `templates/base/eslint.config.mjs` (self-contained) |
+| Prettier | Root `prettier.config.mjs` → `@next-foundation/config/prettier` | `templates/base/prettier.config.mjs` (+ Tailwind class sorting) |
+| Hooks | Root `.husky/`, `lint-staged.config.mjs`, `commitlint.config.mjs` | Same files, inside the template |
+| Depends on workspace packages | Yes (`@next-foundation/config`) | **Never** |
+
+The playground is not linted or formatted by the root tooling (that would check the same code twice); it is validated through its own scripts, which are the template's scripts.
+
+### Scripts
+
+| Root command | Behavior |
+| :--- | :--- |
+| `pnpm lint` | ESLint over the workspace (`eslint .`), then over the template through the playground (`--max-warnings 0`) |
+| `pnpm lint:fix` | Same scopes with `--fix` |
+| `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
+| `pnpm typecheck` | `tsc --noEmit` per package; the playground runs `next typegen && tsc --noEmit` |
+| `pnpm check:architecture` | Workspace dependency direction + fixture suites (template boundaries, workspace imports, Commitlint) |
+| `pnpm build` / `pnpm smoke:cli` | Production builds, then CLI `--help`/`--version` smoke tests |
+| `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `smoke:cli`; stops at the first failure |
+| `pnpm validate:standalone` | Installs a copy of the template outside the repository and runs every gate and hook scenario (network required; not part of `check`) |
+
+`lint:template`, `format:check`, and the other template-scoped commands need the playground: run `pnpm playground:materialize` and `pnpm install` first (they fail loudly otherwise). Standalone apps have `lint`, `lint:fix`, `format`, `format:check`, `typecheck`, `build`, and `check` (`format:check` → `lint` → `typecheck` → `build`). There is no `test` script until the testing infrastructure exists.
+
+### ESLint
+
+- **Flat config only.** The ESLint CLI is used directly; `next lint` does not exist in Next.js 16.
+- **Next.js application rules:** `eslint-config-next` (React, React Hooks, Next.js, Core Web Vitals, accessibility subset, TypeScript). `react-hooks/rules-of-hooks`, `exhaustive-deps`, and the accessibility rules are errors.
+- **Type-aware TypeScript rules** (typescript-eslint `recommendedTypeChecked` through `parserOptions.projectService`): `no-explicit-any`, `no-unused-vars` (underscore-prefixed names ignored), `no-floating-promises`, `no-misused-promises`, `await-thenable`, `no-unnecessary-type-assertion`, `no-non-null-assertion`, `consistent-type-imports`, `only-throw-error`, `prefer-promise-reject-errors`, `use-unknown-in-catch-callback-variable`, and the `no-unsafe-*` family. They apply to TypeScript source only; `.js`/`.mjs` config files are linted without type information. TypeScript itself keeps checking types; no rule duplicates a compiler check.
+- **Severity:** violations are errors. Warnings are not used as a signal; the `lint` scripts pass `--max-warnings 0`, so inherited warnings also fail.
+- **Documented exceptions:** `@typescript-eslint/require-await` is off in the template because Next.js requires `async` route handlers, Server Actions, and Server Components without `await`. Any other suppression needs an inline justification next to the disable comment. Never disable a rule globally to make existing code pass.
+- **Architecture rules:** see [Automated Enforcement](../architecture/application-architecture.md#automated-enforcement-p3).
+
+### Imports
+
+`simple-import-sort` is the only import sorter. Groups, separated by one blank line: (1) side-effect imports (their relative order is preserved), (2) `node:` built-ins, (3) external packages, (4) the `@/` alias, (5) relative imports, (6) stylesheets (`*.css`). `import type` statements sort inside their group next to value imports from the same source. Use `import type` for type-only imports (`consistent-type-imports`). Do not add barrel files.
+
+### Formatting
+
+Prettier owns formatting; ESLint only disables conflicting rules (`eslint-config-prettier`, last in the config) and never runs Prettier. Conventions: double quotes (matches documented examples and existing code), semicolons, 2 spaces, trailing commas everywhere, LF line endings, print width 100, final newline (also in `.editorconfig`). The template additionally sorts Tailwind CSS v4 classes (`prettier-plugin-tailwindcss`, `cn`/`clsx`/`cva` calls included). Markdown, lockfiles, build output, and generated files are not formatted.
+
+### Git hooks and commit messages
+
+Hooks are a convenience; **CI runs every check independently** ([Git Workflow](./git-workflow.md#4-ci-quality-gates)).
+
+- **`pre-commit`:** `lint-staged` runs ESLint (`--fix --max-warnings 0`) and Prettier on staged files only. It does not type-check or build, and it preserves unstaged changes. In the monorepo, staged `templates/base` files are formatted with the playground's Prettier setup (the template's plugins live there); template ESLint runs in `pnpm lint` and CI.
+- **`commit-msg`:** Commitlint validates [Conventional Commits](./git-workflow.md#2-commit-message-conventions) (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`, `style`, `revert`; header ≤ 72 characters).
+- **Lifecycle:** `npm|pnpm|yarn install` runs `prepare` → `scripts/prepare-hooks.mjs` → Husky. The script never fails an install: it skips silently with `HUSKY=0` or `CI`, and prints a one-line reason when there is no `.git` directory, no `git` binary, or Husky is not installed (for example `--omit=dev`). After `git init`, run `npm run prepare` (or reinstall) to enable hooks. Bypass for a single command with `HUSKY=0 git commit ...`.
+- Hook files are plain `sh` scripts in `.husky/`; Husky puts `node_modules/.bin` on `PATH`, so they work with any package manager.
+
+### Editor setup
+
+`.editorconfig` and `.vscode/settings.json` / `extensions.json` (ESLint, Prettier, Tailwind CSS IntelliSense, EditorConfig) are provided in the monorepo and in the template: Prettier as default formatter with format on save, ESLint fixes on save, the workspace TypeScript SDK, and LF endings. No machine-specific paths or personal preferences.
+
+### Resolving common failures
+
+| Symptom | Fix |
+| :--- | :--- |
+| `boundaries/dependencies`: no policy allowing dependencies from `X` to `Y` | Import through the allowed layer or the feature's `index.ts`; compose features in `src/app/`; promote a minimal shared contract. Do not disable the rule. |
+| `import/no-cycle` | Move the shared symbol to a lower layer or a `types/` module; use `import type` for type-only references. |
+| `local/no-server-imports-in-client` | Fetch on the server and pass serializable props, or move the logic into a Server Action. |
+| `@typescript-eslint/no-floating-promises` | `await` the promise, return it, `.catch()` it, or mark intent with `void promise`. |
+| `@typescript-eslint/no-misused-promises` | Do not pass async functions where `void` callbacks or conditions are expected; wrap in a handler that calls `void fn()` and handles errors. |
+| `@typescript-eslint/no-unsafe-*` | Parse untrusted data as `unknown` and narrow with Zod or a type guard instead of using `any`. |
+| `simple-import-sort/imports` / formatting | `pnpm lint:fix` and `pnpm format`. |
+| Hook did not run | Hooks need a Git repository: run `npm run prepare`; check `git config core.hooksPath` and that `HUSKY=0` is not set. |
+| `pnpm lint:template` finds no project | Run `pnpm playground:materialize && pnpm install`. |
+
+### Known limitations
+
+Static analysis cannot prove architecture: see the [limitations list](../architecture/application-architecture.md#automated-enforcement-p3). The TypeScript and ESLint version constraints and the conditions for moving to TypeScript 7 and ESLint 10 are in [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md).
