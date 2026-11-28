@@ -12,6 +12,10 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | ESLint (flat config) / typescript-eslint | `^9.39.5` / `^8.74.0` |
 | Prettier (+ Tailwind class sorting) | `^3.10.1` |
 | Tailwind CSS (PostCSS plugin) | `^4.3.5` |
+| shadcn/ui (Radix primitives, `radix-ui`) | CLI `^4.23.1` / `^1.8.1` |
+| class-variance-authority / clsx / tailwind-merge | `^0.7.1` / `^2.1.1` / `^3.7.1` |
+| lucide-react (icons) / sonner (toasts) | `^1.82.0` / `^2.0.8` |
+| next-themes (light/dark/system) | `^0.4.6` |
 | Zod (environment validation) | `^4.6.7` |
 | Node.js | `>=24.11.0` |
 
@@ -49,12 +53,21 @@ src/
 │   ├── global-error.tsx  # Root error boundary with its own <html>/<body>
 │   ├── not-found.tsx     # 404 page
 │   └── icon.svg          # App icon (favicon)
+├── components/
+│   ├── ui/               # shadcn/ui primitives (owned source; edit freely)
+│   └── shared/
+│       └── theme-switcher.tsx  # Light / Dark / System menu (Client Component)
 ├── config/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
 │   └── parse-env.ts      # Shared Zod validation helper
-└── styles/
-    └── globals.css       # Tailwind CSS entry point and base styles
+├── providers/
+│   └── theme-provider.tsx  # next-themes provider (Client Component)
+├── styles/
+│   └── globals.css       # Tailwind CSS entry point, design tokens, base styles
+└── utils/
+    └── cn.ts             # cn(): clsx + tailwind-merge
+components.json           # shadcn/ui configuration
 ```
 
 Import from `src/` with the `@/*` alias, for example `import { serverEnv } from "@/config/env.server"`.
@@ -73,9 +86,18 @@ Everything is self-contained and uses only published packages:
 
 - **Server Components by default.** Add `"use client"` only to small interactive leaf components.
 - **Server secrets** are read only in modules that start with `import "server-only"`, so importing them from client code fails the build.
-- **Styling** uses Tailwind CSS v4 with CSS-first configuration in `src/styles/globals.css`. `--background` and `--foreground` follow the user's light or dark color-scheme preference.
-- **Fonts** use the system font stack (Tailwind's default `font-sans`), so builds never download fonts. Add `next/font` when the design calls for a custom typeface.
+- **Styling** uses Tailwind CSS v4 with CSS-first configuration in `src/styles/globals.css`. Use semantic token utilities (`bg-primary`, `text-muted-foreground`, `border-input`) instead of palette colors.
+- **Fonts** use the system font stack (Tailwind's default `font-sans`), so builds never download fonts. Add `next/font` when the design calls for a custom typeface and point `--font-sans` (or `--font-heading`) at it.
 - **AI agent rules.** When `next dev` detects an AI coding agent it writes a managed block to `AGENTS.md`. Commit the file, or set `agentRules: false` in `next.config.ts` to opt out.
+
+## Design system and theme
+
+- **Components** are [shadcn/ui](https://ui.shadcn.com) primitives on Radix in `src/components/ui/`: Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Skeleton, Sonner, Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Variants use `cva`; merge classes with `cn` from `@/utils/cn`.
+- **Tokens** are OKLCH CSS variables in `globals.css` (`:root` for light, `.dark` for dark): `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `success`, `warning`, `info` (each with a `-foreground` pair), `border`, `input`, `ring`, and `radius`. Rebrand by changing the values, not the names, and keep WCAG AA contrast (4.5:1 for text, 3:1 for `input` and `ring`) in both themes.
+- **Theme:** `ThemeProvider` (next-themes) applies light, dark, or the system preference before first paint and remembers the choice. `<html suppressHydrationWarning>` covers only the class and `color-scheme` it sets. UI primitives never import `next-themes`; they follow the theme through the tokens. To drop theming, delete the provider and switcher, remove them and `suppressHydrationWarning` from the layout and page, and uninstall `next-themes`.
+- **Toasts:** a single `<Toaster />` is mounted in the root layout. Call `toast.success()`, `toast.error()`, `toast.warning()`, or `toast.info()` from `sonner` in Client Components.
+- **Adding components:** `pnpm exec shadcn add <name>` (uses the installed `shadcn` dev dependency), then change the generated `import { cn } from "cn"` to `@/utils/cn` and run `pnpm remove cn` (ESLint reports it until you do), then `pnpm lint:fix && pnpm format`.
+- **Accessibility:** label every control, set `aria-invalid` and `aria-describedby` on invalid fields, give icon-only buttons an `aria-label`, and pair status colors with text or an icon. Animations are disabled when the operating system requests reduced motion.
 
 ## Environment variables
 

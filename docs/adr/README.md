@@ -30,11 +30,12 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0011](./0011-workspace-toolchain-baseline.md) | Workspace Toolchain Baseline (Node.js, pnpm, TypeScript, tsup) | Accepted |
 | [ADR-0012](./0012-generated-playground-from-base-template.md) | Generated Playground Derived from the Canonical Base Template | Accepted (Verified in P2) |
 | [ADR-0013](./0013-code-quality-toolchain-and-typescript-6-pin.md) | Code Quality Toolchain and TypeScript 6.0 Pin | Accepted (Verified in P3) |
+| [ADR-0014](./0014-design-tokens-shadcn-and-theming.md) | Design Tokens, shadcn/ui Primitives, and Theming | Accepted (Verified in P4) |
 
 ---
 
 ## Authoring Rules
 
-1. Number new ADRs sequentially (`0014-<kebab-title>.md`) and add them to the index table above.
+1. Number new ADRs sequentially (`0015-<kebab-title>.md`) and add them to the index table above.
 2. Include all required sections: **Status**, **Context**, **Decision**, **Alternatives Considered**, **Consequences**, and **Trade-offs**.
 3. Never silently rewrite historical decisions—when an architecture evolves, mark the old ADR `Superseded` and record the new context in a fresh ADR.

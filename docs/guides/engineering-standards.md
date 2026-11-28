@@ -89,6 +89,7 @@ Classify every piece of state into exactly one owner ([ADR-0006](../adr/0006-ser
    - Validation errors link via `aria-describedby` and set `aria-invalid="true"`, announcing actionable remediation text rather than color changes alone.
 5. **Responsive & Dark Mode Ready:** Build mobile-first responsive layouts (`320px` through desktop ultrawide) and verify every UI primitive under both light and dark tokens without hydration flash.
 6. **Consistent Component Variants:** Define component variants declaratively (e.g., `class-variance-authority` / `cva`) and merge caller overrides cleanly via `cn()` (`clsx` + `tailwind-merge`).
+7. **Template Design System (P4):** Use the semantic token utilities (`bg-primary`, `text-muted-foreground`, `border-input`, `text-success`, ...) instead of palette colors in components; import `cn` from `@/utils/cn`; keep `src/components/ui/` free of `next-themes` and app or feature imports; give icon-only buttons an `aria-label`; use toasts only for action outcomes. Token values must keep the contrast contract tested by `quality-fixtures/design-tokens.test.mjs`. Full guide: [Design System & Theme Guide](./design-system.md).
 
 ---
 
@@ -175,6 +176,8 @@ Hooks are a convenience; **CI runs every check independently** ([Git Workflow](.
 | `@typescript-eslint/no-floating-promises` | `await` the promise, return it, `.catch()` it, or mark intent with `void promise`. |
 | `@typescript-eslint/no-misused-promises` | Do not pass async functions where `void` callbacks or conditions are expected; wrap in a handler that calls `void fn()` and handles errors. |
 | `@typescript-eslint/no-unsafe-*` | Parse untrusted data as `unknown` and narrow with Zod or a type guard instead of using `any`. |
+| `no-restricted-imports`: `cn` package (after `shadcn add`) | Change the import to `@/utils/cn` and remove the `cn` dependency ([Design System Guide §3](./design-system.md#3-adding-a-component)). |
+| `no-restricted-imports`: `next-themes` in `src/components/ui/` | Style with semantic tokens (they follow the active theme) or accept a prop; read the theme in `components/shared` or app code. |
 | `simple-import-sort/imports` / formatting | `pnpm lint:fix` and `pnpm format`. |
 | Hook did not run | Hooks need a Git repository: run `npm run prepare`; check `git config core.hooksPath` and that `HUSKY=0` is not set. |
 | `pnpm lint:template` finds no project | Run `pnpm playground:materialize && pnpm install`. |

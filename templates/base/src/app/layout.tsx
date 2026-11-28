@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { clientEnv } from "@/config/env.client";
+import { ThemeProvider } from "@/providers/theme-provider";
 
 import "@/styles/globals.css";
 
@@ -17,14 +20,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning (this element's own attributes only): next-themes sets the theme
+    // class and color-scheme style on <html> before React hydrates, so they differ from the
+    // server HTML by design. Mismatches anywhere else still surface as errors.
+    <html lang="en" suppressHydrationWarning>
       {/*
         suppressHydrationWarning applies only to this element's own attributes, not its children.
         Browser extensions (for example, ones that inject `cz-shortcut-listen`) modify <body>
         before React hydrates. Mismatches in page content still surface as errors.
       */}
       <body className="min-h-dvh" suppressHydrationWarning>
-        {children}
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ThemeProvider>
+        <Toaster />
       </body>
     </html>
   );

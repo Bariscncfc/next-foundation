@@ -68,7 +68,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Components meet keyboard/focus-visible/contrast standards in light and dark modes; no hydration mismatch warnings; clean module boundary documented.
 - **Expected branch:** `feat/p4-design-system`
 - **Explicit out-of-scope items:** Full dashboard/marketing page shells, complex `React Hook Form` wrappers, data tables, Storybook setup.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Delivered `components.json` (shadcn 4, style `radix-vega`, RSC, CSS variables, Lucide), 26 primitives in `src/components/ui/` (the scope list plus Toggle, Toggle Group, Textarea, Checkbox, Radio Group, Switch, Select, Avatar, Separator, Alert Dialog, Sheet, Popover, Tooltip, Tabs, Alert, Sonner, Scroll Area, Accordion), OKLCH semantic tokens including `success`/`warning`/`info`, `src/utils/cn.ts`, `ThemeProvider` + `ThemeSwitcher`, a root `Toaster`, and a reduced-motion rule. Upstream token values that failed WCAG AA were adjusted; `quality-fixtures/design-tokens.test.mjs` enforces contrast in both themes. ESLint rejects the `cn` package (the shadcn registry ignores the `utils` alias) and `next-themes` inside `components/ui`. The `ui`/`theme` boundary was verified by building a standalone copy without the theme files and dependency. The showcase lives in the new add-only `playground-overlay/` and never ships. `pnpm validate:standalone` now also starts the production server and checks the home page, the absence of the showcase, and the shadcn paths. **Deviation:** component unit/a11y smoke tests are deferred to `P13` (no test runner exists yet); P4 validation used the token contrast test, lint fixtures, and browser checks listed in the [Design System Guide](../guides/design-system.md#9-accessibility). Decisions: [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md).
 
 ### P5 — Layouts & Shared Components
 - **Phase identifier:** `P5`

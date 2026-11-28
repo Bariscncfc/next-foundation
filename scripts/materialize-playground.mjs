@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-// Materializes apps/playground from the canonical templates/base template.
+// Materializes apps/playground from the canonical templates/base template, then adds the
+// playground-only files from playground-overlay/ (for example the design system showcase).
+// Overlay files may only add new paths: replacing a template file is an error, so templates/base
+// stays the single source of truth for everything generated applications receive.
 //
 // Usage: node scripts/materialize-playground.mjs [--force]
 //
@@ -24,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const templateDir = path.join(repoRoot, "templates", "base");
+const overlayDir = path.join(repoRoot, "playground-overlay");
 const playgroundDir = path.join(repoRoot, "apps", "playground");
 const manifestName = ".materialized.json";
 const playgroundPackageName = "@next-foundation/playground";
@@ -106,9 +110,9 @@ function hash(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-function renderFile(relativePath) {
-  const content = readFileSync(path.join(templateDir, ...relativePath.split("/")));
-  if (relativePath !== "package.json") return content;
+function renderFile(relativePath, sourceDir = templateDir) {
+  const content = readFileSync(path.join(sourceDir, ...relativePath.split("/")));
+  if (sourceDir !== templateDir || relativePath !== "package.json") return content;
 
   const manifest = JSON.parse(content.toString("utf8"));
   manifest.name = playgroundPackageName;
@@ -164,6 +168,19 @@ function main(args) {
   const desired = new Map(
     listFiles(templateDir, { allowSymlinks: false }).map((p) => [p, renderFile(p)]),
   );
+  const overlayFiles = existsSync(overlayDir)
+    ? listFiles(overlayDir, { allowSymlinks: false })
+    : [];
+  const collisions = overlayFiles.filter((relativePath) => desired.has(relativePath));
+  if (collisions.length > 0) {
+    throw new Error(
+      `playground-overlay must only add files; these paths also exist in templates/base:\n` +
+        collisions.map((p) => `  - ${p}`).join("\n"),
+    );
+  }
+  for (const relativePath of overlayFiles) {
+    desired.set(relativePath, renderFile(relativePath, overlayDir));
+  }
   const existing = existsSync(playgroundDir)
     ? listFiles(playgroundDir, { allowSymlinks: true })
     : [];
@@ -236,11 +253,16 @@ function main(args) {
   removeEmptyDirectories("");
   writeFileSync(
     path.join(playgroundDir, manifestName),
-    `${JSON.stringify({ source: "templates/base", files: manifestFiles }, null, 2)}\n`,
+    `${JSON.stringify(
+      { source: "templates/base", overlay: "playground-overlay", files: manifestFiles },
+      null,
+      2,
+    )}\n`,
   );
 
   process.stdout.write(
-    `apps/playground materialized from templates/base: ` +
+    `apps/playground materialized from templates/base` +
+      ` (+ ${overlayFiles.length} playground-overlay file(s)): ` +
       `${stats.created} created, ${stats.updated} updated, ${stats.removed} removed, ${stats.unchanged} unchanged.\n`,
   );
   return 0;

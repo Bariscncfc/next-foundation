@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 import "@/styles/globals.css";
 
 type GlobalErrorProps = {
@@ -14,21 +16,17 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
         <title>Something went wrong | Next Foundation</title>
         <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-start justify-center gap-4 px-6 py-16">
           <h1 className="text-3xl font-semibold tracking-tight">Something went wrong</h1>
-          <p role="alert" className="text-foreground/75">
+          <p role="alert" className="text-muted-foreground">
             The application failed to load. Please try again.
           </p>
           {error.digest ? (
-            <p className="text-sm text-foreground/75">
+            <p className="text-sm text-muted-foreground">
               Reference: <code className="font-mono">{error.digest}</code>
             </p>
           ) : null}
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-md bg-foreground px-4 py-2 font-medium text-background hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-4"
-          >
+          <Button type="button" onClick={retry}>
             Try again
-          </button>
+          </Button>
         </main>
       </body>
     </html>
