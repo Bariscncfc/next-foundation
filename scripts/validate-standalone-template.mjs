@@ -162,12 +162,14 @@ async function checkProductionServer() {
       `status ${home.status}\n${html.slice(0, 500)}`,
     );
 
-    const showcase = await fetch(`${origin}/design-system`);
-    record(
-      "playground-only /design-system route is not served",
-      showcase.status === 404,
-      `status ${showcase.status}`,
-    );
+    for (const route of ["/design-system", "/showcase", "/showcase/dashboard"]) {
+      const response = await fetch(`${origin}${route}`);
+      record(
+        `playground-only ${route} route is not served`,
+        response.status === 404,
+        `status ${response.status}`,
+      );
+    }
   } finally {
     server.kill("SIGTERM");
   }
@@ -279,8 +281,9 @@ async function main() {
 
   // ---------------------------------------------------------------- design system
   record(
-    "playground-only design system showcase is absent",
+    "playground-only design system and layout showcases are absent",
     !existsSync(path.join(appDir, "src/app/design-system")) &&
+      !existsSync(path.join(appDir, "src/app/showcase")) &&
       !existsSync(path.join(appDir, "playground-overlay")),
   );
 

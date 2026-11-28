@@ -11,12 +11,12 @@ How the design system in `templates/base` is built, customized, and extended. It
 | `components.json` | shadcn/ui configuration (style `radix-vega`, RSC, TypeScript, CSS variables, Lucide icons) | — |
 | `src/styles/globals.css` | Semantic design tokens (light and dark), Tailwind CSS v4 theme mapping, base styles, reduced-motion rule | — |
 | `src/utils/cn.ts` | `cn()`: `clsx` + `tailwind-merge` | Both |
-| `src/components/ui/` | 26 shadcn/ui primitives (list below), owned source code | Mixed; interactive primitives are Client Components |
+| `src/components/ui/` | 29 shadcn/ui primitives (list below), owned source code | Mixed; interactive primitives are Client Components |
 | `src/providers/theme-provider.tsx` | `next-themes` provider (light, dark, system) | Client |
 | `src/components/shared/theme-switcher.tsx` | Accessible theme menu (Light / Dark / System) | Client |
 | `src/app/layout.tsx` | Mounts `ThemeProvider`, `TooltipProvider`, and the root `Toaster` | Server |
 
-**Primitives:** Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Skeleton, Sonner (toaster), Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Only what the template needs is installed; add more on demand (section 3).
+**Primitives:** Accordion, Alert, Alert Dialog, Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Collapsible, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Sidebar, Skeleton, Sonner (toaster), Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Breadcrumb, Collapsible, and Sidebar were added in P5 for the layouts ([Layouts Guide](./layouts.md)); `sidebar.tsx` carries documented local changes in its header. Only what the template needs is installed; add more on demand (section 3).
 
 **Dependencies** (all published, stable):
 
@@ -65,10 +65,11 @@ Tokens are CSS custom properties in OKLCH, defined on `:root` (light) and `.dark
 | Neutral | `muted`, `muted-foreground` | Subdued surfaces and secondary text |
 | Feedback | `destructive`, `success`, `warning`, `info` (+ `-foreground`) | Solid surfaces use the `-foreground` pair; the base color is also legible as text on `background` and `card` |
 | Lines | `border`, `input`, `ring` | Dividers, form-control outlines, focus rings |
+| Sidebar | `sidebar`, `sidebar-primary`, `sidebar-accent` (+ `-foreground`), `sidebar-border`, `sidebar-ring` | Dashboard sidebar surface, brand mark, hover/active items (P5) |
 | Shape | `radius` | Base radius; `rounded-sm` … `rounded-4xl` are derived from it |
 | Type | `font-heading` (Tailwind `--font-heading`) | Heading family; defaults to the body family |
 
-**Contrast contract** (enforced by `quality-fixtures/design-tokens.test.mjs`, part of `pnpm check:architecture`): every `-foreground` on its surface, `muted-foreground` on `background`/`muted`/`card`, and each feedback color as text on `background`, `card`, and its own 10–30% tint reach **4.5:1**; `input`, `ring`, the 50% focus halo, and `primary` reach **3:1** against `background` and `card`. Both themes are checked. The upstream shadcn neutral values were adjusted where they failed (`muted-foreground`, `destructive`, `input`, `ring`).
+**Contrast contract** (enforced by `quality-fixtures/design-tokens.test.mjs`, part of `pnpm check:architecture`): every `-foreground` on its surface, `muted-foreground` on `background`/`muted`/`card`, and each feedback color as text on `background`, `card`, and its own 10–30% tint reach **4.5:1**; `input`, `ring`, the 50% focus halo, and `primary` reach **3:1** against `background` and `card`. Sidebar pairs, `sidebar-foreground/70` (group labels), and `sidebar-ring` on `sidebar` and `sidebar-accent` are checked the same way. Both themes are checked. The upstream shadcn neutral values were adjusted where they failed (`muted-foreground`, `destructive`, `input`, `ring`).
 
 ### Rebranding
 
@@ -150,5 +151,5 @@ Toward the P16 module system ([Module System](../architecture/module-system.md))
 
 - The shadcn CLI rewrites `cn` imports to the `cn` package (section 3); the manual fix is enforced by lint.
 - `shadcn` is a dev dependency because `globals.css` imports `shadcn/tailwind.css`; removing it requires inlining that file.
-- Charts and sidebar tokens from the upstream preset are not included; add them with the components that need them.
+- Chart tokens from the upstream preset are not included; add them with the components that need them. Sidebar tokens were added in P5.
 - Validation scope is listed in section 9.

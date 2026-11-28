@@ -5,7 +5,7 @@
 //   1. Next.js, React, React Hooks, accessibility, and Core Web Vitals rules (eslint-config-next).
 //   2. Type-aware TypeScript rules through typescript-eslint's project service.
 //   3. Architecture boundaries (eslint-plugin-boundaries, import/no-cycle, server/client guard) and
-//      design system import restrictions (`cn` utility, theme-agnostic UI primitives).
+//      design system import restrictions (`cn` utility, theme-agnostic UI primitives and layouts).
 //   4. Import ordering (eslint-plugin-simple-import-sort).
 //   5. Formatting compatibility (eslint-config-prettier, last). Prettier runs as its own tool.
 import { createRequire } from "node:module";
@@ -38,6 +38,7 @@ const elements = [
   { type: "feature", pattern: "src/features/*", capture: ["feature"] },
   { type: "ui", pattern: "src/components/ui" },
   { type: "shared", pattern: "src/components/shared" },
+  { type: "layouts", pattern: "src/components/layouts" },
   { type: "services", pattern: "src/services" },
   { type: "stores", pattern: "src/stores" },
   { type: "hooks", pattern: "src/hooks" },
@@ -65,6 +66,7 @@ const boundaryPolicies = [
       toElements(
         "ui",
         "shared",
+        "layouts",
         "providers",
         "services",
         "i18n",
@@ -75,6 +77,11 @@ const boundaryPolicies = [
         "styles",
       ),
     ],
+  },
+  {
+    // Application shells: composed by route layouts only (features render inside them).
+    from: { element: { type: "layouts" } },
+    allow: toElements("ui", "shared", "hooks", "i18n", "lib", "config", "types", "utils"),
   },
   {
     // A feature may import its own internals (same element, not evaluated) and shared layers.
@@ -314,6 +321,30 @@ export default defineConfig([
               name: "next-themes",
               message:
                 "UI primitives must not depend on the theme module. Style with semantic tokens (they follow the active theme) or accept a prop.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Layouts work without the theme module: the theme switcher is passed in through a slot.
+    files: ["src/components/layouts/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            cnPackageRestriction,
+            {
+              name: "next-themes",
+              message:
+                "Layouts must not depend on the theme module. Accept the theme switcher through a slot prop.",
+            },
+            {
+              name: "@/components/shared/theme-switcher",
+              message:
+                "Layouts must not depend on the theme module. Accept the theme switcher through a slot prop.",
             },
           ],
         },
