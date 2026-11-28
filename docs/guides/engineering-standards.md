@@ -96,7 +96,7 @@ Classify every piece of state into exactly one owner ([ADR-0006](../adr/0006-ser
 
 1. **Server-First Zero-Bundle Default:** Keep data transformations, markdown/formatting libraries, and heavy validation schemas on the server whenever client interactivity does not need them.
 2. **Image & Font Optimization:**
-   - Load fonts via `next/font` with `display: "swap"` and zero layout shift.
+   - The base template uses the system font stack (no font downloads). When a custom typeface is adopted, load it via `next/font` (prefer `next/font/local` for reproducible offline builds) with `display: "swap"` and zero layout shift.
    - Render content images with `next/image`, explicit dimensions/aspect ratios, and `priority` (or `preload`) reserved strictly for above-the-fold LCP assets.
 3. **Justified Lazy Loading:** Use `next/dynamic` for heavy below-the-fold or interaction-gated client chunks (rich text editors, complex charts, command palettes)—not indiscriminately on small components.
 4. **Bundle Analysis & Budgets:**

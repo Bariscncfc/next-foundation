@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Generated from templates/base by `pnpm playground:materialize` (see ADR-0012)
+/apps/playground/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

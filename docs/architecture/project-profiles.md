@@ -19,7 +19,7 @@ Every profile starts from `templates/base` and activates a curated list of modul
 **Target Use Case:** Greenfield custom Next.js applications, internal prototypes with production guardrails, or senior engineers who want to hand-pick individual modules.
 
 - **Included Foundation & Modules:**
-  - `templates/base` — Next.js 16 (App Router), strict TypeScript, Tailwind CSS v4, validated env config (`src/config/env.ts`), ESLint, Prettier, Husky + lint-staged.
+  - `templates/base` — Next.js 16 (App Router), strict TypeScript, Tailwind CSS v4, validated env contracts (`src/config/env.server.ts`, `src/config/env.client.ts`), ESLint, Prettier, Husky + lint-staged.
   - `ui` — Core `shadcn/ui` primitives, `lucide-react`, `sonner`, design tokens.
   - `theme` — Light/dark/system theme support via `next-themes`.
 - **Characteristics:** Zero networking opinion, zero state library overhead, minimal install size, immediate server-first Next.js productivity.

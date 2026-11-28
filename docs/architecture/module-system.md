@@ -94,7 +94,7 @@ export interface ModuleManifest {
     | { type: "gitignore-append"; entries: string[] }
   >;
 
-  /** Environment variable schema entries appended to `src/config/env.ts` and `.env.example` */
+  /** Environment variable schema entries appended to `src/config/env.{server,client}.ts` and `.env.example` */
   envVars: Array<{
     key: string;
     scope: "server" | "client";      // "client" requires `NEXT_PUBLIC_` prefix
@@ -115,10 +115,10 @@ export interface ModuleManifest {
 
 ### Why Structured `configOperations` Instead of Regex String Hacking?
 
-Shared wiring points—specifically `package.json`, `.env.example`, `src/config/env.ts`, `next.config.ts`, and `src/providers/app-providers.tsx`—are touched by multiple modules. Instead of fragile regex replacements:
+Shared wiring points—specifically `package.json`, `.env.example`, `src/config/env.{server,client}.ts`, `next.config.ts`, and `src/providers/app-providers.tsx`—are touched by multiple modules. Instead of fragile regex replacements:
 
 - JSON files (`package.json`, `tsconfig.json`, `next-foundation.json`) use deterministic key-sorted JSON merging.
-- Provider composition (`src/providers/app-providers.tsx`) and environment validation (`src/config/env.ts`) are synthesized from structured registries ordered by explicit `order` priorities (e.g., `i18n` → `theme` → `query` → `auth`), guaranteeing identical output regardless of the order in which modules were requested.
+- Provider composition (`src/providers/app-providers.tsx`) and environment validation (`src/config/env.{server,client}.ts`) are synthesized from structured registries ordered by explicit `order` priorities (e.g., `i18n` → `theme` → `query` → `auth`), guaranteeing identical output regardless of the order in which modules were requested.
 
 ---
 
@@ -140,7 +140,7 @@ Every execution of `create-next-foundation` or `next-foundation-cli add` runs th
 6. **File Generation (Staged)**
    - Render template files and evaluate conditional bridge files (`enhances` / `condition`) into an isolated staging workspace, checking target paths for pre-existing user modifications.
 7. **Configuration Merging**
-   - Apply structured `configOperations`, update `.env.example` and `src/config/env.ts`, update `package.json` dependencies/scripts, and update `next-foundation.json` metadata in the staged transaction.
+   - Apply structured `configOperations`, update `.env.example` and `src/config/env.{server,client}.ts`, update `package.json` dependencies/scripts, and update `next-foundation.json` metadata in the staged transaction.
 8. **Dependency Installation**
    - Commit staged files to the project directory and invoke the detected package manager (`pnpm`, `npm`, `yarn`, or `bun`) unless `--skip-install` was passed.
 9. **Post-Installation Validation**
