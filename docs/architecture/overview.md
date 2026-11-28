@@ -80,11 +80,11 @@ Dependencies are **opt-in by module**. A generated project installs only the pac
 | :--- | :--- | :--- | :--- |
 | **Next.js** | `16.x` (App Router) | Full-stack React framework | Always (`base`) |
 | **React & React DOM** | Compatible with selected Next.js `16.x` release | UI runtime (Server & Client Components) | Always (`base`) |
-| **TypeScript** | Latest stable (`strict: true`) | Static type safety | Always (`base`) |
+| **TypeScript** | Latest stable (`strict: true`) for generated apps; monorepo tooling pinned to `~6.0.3` ([ADR-0011](../adr/0011-workspace-toolchain-baseline.md)) | Static type safety | Always (`base`) |
 | **Tailwind CSS** | `v4` | CSS-first utility styling & design tokens | Always (`base`) |
 | **shadcn/ui** | Compatible with Tailwind v4 / Radix primitives | Owned accessible UI component primitives | Core UI (`ui`) |
 | **Lucide React** | Latest compatible | Tree-shakeable icon library | Core UI (`ui`) |
-| **pnpm** | Workspace primary (`9.x` / `10.x` LTS) | Monorepo & primary package manager | Ecosystem default |
+| **pnpm** | Workspace primary (`12.x`, pinned to `12.23.0` in this repository; see [ADR-0011](../adr/0011-workspace-toolchain-baseline.md)) | Monorepo & primary package manager | Ecosystem default |
 
 ### 5.2 Application Infrastructure (Module-Scoped)
 
@@ -114,7 +114,7 @@ Dependencies are **opt-in by module**. A generated project installs only the pac
 
 | Technology | Package(s) | Role |
 | :--- | :--- | :--- |
-| **Node.js (Active LTS)** | All CLI/generator packages | Execution runtime |
+| **Node.js (LTS)** | All CLI/generator packages (`24.15.0` verified in P1; see [ADR-0011](../adr/0011-workspace-toolchain-baseline.md)) | Execution runtime |
 | **Commander.js** | `create-next-foundation`, `next-foundation-cli` | Declarative argument parsing, subcommands, help generation |
 | **@clack/prompts** | `create-next-foundation`, `next-foundation-cli` | Accessible terminal UI prompts |
 | **pnpm Workspaces** | Root monorepo | Multi-package linking and task orchestration ([ADR-0001](../adr/0001-monorepo-and-pnpm-workspaces.md)) |

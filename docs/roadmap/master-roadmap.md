@@ -26,9 +26,10 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Dependencies:** `P0`
 - **Expected deliverables:** Functional `pnpm` workspace, base `tsconfig` presets, root workspace scripts (`typecheck`, `lint`, `test`, `build` placeholders), verified `pnpm install`.
 - **Acceptance criteria:** Workspace resolves cleanly with `pnpm install`; strict TypeScript configuration compiles cleanly across workspace packages; zero phantom dependencies.
-- **Expected branch:** `chore/p1-monorepo-setup`
+- **Expected branch:** `feat/p1-monorepo` *(originally `chore/p1-monorepo-setup`)*
 - **Explicit out-of-scope items:** Next.js app initialization, UI components, CLI command implementation, publishing packages.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** root `lint`/`test` placeholder scripts were intentionally **not** created (only `build`, `typecheck`, `clean`, `changeset` exist); they arrive with their tooling in P3+. See [ADR-0011](../adr/0011-workspace-toolchain-baseline.md) for the verified toolchain.
 
 ### P2 — Core Next.js Foundation
 - **Phase identifier:** `P2`

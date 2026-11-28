@@ -2,8 +2,8 @@
 
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
-- **Last Completed Phase:** `P0 — Architecture & Engineering Standards`
-- **Next Scheduled Phase:** `P1 — Monorepo & Workspace Setup` *(awaiting explicit user approval)*
+- **Last Completed Phase:** `P1 — Monorepo & Workspace Setup` *(changes uncommitted on `feat/p1-monorepo`, awaiting user review/approval)*
+- **Next Scheduled Phase:** `P2 — Core Next.js Foundation` *(awaiting explicit user approval)*
 
 ---
 
@@ -11,7 +11,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 
 | Milestone | Target Version | Phases | Status |
 | :--- | :---: | :---: | :--- |
-| **M1 — Engineering Foundation** | `v0.1.0` | `P0` – `P3` | In Progress (`1 / 4` completed) |
+| **M1 — Engineering Foundation** | `v0.1.0` | `P0` – `P3` | In Progress (`2 / 4` completed) |
 | **M2 — Application Infrastructure** | `v0.2.0` | `P4` – `P9` | Planned (`0 / 6` completed) |
 | **M3 — Production Engineering** | `v0.3.0` | `P10` – `P15` | Planned (`0 / 6` completed) |
 | **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | Planned (`0 / 3` completed) |
@@ -25,8 +25,8 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | Phase | Name | Milestone | Expected Branch | Status | Notes |
 | :---: | :--- | :---: | :--- | :---: | :--- |
 | **P0** | Architecture & Engineering Standards | M1 | `docs/p0-architecture` | **Completed** | Architecture, 10 ADRs, guides, 26-phase roadmap, agent rules established |
-| **P1** | Monorepo & Workspace Setup | M1 | `chore/p1-monorepo-setup` | Planned | Next phase (awaiting approval); verify Node LTS + pnpm workspace |
-| **P2** | Core Next.js Foundation | M1 | `feat/p2-core-nextjs` | Planned | Verify Next.js `16.x` + React + Tailwind CSS v4 compatibility |
+| **P1** | Monorepo & Workspace Setup | M1 | `feat/p1-monorepo` | **Completed** | pnpm 12.23.0 + Node 24 workspace, 4 stub packages, tsup/TS 6.0.3 ([ADR-0011](../adr/0011-workspace-toolchain-baseline.md)), Changesets, minimal CI. Branch was `feat/p1-monorepo` per the P1 task instead of the originally planned `chore/p1-monorepo-setup` |
+| **P2** | Core Next.js Foundation | M1 | `feat/p2-core-nextjs` | Planned | Next phase (awaiting approval); verify Next.js `16.x` + React + Tailwind CSS v4 compatibility |
 | **P3** | Code Quality & Developer Experience | M1 | `chore/p3-code-quality` | Planned | ESLint boundaries, Prettier, Husky, Vitest base, GitHub Actions CI |
 | **P4** | Design System & Theme | M2 | `feat/p4-design-system` | Planned | Tailwind v4 tokens, `shadcn/ui`, `next-themes`, early module isolation |
 | **P5** | Layouts & Shared Components | M2 | `feat/p5-layouts-components` | Planned | Dashboard, marketing, and auth server-first layout shells |

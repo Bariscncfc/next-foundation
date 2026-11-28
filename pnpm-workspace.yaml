@@ -1,0 +1,17 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependency build scripts are denied by default. esbuild's postinstall only
+# validates the platform binary, which is already delivered through its
+# optional platform packages.
+allowBuilds:
+  esbuild: false
+
+# Single source of truth for dev-tooling versions shared by workspace packages.
+# Packages reference these with the `catalog:` protocol.
+catalog:
+  "@types/node": ^24.0.0
+  tsup: ^9.0.0
+  # TypeScript 7 ships no compiler API, which tsup 9 needs to bundle .d.ts files (see ADR-0011).
+  typescript: ~6.0.3

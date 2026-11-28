@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P0` Completed):** Next Foundation is currently in architectural and foundational development (**Milestone 1 — Engineering Foundation**). All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P1`–`P25`. No npm packages have been published yet.
+> **Project Status — Active Development (`P1` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace and four package stubs exist, but all CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P2`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
 
 **Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
 
@@ -19,14 +19,66 @@ Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation c
 
 ## Planned Ecosystem Packages
 
-| Package *(Provisional Name)* | Workspace Path | Purpose |
-| :--- | :--- | :--- |
-| `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder |
-| `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) |
-| `@next-foundation/generator-core` | `packages/generator-core` | Declarative module manifest resolver, deterministic config merger, and safe file engine |
-| `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations |
+| Package *(Provisional Name)* | Workspace Path | Purpose | Current state (P1) |
+| :--- | :--- | :--- | :--- |
+| `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | Stub CLI (`--help`, `--version`) |
+| `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) | Stub CLI (`--help`, `--version`) |
+| `@next-foundation/generator-core` | `packages/generator-core` | Declarative module manifest resolver, deterministic config merger, and safe file engine | Stub library entry point |
+| `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig` presets only |
 
-*(Package names and npm scope ownership will be verified prior to public release in Phase P25.)*
+*(Package names and npm scope ownership will be verified prior to public release in Phase P25. All packages are currently `private`.)*
+
+---
+
+## Development Setup
+
+### Prerequisites
+
+| Tool | Version | Notes |
+| :--- | :--- | :--- |
+| Node.js | `24.15.0` (`.node-version`); `>=24.11.0` | Use a version manager that reads `.node-version` (nvm, fnm, mise, ...) |
+| pnpm | `12.23.0` (`packageManager`) | Provision with Corepack: `corepack enable`. A globally installed pnpm 10 cannot auto-switch to pnpm 12 |
+
+Rationale and compatibility findings: [ADR-0011](./docs/adr/0011-workspace-toolchain-baseline.md).
+
+### Install
+
+```bash
+corepack enable
+pnpm install --frozen-lockfile
+```
+
+### Scripts
+
+| Command | Behavior |
+| :--- | :--- |
+| `pnpm build` | Builds every workspace package with `tsup` (`pnpm -r run build`, dependency-ordered) |
+| `pnpm typecheck` | Runs `tsc --noEmit` in every workspace package |
+| `pnpm clean` | Removes each package's `dist/` output |
+| `pnpm changeset` | Creates a Changesets entry (see [Release Strategy](./docs/guides/release-strategy.md)) |
+
+`lint`, `test`, and `dev` scripts are introduced in the phases that add their tooling (P3+).
+
+### Local CLI smoke tests
+
+```bash
+pnpm build
+node packages/create-next-foundation/dist/cli.js --help
+node packages/create-next-foundation/dist/cli.js --version
+node packages/next-foundation-cli/dist/cli.js --help
+node packages/next-foundation-cli/dist/cli.js --version
+```
+
+### Workspace packages
+
+| Directory | Package | Responsibility |
+| :--- | :--- | :--- |
+| `packages/create-next-foundation` | `create-next-foundation` | Future project creation CLI (bin: `create-next-foundation`) |
+| `packages/next-foundation-cli` | `next-foundation-cli` | Future module install / generators / doctor CLI (bin: `next-foundation-cli`) |
+| `packages/generator-core` | `@next-foundation/generator-core` | Future shared generation engine (ESM + `.d.ts`) |
+| `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig.base.json` / `tsconfig.library.json` presets consumed by the other packages |
+
+See [Repository Architecture](./docs/architecture/repository-structure.md) for dependency rules.
 
 ---
 
@@ -77,7 +129,7 @@ npx next-foundation-cli doctor
 - [CLI Architecture](./docs/architecture/cli-architecture.md)
 
 ### Architecture Decision Records (ADRs)
-- [ADR Index (`ADR-0001` – `ADR-0010`)](./docs/adr/README.md)
+- [ADR Index (`ADR-0001` – `ADR-0011`)](./docs/adr/README.md)
 
 ### Engineering & Operational Guides
 - [Application Engineering Standards](./docs/guides/engineering-standards.md)
