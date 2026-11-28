@@ -57,13 +57,18 @@ templates/base/
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
 │   └── styles/       # globals.css
 ├── .env.example, .gitignore, README.md
-└── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
+├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
+├── eslint.config.mjs, prettier.config.mjs, .prettierignore, .editorconfig   # P3 quality tooling
+├── lint-staged.config.mjs, commitlint.config.mjs, .husky/, scripts/prepare-hooks.mjs
+└── .vscode/settings.json, .vscode/extensions.json
 ```
 
 - **No `public/` directory.** The only static asset is the app icon, served through the App Router file convention (`src/app/icon.svg`); empty directories are not scaffolded.
 - **Fonts:** the system font stack (Tailwind's default `font-sans`) instead of `next/font`, so builds never download fonts and need no bundled font files. Projects add `next/font` when they adopt a custom typeface.
 - **`tsconfig.json` is self-contained.** It does not extend `@next-foundation/config`. Differences from the workspace preset (`packages/shared-config/tsconfig.base.json`): `module: "esnext"` + `moduleResolution: "bundler"` instead of `NodeNext`; `jsx: "react-jsx"`; `lib` includes `dom`; `noEmit`, `incremental`, `allowJs`, `esModuleInterop`, and the `next` plugin as required by Next.js; the `@/*` → `./src/*` path alias. Shared strictness: `strict` and `noUncheckedIndexedAccess`. The workspace-only flags `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, and `verbatimModuleSyntax` are not forced on generated apps.
 - **Type-checking:** `next build` type-checks; `pnpm typecheck` runs `next typegen && tsc --noEmit` so route types exist on a fresh checkout.
+- **TypeScript version:** pinned exactly to `6.0.3` (P3, [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) because typescript-eslint, which provides the type-aware lint rules, supports TypeScript `<6.1.0`. The `next` language-service plugin in `tsconfig.json` is active again in editors.
+- **Quality tooling is standalone.** ESLint, Prettier, Husky, lint-staged, Commitlint, and editor settings live in the template, depend only on published packages, and are copied unchanged into generated apps and the playground. Details: [Engineering Standards §7](../guides/engineering-standards.md#7-code-quality-tooling).
 
 ### Environment Contracts
 
@@ -170,9 +175,34 @@ Features (`features/orders` and `features/users`) **must not** import directly f
 
 ## 5. Circular Dependency Prevention
 
-- Enforce unidirectional layer rules via ESLint (`eslint-plugin-import-x` / `eslint-plugin-boundaries`) configured in P3.
+- Layer rules are enforced by ESLint in the template's `eslint.config.mjs` (P3, [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)); see [Automated Enforcement](#automated-enforcement-p3) below.
 - Prohibit subdirectory barrel files (`index.ts`) that aggregate unrelated modules.
 - Separate TypeScript types/schemas (`schemas/`, `types/`) from runtime components/hooks so shared contracts can be imported downward without importing implementation modules.
+
+### Automated Enforcement (P3)
+
+The template classifies each `src/` folder as an element (`app`, `feature`, `ui`, `shared`, `services`, `stores`, `hooks`, `providers`, `i18n`, `lib`, `config`, `types`, `utils`, `styles`) and `eslint-plugin-boundaries` evaluates every static import against the matrix in section 3 (`boundaries/dependencies`, default `disallow`).
+
+| Rule | Mechanism | Severity |
+| :--- | :--- | :--- |
+| Import matrix (layers only import downward; `lib`/`utils`/`config`/`types` never import upward) | `boundaries/dependencies` | error |
+| Feature internals are private: from outside a feature, only `index.ts` and `server.ts` may be imported | `boundaries/dependencies` (`fileInternalPath`) | error |
+| Features never import other features (including public entries) | `boundaries/dependencies` | error |
+| Import cycles | `import/no-cycle` (`import type` cycles are erased and ignored) | error |
+| Client Components (`"use client"`) must not import `server-only`, `*.server.*`, or `*/server` modules | local rule `local/no-server-imports-in-client` (type-only imports allowed) | error |
+| Import order and grouping | `simple-import-sort/imports` | error |
+
+Allowing a specific cross-feature contract is an explicit decision: add an `allow` policy after the cross-feature `disallow` entry in `eslint.config.mjs` (the last matching policy wins) and document why.
+
+Workspace packages use `no-restricted-imports` (ESLint) plus `scripts/check-workspace-deps.mjs` (manifests): CLI packages may depend on `generator-core`, never on each other; `generator-core` never depends on a CLI package; `@next-foundation/config` depends on no implementation package.
+
+**Known limitations of static analysis** (covered by other mechanisms where noted):
+
+- Dynamic imports with computed specifiers and `require()` calls with variables are not analyzed.
+- A Client Component that reaches server-only code **transitively** (through a shared module) is not detected by ESLint. `import "server-only"` in the server module makes `next build` fail for that case, so every server-only module must carry it.
+- The server/client rule is lexical: it recognizes a file-level `"use client"` directive and module specifiers that look server-only. Modules imported by aliases with unusual names must follow the `*.server.ts` / `server.ts` naming conventions to be recognized.
+- Elements are folders under `src/`. Files outside them (for example `src/proxy.ts`) are not evaluated as importers.
+- Type-aware lint rules require imports to resolve through `tsconfig.json`; unresolved imports are not checked by the boundary rules. The resolver is pinned to the project's `tsconfig.json`, so the working directory does not matter.
 
 ---
 

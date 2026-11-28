@@ -10,7 +10,15 @@
 // `pnpm install`.
 
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,7 +28,15 @@ const playgroundDir = path.join(repoRoot, "apps", "playground");
 const manifestName = ".materialized.json";
 const playgroundPackageName = "@next-foundation/playground";
 
-const excludedDirectories = new Set(["node_modules", ".next", "out", "build", "coverage", ".turbo", ".vercel"]);
+const excludedDirectories = new Set([
+  "node_modules",
+  ".next",
+  "out",
+  "build",
+  "coverage",
+  ".turbo",
+  ".vercel",
+]);
 const excludedFiles = new Set([
   manifestName,
   "next-env.d.ts",
@@ -60,7 +76,8 @@ function listFiles(root, { allowSymlinks }) {
     for (const entry of entries) {
       const relativePath = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
       if (entry.isSymbolicLink()) {
-        if (!allowSymlinks) throw new Error(`Refusing to copy symbolic link from template: ${relativePath}`);
+        if (!allowSymlinks)
+          throw new Error(`Refusing to copy symbolic link from template: ${relativePath}`);
         files.push(relativePath);
       } else if (entry.isDirectory()) {
         if (!isExcluded(entry.name, true)) walk(relativePath);
@@ -116,7 +133,8 @@ function removeEmptyDirectories(relativeDir) {
       removeEmptyDirectories(relativeDir ? `${relativeDir}/${entry.name}` : entry.name);
     }
   }
-  if (relativeDir && readdirSync(absoluteDir).length === 0) rmSync(absoluteDir, { recursive: true });
+  if (relativeDir && readdirSync(absoluteDir).length === 0)
+    rmSync(absoluteDir, { recursive: true });
 }
 
 function formatList(paths) {
@@ -129,7 +147,9 @@ function main(args) {
   const force = args.includes("--force");
   const unknown = args.filter((arg) => arg !== "--force" && arg !== "--");
   if (unknown.length > 0) {
-    process.stderr.write(`Unknown argument(s): ${unknown.join(" ")}\nUsage: node scripts/materialize-playground.mjs [--force]\n`);
+    process.stderr.write(
+      `Unknown argument(s): ${unknown.join(" ")}\nUsage: node scripts/materialize-playground.mjs [--force]\n`,
+    );
     return 2;
   }
 
@@ -141,8 +161,12 @@ function main(args) {
     throw new Error("apps/playground exists but is not a directory.");
   }
 
-  const desired = new Map(listFiles(templateDir, { allowSymlinks: false }).map((p) => [p, renderFile(p)]));
-  const existing = existsSync(playgroundDir) ? listFiles(playgroundDir, { allowSymlinks: true }) : [];
+  const desired = new Map(
+    listFiles(templateDir, { allowSymlinks: false }).map((p) => [p, renderFile(p)]),
+  );
+  const existing = existsSync(playgroundDir)
+    ? listFiles(playgroundDir, { allowSymlinks: true })
+    : [];
   const previous = existsSync(playgroundDir) ? readManifest() : undefined;
 
   for (const relativePath of [...desired.keys(), ...Object.keys(previous ?? {})]) {
@@ -158,7 +182,10 @@ function main(args) {
       continue;
     }
     const absolutePath = resolveInPlayground(relativePath);
-    if (lstatSync(absolutePath).isSymbolicLink() || hash(readFileSync(absolutePath)) !== recordedHash) {
+    if (
+      lstatSync(absolutePath).isSymbolicLink() ||
+      hash(readFileSync(absolutePath)) !== recordedHash
+    ) {
       modified.push(relativePath);
     }
   }
@@ -222,6 +249,8 @@ function main(args) {
 try {
   process.exitCode = main(process.argv.slice(2));
 } catch (error) {
-  process.stderr.write(`materialize-playground: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(
+    `materialize-playground: ${error instanceof Error ? error.message : String(error)}\n`,
+  );
   process.exitCode = 1;
 }

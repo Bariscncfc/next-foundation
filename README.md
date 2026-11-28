@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P2` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`), and a playground generated from it exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P3`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
+> **Project Status — Active Development (`P3` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`), a playground generated from it, and enforced code-quality tooling (ESLint, Prettier, Husky, Commitlint, CI) exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P4`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
 
 **Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
 
@@ -24,7 +24,7 @@ Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation c
 | `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | Stub CLI (`--help`, `--version`) |
 | `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) | Stub CLI (`--help`, `--version`) |
 | `@next-foundation/generator-core` | `packages/generator-core` | Declarative module manifest resolver, deterministic config merger, and safe file engine | Stub library entry point |
-| `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig` presets only |
+| `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig`, ESLint, and Prettier presets |
 
 *(Package names and npm scope ownership will be verified prior to public release in Phase P25. All packages are currently `private`.)*
 
@@ -58,11 +58,23 @@ Materialize with plain `node` **before** the first install: running a `pnpm` scr
 | `pnpm dev` | Starts the playground with `next dev` on [http://localhost:3000](http://localhost:3000) |
 | `pnpm build` | Builds every workspace package (`pnpm -r run build`): CLIs/libraries with `tsup`, the playground with `next build` |
 | `pnpm typecheck` | Type-checks every workspace package (`tsc --noEmit`; the playground runs `next typegen && tsc --noEmit`) |
+| `pnpm lint` / `pnpm lint:fix` | ESLint over the workspace, then over the template through the playground (`--max-warnings 0`) |
+| `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
+| `pnpm check:architecture` | Workspace dependency direction plus the architecture, import, and Commitlint fixture suites |
+| `pnpm smoke:cli` | Runs the built CLIs' `--help`, `--version`, and unknown-option paths (run `pnpm build` first) |
+| `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `smoke:cli`; fails at the first failing gate |
+| `pnpm validate:standalone` | Installs a copy of the template outside the repo and runs every gate and Git hook scenario (needs network) |
 | `pnpm playground:materialize` | Re-generates `apps/playground` from `templates/base` (refuses to overwrite local edits; add `--force` to discard them) |
 | `pnpm clean` | Removes each package's `dist/` output |
 | `pnpm changeset` | Creates a Changesets entry (see [Release Strategy](./docs/guides/release-strategy.md)) |
 
-`lint` and `test` scripts are introduced in the phases that add their tooling (P3+).
+Template-scoped scripts (`lint`, `format*`) run in the playground, so materialize and install first. There is no `test` script yet; the testing infrastructure arrives in a later phase.
+
+### Code quality tooling
+
+Two toolchains, intentionally separate: **monorepo tooling** (root `eslint.config.mjs`, `prettier.config.mjs`, Husky, lint-staged, Commitlint; shared presets in `@next-foundation/config`) and **standalone application tooling** that lives in `templates/base` and ships unchanged into the playground and generated apps (self-contained, no workspace dependencies). Rules, scripts, hook behavior, Conventional Commit validation, CI gates, troubleshooting, and known limitations: [Engineering Standards §7](./docs/guides/engineering-standards.md#7-code-quality-tooling), [Automated Enforcement](./docs/architecture/application-architecture.md#automated-enforcement-p3), [Git Workflow §4](./docs/guides/git-workflow.md#4-ci-quality-gates), and [ADR-0013](./docs/adr/0013-code-quality-toolchain-and-typescript-6-pin.md).
+
+Husky installs the hooks during `pnpm install` (the root `prepare` script); it is skipped in CI, with `HUSKY=0`, and when there is no `.git` directory. Bypass once with `HUSKY=0 git commit ...`.
 
 ### Base template and playground
 
@@ -70,7 +82,7 @@ Materialize with plain `node` **before** the first install: running a `pnpm` scr
 
 1. Edit files in `templates/base`.
 2. Run `pnpm playground:materialize`, then `pnpm install` if the template's dependencies changed.
-3. Run `pnpm dev`, `pnpm typecheck`, and `pnpm build`.
+3. Run `pnpm dev`, or `pnpm check` for every quality gate.
 
 The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
 
@@ -78,7 +90,8 @@ The materializer copies dotfiles, renames the package to `@next-foundation/playg
 | :--- | :--- |
 | `next` | `16.4.6` |
 | `react`, `react-dom` | `19.3.1` |
-| `typescript` (generated apps) | `^7.0.2` |
+| `typescript` (generated apps and monorepo) | `6.0.3` (exact; typescript-eslint supports `<6.1.0`, see [ADR-0013](./docs/adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) |
+| `eslint` | `^9.39.5` |
 | `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` |
 | `zod` | `^4.6.7` |
 | `server-only` | `^0.0.1` |
@@ -87,31 +100,19 @@ Compatibility findings are recorded in [ADR-0004](./docs/adr/0004-server-first-n
 
 ### Validate the standalone template
 
-The template must install and build outside the monorepo. On macOS/Linux:
+The template must install, lint, type-check, build, and run its Git hooks outside the monorepo:
 
 ```bash
-TMP_DIR="$(mktemp -d)"
-cp -R templates/base/. "$TMP_DIR/app"
-cd "$TMP_DIR/app"
-grep -E 'workspace:|catalog:|@next-foundation/' package.json && echo "unexpected internal reference"
-pnpm install
-pnpm typecheck
-pnpm build
-PORT=3456 pnpm start &
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3456/          # 200
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3456/missing   # 404
-kill %1
-cd - && rm -rf "$TMP_DIR"
+pnpm validate:standalone      # needs network access; takes about a minute
 ```
+
+It copies `templates/base` to a temporary directory, installs from the npm registry, runs `format:check`, `lint`, `typecheck`, and `build`, proves that a valid feature import passes and a deliberately invalid one fails, checks for unpublished workspace dependencies and monorepo-relative paths, and exercises hook installation with no Git repository, no `git` binary, `CI`, `HUSKY=0`, and omitted dev dependencies, plus staged-file linting/formatting and Commitlint in a temporary Git repository.
 
 ### Local CLI smoke tests
 
 ```bash
 pnpm build
-node packages/create-next-foundation/dist/cli.js --help
-node packages/create-next-foundation/dist/cli.js --version
-node packages/next-foundation-cli/dist/cli.js --help
-node packages/next-foundation-cli/dist/cli.js --version
+pnpm smoke:cli
 ```
 
 ### Workspace packages
@@ -121,7 +122,7 @@ node packages/next-foundation-cli/dist/cli.js --version
 | `packages/create-next-foundation` | `create-next-foundation` | Future project creation CLI (bin: `create-next-foundation`) |
 | `packages/next-foundation-cli` | `next-foundation-cli` | Future module install / generators / doctor CLI (bin: `next-foundation-cli`) |
 | `packages/generator-core` | `@next-foundation/generator-core` | Future shared generation engine (ESM + `.d.ts`) |
-| `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig.base.json` / `tsconfig.library.json` presets consumed by the other packages |
+| `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig` presets plus ESLint (`/eslint`) and Prettier (`/prettier`) presets consumed by the monorepo; never used by generated apps |
 | `apps/playground` *(generated)* | `@next-foundation/playground` | Internal Next.js sandbox materialized from `templates/base`; not committed, never published |
 
 `templates/base` is an asset directory, not a workspace package. See [Repository Architecture](./docs/architecture/repository-structure.md) for dependency rules.
@@ -175,7 +176,7 @@ npx next-foundation-cli doctor
 - [CLI Architecture](./docs/architecture/cli-architecture.md)
 
 ### Architecture Decision Records (ADRs)
-- [ADR Index (`ADR-0001` – `ADR-0011`)](./docs/adr/README.md)
+- [ADR Index (`ADR-0001` – `ADR-0013`)](./docs/adr/README.md)
 
 ### Engineering & Operational Guides
 - [Application Engineering Standards](./docs/guides/engineering-standards.md)

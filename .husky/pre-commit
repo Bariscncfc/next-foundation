@@ -1,0 +1,3 @@
+# Explicit config: lint-staged would otherwise also pick up templates/base/lint-staged.config.mjs
+# (the standalone template's own config) for staged template files.
+lint-staged --config lint-staged.config.mjs

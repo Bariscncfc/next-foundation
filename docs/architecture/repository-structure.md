@@ -61,14 +61,15 @@ next-foundation/
   - Internal engine shared by both CLIs ([ADR-0008](../adr/0008-cli-and-generator-separation.md)).
   - Implements manifest schema validation, module DAG dependency resolution, conflict checking, file staging, deterministic config merging (`package.json`, `tsconfig.json`, `.env.example`, Next.js config, providers), path sandboxing, dry-run diff reporting, atomic rollback, and package manager execution adapters.
 - **`packages/shared-config/`** *(npm: `@next-foundation/config`)*
-  - Shared internal engineering configurations (base `tsconfig`, ESLint flat-config rules, Prettier rules, Vitest presets) consumed across monorepo packages.
+  - Shared internal engineering configurations consumed across monorepo packages: base `tsconfig` presets, ESLint flat-config building blocks (`@next-foundation/config/eslint`: `nodeConfig`, `workspaceBoundaries`, `importHygiene`), and shared Prettier options (`@next-foundation/config/prettier`). Vitest presets arrive with the testing phase.
+  - **Dependency rule:** configuration only. It must not depend on any implementation package (enforced by ESLint and `scripts/check-workspace-deps.mjs`).
   - **Constraint:** Generated user applications receive standalone, self-contained config files (`tsconfig.json`, `eslint.config.mjs`, `prettier.config.mjs`) so they do not depend on `@next-foundation/config` unless a team explicitly chooses to adopt it. By default, generated apps have zero dependency on `@next-foundation/config`.
 
 ### `templates/`
 
 - **`templates/base/`**
   - The single canonical minimal Next.js 16 App Router base template ([ADR-0002](../adr/0002-single-base-template-and-composable-modules.md)).
-  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, loading/error/not-found boundaries), strict self-contained `tsconfig.json`, Tailwind CSS v4 base stylesheet, Zod environment contracts, `.env.example`, and `.gitignore`. ESLint/Prettier setup arrives in P3.
+  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, loading/error/not-found boundaries), strict self-contained `tsconfig.json`, Tailwind CSS v4 base stylesheet, Zod environment contracts, `.env.example`, and `.gitignore`. Since P3 it also contains its own self-contained quality tooling (`eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `.editorconfig`, `.vscode/`, `.husky/`, `lint-staged.config.mjs`, `commitlint.config.mjs`, `scripts/prepare-hooks.mjs`).
   - Contains no optional infrastructure (no auth, no i18n, no query client, no Docker).
   - **Ownership rules:** it is the single source of truth for base application files; it is not a workspace package and is never installed in place; it must stay installable on its own (no `workspace:*`/`catalog:` specifiers, no `@next-foundation/*` dependencies, no paths outside its own directory). Contents are documented in [Generated Application Architecture](./application-architecture.md#base-template-contents-implemented-in-p2).
 
@@ -76,6 +77,14 @@ next-foundation/
 
 - Internal, dependency-free Node.js maintenance scripts for the repository (never published).
 - **`scripts/materialize-playground.mjs`** — generates `apps/playground` from `templates/base` (see [ADR-0012](../adr/0012-generated-playground-from-base-template.md)). Deliberately minimal; it is not the module composition engine (P16–P20).
+- **`scripts/check-workspace-deps.mjs`** — validates the dependency direction between workspace packages and that the template stays standalone.
+- **`scripts/smoke-cli.mjs`** — runs the built CLIs' `--help`, `--version`, and unknown-option paths.
+- **`scripts/validate-standalone-template.mjs`** — installs a copy of `templates/base` outside the repository and runs every quality gate and hook scenario (network required).
+- **`scripts/prepare-hooks.mjs`** — the root `prepare` lifecycle: installs Husky hooks and never fails installation.
+
+### `quality-fixtures/`
+
+- Tests for the quality tooling itself, run by `pnpm check:architecture` (`node --test`). `cases/` holds intentionally invalid and valid inputs that declare their expected ESLint outcome in a `// expect:` header; they are excluded from repository linting and formatting and never mix with production source.
 
 ### `profiles/`
 
@@ -113,9 +122,10 @@ next-foundation/
 - **`.cursor/`** — Cursor IDE rules (`.cursor/rules/project.mdc`) pointing to `AGENTS.md`.
 - **`AGENTS.md`** — Canonical instructions and safety guardrails for all AI coding agents.
 - **`CLAUDE.md`** — Concise Claude Code entrypoint referencing `AGENTS.md`.
-- **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`), the shared dev-tooling `catalog:` (`typescript`, `tsup`, `@types/node`), and the dependency build-script policy (`allowBuilds`).
-- **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts: `build`, `typecheck`, `clean`, `changeset` (P1), plus `dev` and `playground:materialize` (P2). `lint`, `test`, and similar scripts are added in the phase that introduces their tooling (P3+), not as placeholders.
-- **`.node-version`, `.npmrc`, `.editorconfig`** — Node.js version pin, strict engine enforcement, and editor defaults. Toolchain choices are recorded in [ADR-0011](../adr/0011-workspace-toolchain-baseline.md).
+- **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`), the shared dev-tooling `catalog:` (`typescript` pinned exactly, `tsup`, ESLint, typescript-eslint, Prettier, Husky, lint-staged, Commitlint, ...), and the dependency build-script policy (`allowBuilds`).
+- **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts: `build`, `typecheck`, `clean`, `changeset` (P1), `dev` and `playground:materialize` (P2), and the P3 quality scripts (`lint`, `lint:fix`, `format`, `format:check`, `check:architecture`, `smoke:cli`, `validate:standalone`, `check`). `test` is added with the testing infrastructure, not as a placeholder.
+- **`eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `lint-staged.config.mjs`, `commitlint.config.mjs`, `.husky/`, `.vscode/`** — Monorepo quality tooling (P3). It does not lint or format `templates/base` or `apps/playground`; those use the template's own tooling (see [Engineering Standards](../guides/engineering-standards.md#7-code-quality-tooling)).
+- **`.node-version`, `.npmrc`, `.editorconfig`** — Node.js version pin, strict engine enforcement, and editor defaults. Toolchain choices are recorded in [ADR-0011](../adr/0011-workspace-toolchain-baseline.md) and [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md).
 
 ---
 

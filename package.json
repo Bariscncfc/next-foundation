@@ -12,12 +12,32 @@
   "scripts": {
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm run lint:workspace && pnpm run lint:template",
+    "lint:workspace": "eslint .",
+    "lint:template": "pnpm --filter @next-foundation/playground --fail-if-no-match run lint",
+    "lint:fix": "eslint . --fix && pnpm --filter @next-foundation/playground --fail-if-no-match run lint:fix",
+    "format": "prettier --write . && pnpm --filter @next-foundation/playground --fail-if-no-match run format",
+    "format:check": "prettier --check . && pnpm --filter @next-foundation/playground --fail-if-no-match run format:check",
+    "check:architecture": "node scripts/check-workspace-deps.mjs && node --test \"quality-fixtures/**/*.test.mjs\"",
+    "smoke:cli": "node scripts/smoke-cli.mjs",
+    "validate:standalone": "node scripts/validate-standalone-template.mjs",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run check:architecture && pnpm run typecheck && pnpm run build && pnpm run smoke:cli",
     "dev": "pnpm --filter @next-foundation/playground run dev",
     "playground:materialize": "node scripts/materialize-playground.mjs",
     "clean": "pnpm -r run clean",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "prepare": "node scripts/prepare-hooks.mjs"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3"
+    "@changesets/cli": "^3.0.3",
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "@next-foundation/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
   }
 }

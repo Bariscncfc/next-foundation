@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     default: "Next Foundation",
     template: "%s | Next Foundation",
   },
-  description: "A server-first Next.js App Router foundation with strict TypeScript and Tailwind CSS.",
+  description:
+    "A server-first Next.js App Router foundation with strict TypeScript and Tailwind CSS.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

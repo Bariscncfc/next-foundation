@@ -5,15 +5,32 @@
   "description": "Shared internal engineering configuration for Next Foundation workspace packages.",
   "type": "module",
   "files": [
+    "eslint",
+    "prettier",
     "tsconfig.base.json",
     "tsconfig.library.json"
   ],
   "exports": {
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier/index.js",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./tsconfig.library.json": "./tsconfig.library.json",
     "./package.json": "./package.json"
   },
   "engines": {
     "node": ">=24.11.0"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-import-resolver-typescript": "catalog:",
+    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-simple-import-sort": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.0",
+    "typescript": "~6.0.3"
   }
 }

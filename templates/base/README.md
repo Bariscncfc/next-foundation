@@ -8,7 +8,9 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | :--- | :--- |
 | Next.js (App Router) | `16.4.6` |
 | React / React DOM | `19.3.1` |
-| TypeScript | `^7.0.2` (strict) |
+| TypeScript | `6.0.3` (strict, exact pin) |
+| ESLint (flat config) / typescript-eslint | `^9.39.5` / `^8.74.0` |
+| Prettier (+ Tailwind class sorting) | `^3.10.1` |
 | Tailwind CSS (PostCSS plugin) | `^4.3.5` |
 | Zod (environment validation) | `^4.6.7` |
 | Node.js | `>=24.11.0` |
@@ -30,6 +32,10 @@ Open [http://localhost:3000](http://localhost:3000). Other package managers work
 | `build` | `next build` | Production build (includes type checking) |
 | `start` | `next start` | Serve the production build |
 | `typecheck` | `next typegen && tsc --noEmit` | Generate Next.js route types, then type-check without building |
+| `lint` / `lint:fix` | `eslint . --max-warnings 0` / `eslint . --fix` | Lint (architecture boundaries, type-aware rules, imports); warnings fail |
+| `format` / `format:check` | `prettier --write .` / `prettier --check .` | Format or verify formatting |
+| `check` | format:check → lint → typecheck → build | Every quality gate, stopping at the first failure |
+| `prepare` | `node scripts/prepare-hooks.mjs` | Installs Git hooks on install; never fails the install |
 
 ## Project structure
 
@@ -52,6 +58,16 @@ src/
 ```
 
 Import from `src/` with the `@/*` alias, for example `import { serverEnv } from "@/config/env.server"`.
+
+## Code quality
+
+Everything is self-contained and uses only published packages:
+
+- **ESLint flat config** (`eslint.config.mjs`): Next.js Core Web Vitals, React Hooks, accessibility, and type-aware typescript-eslint rules (`projectService`). It also enforces the architecture: layers import only downward, features expose only `index.ts`/`server.ts` and never import each other, import cycles are errors, and Client Components cannot import `server-only` or `*.server.*` modules. To allow a deliberate cross-feature import, add an `allow` policy after the cross-feature `disallow` policy in `eslint.config.mjs`.
+- **Prettier** (`prettier.config.mjs`): double quotes, 100 columns, Tailwind class sorting. Import order is handled by ESLint (`simple-import-sort`).
+- **Git hooks** (Husky): `pre-commit` runs lint-staged (ESLint + Prettier on staged files), and `commit-msg` runs Commitlint ([Conventional Commits](https://www.conventionalcommits.org): `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`, `style`, `revert`). Hooks are installed by `prepare` during install and skipped without a Git repository, with `HUSKY=0`, or in CI. After `git init`, run `pnpm run prepare`. Bypass once with `HUSKY=0 git commit ...`. Run `pnpm check` in CI as well; hooks are only a convenience.
+- **Editor:** `.editorconfig` and `.vscode/` settings and extension recommendations.
+- **TypeScript is pinned to `6.0.3`** because typescript-eslint does not support TypeScript 7 yet. Upgrade only when the ESLint tooling officially supports it.
 
 ## Conventions
 
