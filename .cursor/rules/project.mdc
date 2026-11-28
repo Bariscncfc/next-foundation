@@ -1,0 +1,21 @@
+---
+description: Core architectural guardrails and phase-scoped workflow for Next Foundation
+alwaysApply: true
+---
+
+# Next Foundation Project Rule
+
+Follow [`AGENTS.md`](../../AGENTS.md) as the single canonical instruction source for this repository.
+
+## Non-Negotiable Guardrails
+
+- **Phase Discipline:** Check `docs/roadmap/phase-status.md` and `docs/roadmap/master-roadmap.md` before making changes. Implement **only** the current phase and stop when complete.
+- **Selective Context:** Load only the architecture/guide docs listed in `AGENTS.md` that apply to the active task; avoid unnecessary repo-wide scans.
+- **Architectural Integrity:**
+  - Keep generated apps standard Next.js 16 App Router projects with zero runtime dependency on Next Foundation CLIs.
+  - Default to React Server Components; push `"use client"` to leaf interactive nodes and guard server secrets with `import "server-only"`.
+  - Enforce unidirectional imports (`app` -> `features` -> shared/core) with no cross-feature imports or internal subdirectory barrel files.
+- **Git & Execution Safety:**
+  - Verify branch matches the phase's expected branch (`feat/*`, `chore/*`, `docs/*`, `test/*`, `perf/*`, `fix/*`) and preserve unrelated user changes.
+  - Never commit directly to `main`, and never commit, push, publish, or merge without explicit user approval.
+  - Never bypass failing checks or claim unexecuted checks passed.

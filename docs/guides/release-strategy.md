@@ -1,0 +1,63 @@
+# Release Strategy
+
+> **Status:** Planned release and distribution strategy (Phase P0). No npm packages are published during P0, and automated publishing workflows will be implemented in Phase P25.
+
+---
+
+## 1. Semantic Versioning Policy
+
+All publishable packages in Next Foundation follow [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH`):
+
+- **Pre-1.0 Development (`0.y.z`):**
+  - Minor bumps (`0.1.0` → `0.2.0`) correspond to major roadmap milestones and may include documented contract refinements while the architecture stabilizes.
+  - Patch bumps (`0.4.0` → `0.4.1`) deliver backwards-compatible bug fixes, template refinements, and security patches.
+- **Stable Public Releases (`1.0.0+`):**
+  - **MAJOR (`X.0.0`):** Breaking CLI flag changes, incompatible `next-foundation.json` or module manifest schema changes, or major Next.js baseline upgrades (e.g., Next.js 16 → 17).
+  - **MINOR (`1.Y.0`):** New composable modules, new project profiles, new `generate` schematics, or additive backwards-compatible CLI options.
+  - **PATCH (`1.0.Z`):** Bug fixes in generated code, CLI edge-case fixes, documentation improvements, and non-breaking dependency patches.
+
+### Synchronized Milestone Versioning
+
+Public CLI and core generator packages (`create-next-foundation`, `next-foundation-cli`, `@next-foundation/generator-core`) use **fixed/linked versioning** via Changesets so that CLI version `X.Y.Z` always corresponds unambiguously to template/module catalog version `X.Y.Z` ([ADR-0009](../adr/0009-template-versioning-and-distribution.md)).
+
+---
+
+## 2. Planned Release Milestones
+
+| Target Version | Milestone Name | Roadmap Phases | Key Capabilities Unlocked |
+| :--- | :--- | :--- | :--- |
+| **`v0.1.0`** | Engineering Foundation | P0 – P3 | Monorepo workspace, Next.js 16 base template, strict TypeScript/ESLint/Prettier/CI foundation *(internal repo tag)* |
+| **`v0.2.0`** | Application Infrastructure | P4 – P9 | Design system, layouts, native `fetch` API layer, state management, auth/RBAC contract, forms & data tables *(internal repo tag)* |
+| **`v0.3.0`** | Production Engineering | P10 – P15 | `next-intl` & SEO, security headers & error boundaries, caching/perf, Vitest/Playwright/MSW, OTel monitoring, Docker & CI *(internal repo tag)* |
+| **`v0.4.0`** | Modular Template System | P16 – P18 | Extracted declarative `modules/*`, four `profiles/*`, composition & compatibility matrix validation *(alpha preview)* |
+| **`v0.5.0`** | CLI Engineering | P19 – P22 | `create-next-foundation`, `next-foundation-cli` (`add`, `generate`, `doctor`), bundled template assets *(beta preview)* |
+| **`v1.0.0`** | First Stable Public Release | P23 – P25 | Cross-OS & multi-package-manager integration matrix, production security/docs audit, automated npm publishing |
+
+---
+
+## 3. Changesets & Changelog Workflow
+
+Once initialized in P1 and automated in P25, releases are managed with **[Changesets](https://github.com/changesets/changesets)**:
+
+1. **Authoring Changes:** Any PR touching publishable packages, `templates/base`, `modules/`, `profiles/`, or `generators/` includes a `.changeset/*.md` file (`pnpm changeset`) describing user-facing impact and semver bump level (`patch`, `minor`, `major`). Documentation-only or internal test PRs may use `pnpm changeset --empty`.
+2. **Automated Version PR:** Merging changesets to `main` triggers the GitHub Actions Release workflow (`changesets/action`), opening or updating a persistent **"Version Packages"** PR that bumps `package.json` versions, synchronizes bundled template version constants, and generates structured `CHANGELOG.md` entries.
+3. **Publishing & Git Tagging:** Merging the **"Version Packages"** PR into `main` runs the full CI verification suite (build + integration matrix), publishes updated packages to the npm registry, creates annotated Git tags, and publishes GitHub Releases.
+
+---
+
+## 4. npm Publishing & Package Ownership Requirements
+
+### Target Publishable Packages
+
+| Workspace Path | Provisional npm Name | Visibility |
+| :--- | :--- | :--- |
+| `packages/create-next-foundation` | `create-next-foundation` | Public (`access: "public"`) |
+| `packages/next-foundation-cli` | `next-foundation-cli` | Public (`access: "public"`) |
+| `packages/generator-core` | `@next-foundation/generator-core` | Public (`access: "public"`) |
+| `packages/shared-config` | `@next-foundation/config` | Internal workspace (`private: true` initially; public only if external consumption is desired) |
+
+### Pre-Publish Verification Checklist (Required Before P25)
+
+1. **Scope & Name Ownership:** Verify availability and claim ownership of the `@next-foundation` npm organization scope as well as unscoped `create-next-foundation` and `next-foundation-cli` package names (Note: npm enforces similarity checks on unscoped `create-*` names; if unavailable, document and adopt scoped fallback `@next-foundation/create` / `@next-foundation/cli` via an ADR update before P19/P25).
+2. **Trusted Publishing / Provenance:** Configure npm Trusted Publishers (OIDC from GitHub Actions) or granular automation tokens with `--provenance` enabled so consumers can verify cryptographic build provenance.
+3. **Tarball Hygiene (`npm pack --dry-run`):** Assert explicit `files` allowlists in every publishable `package.json` so test fixtures, source maps not intended for distribution, or local caches never leak into published tarballs.

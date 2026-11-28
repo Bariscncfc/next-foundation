@@ -1,0 +1,315 @@
+# Master Roadmap
+
+This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones (`v0.1.0`–`v1.0.0`) required to deliver **Next Foundation**.
+
+> **Planning & Validation Principle:** Keep phase definitions concise here; detailed implementation plans are authored immediately before starting each phase. **Early module boundary isolation, unit testing, and compatibility checks begin during Milestone 2 (`P4`–`P9`) and Milestone 3 (`P10`–`P15`)**—validation is never postponed until `P16` or `P23`.
+
+---
+
+## Milestone 1 — Engineering Foundation (`v0.1.0`)
+
+### P0 — Architecture & Engineering Standards
+- **Phase identifier:** `P0`
+- **Objective:** Establish the architectural blueprint, module/CLI contracts, ADRs, engineering/security/testing standards, Git workflow, roadmap, and AI agent guardrails.
+- **Scope:** Repository/application/module/profile/CLI specifications, initial 10 ADRs, engineering & operational guides, 26-phase roadmap, PR template, and `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/project.mdc`.
+- **Dependencies:** None.
+- **Expected deliverables:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.github/pull_request_template.md`, `docs/architecture/*`, `docs/adr/*`, `docs/guides/*`, `docs/roadmap/*`.
+- **Acceptance criteria:** All architectural domains, 4 profiles, 17 modules, CLI contracts, 10 ADRs, and 26 phases documented consistently with zero application code or installed packages.
+- **Expected branch:** `docs/p0-architecture`
+- **Explicit out-of-scope items:** Initializing Next.js, creating `package.json` / `pnpm-workspace.yaml`, installing dependencies, or writing runtime/CLI code.
+- **Status:** Completed
+
+### P1 — Monorepo & Workspace Setup
+- **Phase identifier:** `P1`
+- **Objective:** Initialize the `pnpm` workspace monorepo, shared TypeScript base configurations, Changesets scaffolding, and directory skeletons.
+- **Scope:** Root `package.json`, `pnpm-workspace.yaml`, `.nvmrc`/Node engine constraints, `.gitattributes`, `packages/shared-config` (`@next-foundation/config` TypeScript presets), `.changeset/` initialization, and Node/pnpm compatibility verification.
+- **Dependencies:** `P0`
+- **Expected deliverables:** Functional `pnpm` workspace, base `tsconfig` presets, root workspace scripts (`typecheck`, `lint`, `test`, `build` placeholders), verified `pnpm install`.
+- **Acceptance criteria:** Workspace resolves cleanly with `pnpm install`; strict TypeScript configuration compiles cleanly across workspace packages; zero phantom dependencies.
+- **Expected branch:** `chore/p1-monorepo-setup`
+- **Explicit out-of-scope items:** Next.js app initialization, UI components, CLI command implementation, publishing packages.
+- **Status:** Planned
+
+### P2 — Core Next.js Foundation
+- **Phase identifier:** `P2`
+- **Objective:** Bootstrap `apps/playground` and `templates/base` on Next.js `16.x` (App Router), compatible React, strict TypeScript, Tailwind CSS v4, and validated environment configuration.
+- **Scope:** Next.js 16 + React + Tailwind v4 compatibility verification, `src/` base layout (`app/`, `config/env.ts` with Zod, `lib/`, `types/`, `utils/`, `styles/`), root error/not-found boundaries, `.env.example`.
+- **Dependencies:** `P1`
+- **Expected deliverables:** Runnable `apps/playground` and clean `templates/base` baseline passing `next build`, `next start`, and `tsc --noEmit`.
+- **Acceptance criteria:** Production build and dev server run cleanly; server/client env boundary (`server-only`) works; compatibility findings recorded in ADR-0004 if needed.
+- **Expected branch:** `feat/p2-core-nextjs`
+- **Explicit out-of-scope items:** `shadcn/ui` catalog, authentication, API client, TanStack Query, i18n, CLI logic.
+- **Status:** Planned
+
+### P3 — Code Quality & Developer Experience
+- **Phase identifier:** `P3`
+- **Objective:** Enforce static quality gates, architectural import boundaries, formatting, Git hooks, baseline Vitest runner, and GitHub Actions CI.
+- **Scope:** ESLint flat config (including feature-to-feature and layer import boundary rules), Prettier, Husky + `lint-staged`, Vitest smoke runner for pure logic tests, GitHub Actions PR workflow (`lint`, `typecheck`, `test`, `build`), and GitLab CI reference template.
+- **Dependencies:** `P2`
+- **Expected deliverables:** Shared/standalone lint & format configs, architectural ESLint boundary rules, pre-commit hooks, green CI workflow, initial env/utility unit tests.
+- **Acceptance criteria:** Intentional cross-feature import violation fails ESLint; `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` execute cleanly locally and in CI.
+- **Expected branch:** `chore/p3-code-quality`
+- **Explicit out-of-scope items:** Design system components, Playwright E2E, Storybook, CLI packages.
+- **Status:** Planned
+
+---
+
+## Milestone 2 — Application Infrastructure (`v0.2.0`)
+
+### P4 — Design System & Theme
+- **Phase identifier:** `P4`
+- **Objective:** Implement semantic design tokens, `shadcn/ui` core primitives (`ui` module candidate), icons, toasts, and flicker-free dark/light theming (`theme` module candidate).
+- **Scope:** Tailwind CSS v4 `@theme` tokens (light/dark WCAG 2.2 AA contrast), `shadcn/ui` core primitives (`Button`, `Input`, `Label`, `Card`, `Dialog`, `DropdownMenu`, `Badge`, `Skeleton`), `lucide-react`, `sonner`, `next-themes` provider, and isolated module boundary check (verifying `base` works with and without `theme`).
+- **Dependencies:** `P3`
+- **Expected deliverables:** `src/components/ui/*`, `src/styles/globals.css` tokens, theme provider & toggle, component unit/a11y smoke tests.
+- **Acceptance criteria:** Components meet keyboard/focus-visible/contrast standards in light and dark modes; no hydration mismatch warnings; clean module boundary documented.
+- **Expected branch:** `feat/p4-design-system`
+- **Explicit out-of-scope items:** Full dashboard/marketing page shells, complex `React Hook Form` wrappers, data tables, Storybook setup.
+- **Status:** Planned
+
+### P5 — Layouts & Shared Components
+- **Phase identifier:** `P5`
+- **Objective:** Build composable server-first application shells (`layouts` module candidate) and domain-agnostic shared UI compositions.
+- **Scope:** Dashboard shell (responsive sidebar, topbar, breadcrumbs), public/marketing shell (header, footer, container), centered auth shell, and `src/components/shared/` (`PageHeader`, `EmptyState`, `ErrorState`, `ConfirmDialog`).
+- **Dependencies:** `P4`
+- **Expected deliverables:** Reusable layout shells keeping route content server-rendered (`children` slot pattern), shared UI components, behavioral component tests.
+- **Acceptance criteria:** Responsive across mobile/tablet/desktop; Server Components nested inside layout shells do not become client-bundled; zero circular imports.
+- **Expected branch:** `feat/p5-layouts-components`
+- **Explicit out-of-scope items:** Real authentication session wiring, RBAC menu filtering (wired cleanly once P8 lands), i18n locale switchers.
+- **Status:** Planned
+
+### P6 — API & Networking Layer
+- **Phase identifier:** `P6`
+- **Objective:** Implement the zero-dependency native `fetch` HTTP layer (`api` module candidate) and optional OpenAPI typing workflow (`openapi` module candidate).
+- **Scope:** `serverFetch` and `clientFetch` instances, `ApiError` normalization, `AbortSignal` + timeout handling, safe-method-only bounded retry utility, standard pagination types, OpenAPI schema codegen contract, and unit/MSW tests verifying standalone isolation from `query` and `auth`.
+- **Dependencies:** `P3`
+- **Expected deliverables:** `src/lib/api/*`, pagination/error contracts, OpenAPI integration pattern, comprehensive unit tests covering timeouts, cancellations, retries, and `POST` non-retry safety.
+- **Acceptance criteria:** Unsafe mutations (`POST`/`PATCH`/`DELETE`) never auto-retry; server credentials cannot be imported in client bundles; passes strict `tsc` and Vitest suite.
+- **Expected branch:** `feat/p6-api-networking`
+- **Explicit out-of-scope items:** TanStack Query hooks, authentication cookie management, UI data grids.
+- **Status:** Planned
+
+### P7 — State Management
+- **Phase identifier:** `P7`
+- **Objective:** Establish client-side server state (`query` module candidate), opt-in scoped client UI state (`zustand` module candidate), and typed URL search-parameter helpers.
+- **Scope:** TanStack Query v5 `QueryClient` factory, RSC `HydrationBoundary` helper, `QueryProvider` + dev-only Devtools, SSR-safe Zustand store factory pattern, URL filter/pagination state hook patterns, and compatibility checks confirming `query` + `api` interoperate while `zustand` remains optional.
+- **Dependencies:** `P6`
+- **Expected deliverables:** Query provider/hydration utilities, sample feature query slice, SSR-safe Zustand store pattern, state-boundary unit tests.
+- **Acceptance criteria:** Zero cross-request state leakage in SSR; zero server state duplicated in Zustand; `query` and `zustand` cleanly decoupled from each other.
+- **Expected branch:** `feat/p7-state-management`
+- **Explicit out-of-scope items:** Complex form builders, authentication session storage, global Redux-style state.
+- **Status:** Planned
+
+### P8 — Authentication & Authorization
+- **Phase identifier:** `P8`
+- **Objective:** Implement the backend-independent `AuthAdapter` contract (`auth` module candidate) and permission-based access control (`rbac` module candidate).
+- **Scope:** Server-only session resolver (`getSession`, `requireSession`), secure `HttpOnly`/`Secure`/`SameSite` cookie session reference adapter, route protection & sign-in/sign-out scaffolds, server DAL permission guards (`hasPermission`, `requirePermission`), declarative `<Can>` UI helper, and standalone compatibility check (`auth` with and without `rbac`).
+- **Dependencies:** `P5`, `P6`
+- **Expected deliverables:** `src/lib/auth/*`, `src/features/auth/*`, RBAC permission engine, unit & integration tests covering unauthorized/forbidden paths and CSRF/cookie flags.
+- **Acceptance criteria:** Zero tokens in `localStorage`; authorization enforced on server boundaries; swapping `AuthAdapter` requires zero edits in feature/RBAC consumers.
+- **Expected branch:** `feat/p8-auth-authorization`
+- **Explicit out-of-scope items:** Built-in user database/ORM, OAuth provider vendor lock-in, SaaS billing/subscriptions.
+- **Status:** Planned
+
+### P9 — Forms & Data Management
+- **Phase identifier:** `P9`
+- **Objective:** Deliver accessible schema-driven forms (`forms` module candidate) and server/client data tables (`data-table` module candidate).
+- **Scope:** `React Hook Form` + Zod field primitives (`aria-invalid`, `aria-describedby`, server validation error mapping, optimistic/pending submit states), `@tanstack/react-table` reusable data table (sorting, filtering, URL-synced pagination, empty/loading skeletons), and reference vertical feature slice (`features/users`) proving end-to-end Milestone 2 module synergy.
+- **Dependencies:** `P4`, `P7`, `P8`
+- **Expected deliverables:** Accessible form & data-table primitives, reference `users` feature slice, behavioral RTL tests for keyboard/validation/table interactions.
+- **Acceptance criteria:** WCAG 2.2 AA form error associations pass; table state syncs cleanly with URL params; `forms` and `data-table` remain independently usable without requiring each other.
+- **Expected branch:** `feat/p9-forms-data`
+- **Explicit out-of-scope items:** Spreadsheet-grade virtualized editing grids, WYSIWYG rich-text editors.
+- **Status:** Planned
+
+---
+
+## Milestone 3 — Production Engineering (`v0.3.0`)
+
+### P10 — Internationalization & SEO
+- **Phase identifier:** `P10`
+- **Objective:** Add App Router localization (`i18n` module candidate) and technical SEO infrastructure (`seo` module candidate).
+- **Scope:** `next-intl` server/client setup, typed message catalogs, locale switcher, metadata builder helpers, dynamic `sitemap.ts` and `robots.ts`, canonical/`hreflang` alternates, and safe JSON-LD structured data helpers. Verify `i18n` alone, `seo` alone, and `i18n + seo` combined.
+- **Dependencies:** `P5`
+- **Expected deliverables:** `src/i18n/*`, SEO metadata/sitemap/robots/JSON-LD utilities, unit tests for metadata and localized URL generation.
+- **Acceptance criteria:** Server Components translate with zero client dictionary bloat unless client keys are opted in; JSON-LD escapes script-breaking characters safely.
+- **Expected branch:** `feat/p10-i18n-seo`
+- **Explicit out-of-scope items:** Third-party TMS SaaS sync (Crowdin/Lokalise), headless CMS SDKs.
+- **Status:** Planned
+
+### P11 — Security & Error Handling
+- **Phase identifier:** `P11`
+- **Objective:** Harden HTTP security headers, Content Security Policy, CSRF defenses, rate-limit hooks, and structured application error recovery.
+- **Scope:** CSP & security headers (`nosniff`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`), safe redirect validator, Server Action / Route Handler error boundary contracts, polished `error.tsx` / `global-error.tsx` / `not-found.tsx` flows, and automated `pnpm audit` CI gate.
+- **Dependencies:** `P8`, `P10`
+- **Expected deliverables:** Hardened security header configuration, redirect/input sanitizers, unified error boundaries, security regression unit tests.
+- **Acceptance criteria:** Open-redirect and XSS test vectors rejected; CSP does not break Next.js hydration or `next-themes`; error boundaries never leak server stack traces in production builds.
+- **Expected branch:** `feat/p11-security-errors`
+- **Explicit out-of-scope items:** WAF/Cloudflare infrastructure provisioning, penetration testing services.
+- **Status:** Planned
+
+### P12 — Performance & Caching
+- **Phase identifier:** `P12`
+- **Objective:** Define explicit Next.js 16 caching/revalidation patterns, bundle analysis tooling, asset optimization conventions, and client JS budgets.
+- **Scope:** Explicit cache-tag & revalidation helpers, `@next/bundle-analyzer` integration, `next/font` and `next/image` configuration baselines, barrel-file/tree-shaking audit across all Milestone 2–3 code, and documented client bundle budgets.
+- **Dependencies:** `P9`, `P10`, `P11`
+- **Expected deliverables:** Caching guide & utilities, `analyze` script, bundle size budget verification check in CI.
+- **Acceptance criteria:** Zero unintended dynamic route bailouts on static pages; client bundle stays within defined budget; `lucide-react` and UI primitives tree-shake cleanly.
+- **Expected branch:** `perf/p12-performance-caching`
+- **Explicit out-of-scope items:** Redis/external distributed cache server provisioning.
+- **Status:** Planned
+
+### P13 — Testing Infrastructure
+- **Phase identifier:** `P13`
+- **Objective:** Complete full-stack testing capabilities (`testing` and `storybook` module candidates) across Vitest, RTL, MSW, Playwright, and Storybook.
+- **Scope:** Composable `renderWithProviders` test harness, MSW server/browser handler architecture, Playwright multi-browser E2E config & critical-journey specs (auth, forms, i18n/navigation), Storybook Next.js 16 + Tailwind v4 + `addon-a11y` setup, and CI E2E execution.
+- **Dependencies:** `P9`, `P10`, `P11`
+- **Expected deliverables:** Complete `testing` and `storybook` module candidates, E2E suite running against production build in CI, core component stories.
+- **Acceptance criteria:** Unit, component, MSW integration, Playwright E2E, and Storybook build all pass cleanly in CI without flaky network dependencies.
+- **Expected branch:** `test/p13-testing-infrastructure`
+- **Explicit out-of-scope items:** Paid cloud visual-regression SaaS subscriptions (Chromatic/Percy).
+- **Status:** Planned
+
+### P14 — Observability & Monitoring
+- **Phase identifier:** `P14`
+- **Objective:** Implement vendor-neutral OpenTelemetry instrumentation, structured logging, Core Web Vitals reporting, and an optional Sentry adapter (`monitoring` module candidate).
+- **Scope:** `src/instrumentation.ts` with `@vercel/otel` / OpenTelemetry SDK patterns, structured JSON server logger with request correlation IDs, `useReportWebVitals` hook contract, and clean opt-in Sentry error-reporting adapter boundary.
+- **Dependencies:** `P11`, `P12`
+- **Expected deliverables:** `monitoring` module assets, structured logger, Web Vitals reporter, unit tests verifying secret redaction in logs.
+- **Acceptance criteria:** Telemetry initializes cleanly in Node server runtime; logs redact `Authorization`/`Cookie`/secret fields; Sentry remains strictly optional.
+- **Expected branch:** `feat/p14-observability-monitoring`
+- **Explicit out-of-scope items:** Vendor-specific Datadog/NewRelic Terraform infrastructure.
+- **Status:** Planned
+
+### P15 — DevOps & Deployment
+- **Phase identifier:** `P15`
+- **Objective:** Deliver production containerization (`docker` module candidate), health endpoints, and generated-project CI/CD templates for GitHub Actions and GitLab CI.
+- **Scope:** Multi-stage non-root `Dockerfile` leveraging Next.js `output: "standalone"`, `.dockerignore`, `docker-compose.yml` local verification file, `/api/health` readiness endpoint, and standalone CI pipeline templates for generated projects.
+- **Dependencies:** `P13`, `P14`
+- **Expected deliverables:** `docker` module assets, health route, generated-app `.github/workflows/ci.yml` and `.gitlab-ci.yml` templates, container build/health smoke check in CI.
+- **Acceptance criteria:** Docker image builds reproducibly, runs as non-root user, passes `/api/health` check, and keeps runtime image lean.
+- **Expected branch:** `chore/p15-devops-deployment`
+- **Explicit out-of-scope items:** Kubernetes Helm charts, AWS/GCP/Azure cloud Terraform modules.
+- **Status:** Planned
+
+---
+
+## Milestone 4 — Modular Template System (`v0.4.0`)
+
+### P16 — Module Architecture
+- **Phase identifier:** `P16`
+- **Objective:** Extract capabilities built in `apps/playground` into `templates/base` and 17 self-contained declarative `modules/<id>/` directories backed by `@next-foundation/generator-core` manifest schemas.
+- **Scope:** Finalize Zod `ModuleManifest` schema in `packages/generator-core`, extract `templates/base` + all 17 module directories (`ui`, `theme`, `layouts`, `api`, `auth`, `rbac`, `query`, `zustand`, `forms`, `data-table`, `i18n`, `seo`, `testing`, `storybook`, `openapi`, `monitoring`, `docker`), centralize dependency version catalog, and build DAG/cycle/conflict resolver.
+- **Dependencies:** `P15`
+- **Expected deliverables:** `packages/generator-core` manifest & DAG engine, clean `templates/base`, 17 validated `modules/*/module.json` packages, unit tests for cycle/conflict/determinism.
+- **Acceptance criteria:** Every module manifest validates against schema; DAG topological sort is deterministic and cycle-free; `templates/base` contains zero unselected module residue.
+- **Expected branch:** `feat/p16-module-architecture`
+- **Explicit out-of-scope items:** Interactive CLI prompts, npm publishing.
+- **Status:** Planned
+
+### P17 — Project Profiles
+- **Phase identifier:** `P17`
+- **Objective:** Author the four declarative project profiles (`minimal`, `enterprise`, `saas`, `public-web`) and profile-plus-feature resolution rules.
+- **Scope:** `profiles/minimal.json`, `profiles/enterprise.json`, `profiles/saas.json`, `profiles/public-web.json`, profile-to-module resolver supporting `--features` overrides, and profile-specific metadata/layout defaults.
+- **Dependencies:** `P16`
+- **Expected deliverables:** Four profile manifests in `profiles/`, profile resolution API in `@next-foundation/generator-core`, unit tests covering profile + custom `--features` expansion.
+- **Acceptance criteria:** Every profile resolves exclusively through `templates/base` + `modules/*` with zero duplicated Next.js template trees; matches the documented compatibility matrix.
+- **Expected branch:** `feat/p17-project-profiles`
+- **Explicit out-of-scope items:** SaaS billing/subscriptions, interactive CLI UI.
+- **Status:** Planned
+
+### P18 — Template Composition & Validation
+- **Phase identifier:** `P18`
+- **Objective:** Implement the file staging, structured config merging (`package.json`, `env.ts`, `next.config.ts`, `app-providers.tsx`), and automated composition matrix test suite.
+- **Scope:** Composition & config-merge engine in `@next-foundation/generator-core`, cross-module conditional bridges (`i18n + seo`, `api + auth`, `testing + query`), `next-foundation.json` emitter, and integration tests compiling & building all 4 profiles plus key custom combinations.
+- **Dependencies:** `P17`
+- **Expected deliverables:** Complete template composer in `@next-foundation/generator-core`, `tests/integration/` composition matrix suite.
+- **Acceptance criteria:** All 4 profiles and tested custom module combinations pass `tsc --noEmit`, `eslint`, `vitest`, and `next build` in isolated temp directories with deterministic byte-identical output.
+- **Expected branch:** `test/p18-template-validation`
+- **Explicit out-of-scope items:** Public CLI argument parsers and interactive prompts.
+- **Status:** Planned
+
+---
+
+## Milestone 5 — CLI Engineering (`v0.5.0`)
+
+### P19 — Create CLI & Interactive Setup
+- **Phase identifier:** `P19`
+- **Objective:** Build `packages/create-next-foundation` command-line UX supporting interactive `@clack/prompts` flows and non-interactive CI flags.
+- **Scope:** `Commander.js` CLI contract (`[dir]`, `--template`, `--features`, `--pm`, `--yes`, `--dry-run`, `--skip-install`, `--skip-git`, `--help`, `--version`), `@clack/prompts` wizard, TTY/CI detection, standardized exit codes (`0`, `1`, `2`, `3`, `4`, `130`), and package manager user-agent detection.
+- **Dependencies:** `P18`
+- **Expected deliverables:** `packages/create-next-foundation` CLI binary, help/error formatting, interactive & non-interactive CLI unit tests.
+- **Acceptance criteria:** Never hangs in non-TTY CI environments; `Ctrl+C` exits `130` cleanly; `--dry-run` prints accurate plan with zero disk writes.
+- **Expected branch:** `feat/p19-create-cli`
+- **Explicit out-of-scope items:** Day-2 `add`/`generate`/`doctor` commands (`next-foundation-cli`).
+- **Status:** Planned
+
+### P20 — Project Generator & Installer
+- **Phase identifier:** `P20`
+- **Objective:** Wire `create-next-foundation` end-to-end with bundled versioned assets, package manager adapters (`pnpm`, `npm`, `yarn`, `bun`), git initialization, and atomic failure cleanup.
+- **Scope:** Bundled template/module asset packaging (`prepack` + `_gitignore` handling), `PackageManagerAdapter` execution, `--skip-install` / offline support, path traversal prevention, non-empty directory protection, and failure cleanup.
+- **Dependencies:** `P19`
+- **Expected deliverables:** End-to-end working `create-next-foundation` package, tarball asset bundling pipeline, offline & failure-recovery tests.
+- **Acceptance criteria:** `create-next-foundation` scaffolds runnable Next.js apps offline (with `--skip-install` or warm cache) without touching GitHub; cleans up partial directory on install error without ever deleting pre-existing user files.
+- **Expected branch:** `feat/p20-project-generator`
+- **Explicit out-of-scope items:** In-place mutation of existing projects (`next-foundation-cli`).
+- **Status:** Planned
+
+### P21 — Development CLI & Module Installer
+- **Phase identifier:** `P21`
+- **Objective:** Implement `packages/next-foundation-cli` with idempotent day-2 module installation (`add <module>`), user-modification detection, and atomic rollback.
+- **Scope:** `next-foundation-cli` binary setup, `next-foundation.json` reader/validator, `add <modules...>` command, SHA-256 managed-file collision protection, interactive diff/skip/abort handling, and snapshot rollback on mid-flight error.
+- **Dependencies:** `P20`
+- **Expected deliverables:** `packages/next-foundation-cli` with working `add` command, idempotency tests, modified-file preservation tests, rollback tests.
+- **Acceptance criteria:** Re-running `add auth` is an idempotent no-op (`exit 0`); user-edited files are never overwritten silently; simulated install error restores exact prior working tree.
+- **Expected branch:** `feat/p21-dev-cli`
+- **Explicit out-of-scope items:** `generate` schematics and `doctor` diagnostics (delivered in P22).
+- **Status:** Planned
+
+### P22 — Code Generators & Doctor
+- **Phase identifier:** `P22`
+- **Objective:** Implement `next-foundation-cli generate` (`feature`, `component`, `hook`, `service`) and `next-foundation-cli doctor` project health diagnostics.
+- **Scope:** `generators/*` schematics adapting output to installed modules (`query`, `api`, `testing`), naming normalization & path sandboxing, and `doctor` command checking `next-foundation.json`, required module files/deps, env schema parity, TS strictness, and import boundaries (`--json` + human output).
+- **Dependencies:** `P21`
+- **Expected deliverables:** `generators/{feature,component,hook,service}`, `doctor` subcommand, integration tests generating code into minimal/saas/enterprise apps and verifying `tsc` + `eslint`.
+- **Acceptance criteria:** Every generated artifact adheres strictly to naming, barrel, and RSC conventions and compiles/lints with zero warnings; `doctor` accurately flags broken configs with `exit 2`.
+- **Expected branch:** `feat/p22-code-generators-doctor`
+- **Explicit out-of-scope items:** Cross-OS CI matrix and npm registry publishing.
+- **Status:** Planned
+
+---
+
+## Milestone 6 — Release & Distribution (`v1.0.0`)
+
+### P23 — CLI Integration & Compatibility Tests
+- **Phase identifier:** `P23`
+- **Objective:** Execute comprehensive end-to-end compatibility matrices across operating systems (`ubuntu`, `macos`, `windows`), Node.js LTS versions, and package managers (`pnpm`, `npm`, `yarn`, `bun`).
+- **Scope:** Multi-OS GitHub Actions matrix testing packed `.tgz` tarballs (`npm pack`) identically to real `npx` consumers, verifying profile creation, `add`, `generate`, `doctor`, `--dry-run`, offline mode, and failure/rollback paths.
+- **Dependencies:** `P22`
+- **Expected deliverables:** Cross-platform CI integration workflow, tarball smoke harness, fixes for any OS path/line-ending/spawn edge cases discovered.
+- **Acceptance criteria:** Packed CLI tarballs pass full creation, build, test, and day-2 mutation suites across Linux, macOS, and Windows.
+- **Expected branch:** `test/p23-cli-integration-tests`
+- **Explicit out-of-scope items:** Public npm registry publishing.
+- **Status:** Planned
+
+### P24 — Documentation & Production Audit
+- **Phase identifier:** `P24`
+- **Objective:** Finalize user-facing documentation, onboarding guides, architecture/ADR updates reflecting empirical P1–P23 learnings, and conduct a security, accessibility, and license audit.
+- **Scope:** Update `README.md` from "planned" to verified `v1.0.0` usage, complete module/CLI reference guides, audit dependency licenses & vulnerabilities, verify tarball `files` allowlists, and verify zero runtime coupling in generated apps.
+- **Dependencies:** `P23`
+- **Expected deliverables:** Production-ready `README.md` & `docs/guides/*`, finalized ADRs, security/license/tarball audit checklist report.
+- **Acceptance criteria:** All docs match actual CLI flags and file layouts 1:1; `npm pack --dry-run` shows zero leaked internal files; `pnpm audit` shows zero unaddressed high/critical vulnerabilities.
+- **Expected branch:** `docs/p24-docs-production-audit`
+- **Explicit out-of-scope items:** New product features or unscheduled modules.
+- **Status:** Planned
+
+### P25 — NPM Publishing & Automated Releases
+- **Phase identifier:** `P25`
+- **Objective:** Verify npm scope/package ownership, configure automated Changesets release workflows with provenance, and prepare the `v1.0.0` public release pipeline.
+- **Scope:** Verify `@next-foundation` scope and CLI package names on npm, finalize Changesets fixed-group configuration, create `.github/workflows/release.yml` (`Version Packages` PR + `npm publish --provenance` + GitHub Releases), and validate release dry-run.
+- **Dependencies:** `P24`
+- **Expected deliverables:** Verified npm package metadata (`repository`, `license`, `bin`, `engines`, `files`, `publishConfig`), automated release GitHub Action, release runbook.
+- **Acceptance criteria:** `pnpm changeset status` and `pnpm -r publish --dry-run` succeed cleanly; CI release pipeline is ready for maintainer-approved `v1.0.0` cut.
+- **Expected branch:** `chore/p25-npm-publishing-releases`
+- **Explicit out-of-scope items:** Unapproved automatic publishing without maintainer merge of the release PR.
+- **Status:** Planned

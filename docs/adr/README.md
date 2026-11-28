@@ -1,0 +1,37 @@
+# Architecture Decision Records (ADRs)
+
+This directory contains Architecture Decision Records capturing significant structural, technical, and workflow choices for **Next Foundation**.
+
+## Status Definitions
+
+To distinguish settled architectural principles from implementation proposals awaiting empirical validation, Next Foundation uses explicit ADR statuses:
+
+- **Accepted** — The architectural pattern, boundary, or workflow is decided and governs all phases unless superseded by a newer ADR.
+- **Accepted (Pending Verification in `<Phase>`)** — The architectural direction is chosen, while concrete version compatibility, packaging mechanics, or schema ergonomics must be empirically verified during the designated implementation phase before being treated as finalized fact.
+- **Proposed** — Under active evaluation; not yet binding.
+- **Superseded by ADR-XXXX** — Replaced by a subsequent decision record.
+
+---
+
+## ADR Index
+
+| ID | Title | Status |
+| :--- | :--- | :--- |
+| [ADR-0001](./0001-monorepo-and-pnpm-workspaces.md) | Monorepo and pnpm Workspaces | Accepted (Pending Verification in P1) |
+| [ADR-0002](./0002-single-base-template-and-composable-modules.md) | Single Base Template and Composable Modules | Accepted (Manifest Schema Pending Validation in P16) |
+| [ADR-0003](./0003-feature-based-application-architecture.md) | Feature-Based Application Architecture | Accepted |
+| [ADR-0004](./0004-server-first-nextjs-architecture.md) | Server-First Next.js Architecture | Accepted (Next.js 16 Compatibility Pending Verification in P2) |
+| [ADR-0005](./0005-native-fetch-networking.md) | Native Fetch-Based Networking | Accepted |
+| [ADR-0006](./0006-server-and-client-state-separation.md) | Server State and Client State Separation | Accepted |
+| [ADR-0007](./0007-backend-independent-authentication.md) | Backend-Independent Authentication | Accepted (Adapter Ergonomics Pending Validation in P8) |
+| [ADR-0008](./0008-cli-and-generator-separation.md) | CLI and Generator Separation | Accepted |
+| [ADR-0009](./0009-template-versioning-and-distribution.md) | Template Versioning and Distribution | Accepted (Bundling Mechanics Pending Validation in P19/P20) |
+| [ADR-0010](./0010-github-flow-and-release-strategy.md) | GitHub Flow and Release Strategy | Accepted (npm Scope Ownership Pending Verification Before P25) |
+
+---
+
+## Authoring Rules
+
+1. Number new ADRs sequentially (`0011-<kebab-title>.md`) and add them to the index table above.
+2. Include all required sections: **Status**, **Context**, **Decision**, **Alternatives Considered**, **Consequences**, and **Trade-offs**.
+3. Never silently rewrite historical decisions—when an architecture evolves, mark the old ADR `Superseded` and record the new context in a fresh ADR.
