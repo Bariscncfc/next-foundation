@@ -17,7 +17,7 @@ To distinguish settled architectural principles from implementation proposals aw
 
 | ID | Title | Status |
 | :--- | :--- | :--- |
-| [ADR-0001](./0001-monorepo-and-pnpm-workspaces.md) | Monorepo and pnpm Workspaces | Accepted (Pending Verification in P1) |
+| [ADR-0001](./0001-monorepo-and-pnpm-workspaces.md) | Monorepo and pnpm Workspaces | Accepted (Verified in P1) |
 | [ADR-0002](./0002-single-base-template-and-composable-modules.md) | Single Base Template and Composable Modules | Accepted (Manifest Schema Pending Validation in P16) |
 | [ADR-0003](./0003-feature-based-application-architecture.md) | Feature-Based Application Architecture | Accepted |
 | [ADR-0004](./0004-server-first-nextjs-architecture.md) | Server-First Next.js Architecture | Accepted (Next.js 16 Compatibility Pending Verification in P2) |
@@ -27,6 +27,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0008](./0008-cli-and-generator-separation.md) | CLI and Generator Separation | Accepted |
 | [ADR-0009](./0009-template-versioning-and-distribution.md) | Template Versioning and Distribution | Accepted (Bundling Mechanics Pending Validation in P19/P20) |
 | [ADR-0010](./0010-github-flow-and-release-strategy.md) | GitHub Flow and Release Strategy | Accepted (npm Scope Ownership Pending Verification Before P25) |
+| [ADR-0011](./0011-workspace-toolchain-baseline.md) | Workspace Toolchain Baseline (Node.js, pnpm, TypeScript, tsup) | Accepted |
 
 ---
 

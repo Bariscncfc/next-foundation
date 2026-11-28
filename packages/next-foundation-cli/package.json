@@ -1,0 +1,27 @@
+{
+  "name": "next-foundation-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next Foundation day-2 development CLI (foundation stub; add, generate, and doctor are not implemented yet).",
+  "type": "module",
+  "bin": {
+    "next-foundation-cli": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@next-foundation/config": "workspace:*",
+    "@types/node": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
+  }
+}

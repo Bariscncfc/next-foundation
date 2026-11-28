@@ -1,6 +1,8 @@
 # Repository Architecture
 
-> **Scope Note:** This document defines the **target** monorepo layout for Next Foundation. Directories and packages are introduced incrementally according to the [Master Roadmap](../roadmap/master-roadmap.md) starting in Phase P1. Empty placeholder directories are intentionally omitted during P0.
+> **Scope Note:** This document defines the **target** monorepo layout for Next Foundation. Directories and packages are introduced incrementally according to the [Master Roadmap](../roadmap/master-roadmap.md). Empty placeholder directories are intentionally omitted.
+>
+> **Implemented as of P1:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, and the four `packages/*` workspaces (minimal stubs). `apps/`, `templates/`, `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content (`apps/playground` and `templates/base` in P2). Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
 
 ## 1. Target Monorepo Layout
 
@@ -103,8 +105,9 @@ next-foundation/
 - **`.cursor/`** — Cursor IDE rules (`.cursor/rules/project.mdc`) pointing to `AGENTS.md`.
 - **`AGENTS.md`** — Canonical instructions and safety guardrails for all AI coding agents.
 - **`CLAUDE.md`** — Concise Claude Code entrypoint referencing `AGENTS.md`.
-- **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`).
-- **`package.json`** — Private monorepo root manifest defining workspace-level scripts (`lint`, `typecheck`, `test`, `build`, `changeset`) and pinned package manager metadata (`packageManager`).
+- **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`), the shared dev-tooling `catalog:` (`typescript`, `tsup`, `@types/node`), and the dependency build-script policy (`allowBuilds`).
+- **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts. In P1 only `build`, `typecheck`, `clean`, and `changeset` exist; `lint`, `test`, and similar scripts are added in the phase that introduces their tooling (P3+), not as placeholders.
+- **`.node-version`, `.npmrc`, `.editorconfig`** — Node.js version pin, strict engine enforcement, and editor defaults. Toolchain choices are recorded in [ADR-0011](../adr/0011-workspace-toolchain-baseline.md).
 
 ---
 
@@ -121,6 +124,7 @@ next-foundation-cli    ──┘               │
                  templates/base + profiles/* + modules/* + generators/*
 ```
 
+0. **P1 status:** the graph above is the permitted direction, not a set of existing edges. No package imports `@next-foundation/generator-core` yet, so no internal runtime dependency is declared; the only internal edge is `@next-foundation/config` consumed as a `workspace:*` `devDependency` (shared `tsconfig`) by the three other packages. `@next-foundation/config` depends on no workspace package. Edges are added with `workspace:*` when real imports appear.
 1. `create-next-foundation` and `next-foundation-cli` **must not** depend on each other. Shared logic belongs in `@next-foundation/generator-core`.
 2. `@next-foundation/generator-core` **must not** depend on Next.js, React, or UI runtime packages. It treats template files as structured text/AST/JSON artifacts.
 3. `apps/playground` and `templates/base` **must not** import from `packages/generator-core`, `packages/create-next-foundation`, or `packages/next-foundation-cli`.

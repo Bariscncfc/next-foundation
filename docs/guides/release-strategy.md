@@ -37,11 +37,13 @@ Public CLI and core generator packages (`create-next-foundation`, `next-foundati
 
 ## 3. Changesets & Changelog Workflow
 
-Once initialized in P1 and automated in P25, releases are managed with **[Changesets](https://github.com/changesets/changesets)**:
+Changesets was initialized in P1 (`.changeset/config.json`) and release automation is added in P25. Releases are managed with **[Changesets](https://github.com/changesets/changesets)**:
 
 1. **Authoring Changes:** Any PR touching publishable packages, `templates/base`, `modules/`, `profiles/`, or `generators/` includes a `.changeset/*.md` file (`pnpm changeset`) describing user-facing impact and semver bump level (`patch`, `minor`, `major`). Documentation-only or internal test PRs may use `pnpm changeset --empty`.
 2. **Automated Version PR:** Merging changesets to `main` triggers the GitHub Actions Release workflow (`changesets/action`), opening or updating a persistent **"Version Packages"** PR that bumps `package.json` versions, synchronizes bundled template version constants, and generates structured `CHANGELOG.md` entries.
 3. **Publishing & Git Tagging:** Merging the **"Version Packages"** PR into `main` runs the full CI verification suite (build + integration matrix), publishes updated packages to the npm registry, creates annotated Git tags, and publishes GitHub Releases.
+
+> **P1 initial configuration (safety defaults):** all four workspace packages are `"private": true` with version `0.0.0`, so `changeset publish` cannot publish any of them; `"access": "restricted"` is the config default; `fixed` groups `create-next-foundation`, `next-foundation-cli`, and `@next-foundation/generator-core` per the synchronized versioning policy above; `commit: false`; no npm credentials, release workflow, or tags exist. P25 removes `private` from the three public packages, sets `access: "public"`, and adds the release workflow after npm ownership is verified.
 
 ---
 

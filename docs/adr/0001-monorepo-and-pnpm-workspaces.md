@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Pending Verification in P1)
+Accepted (Verified in P1)
 
 ## Context
 
@@ -17,7 +17,7 @@ Organize `next-foundation` as a single monorepo managed with **pnpm Workspaces**
 - `apps/*` and `packages/*` are linked via `workspace:*` protocol dependencies during local development.
 - `pnpm` is selected for its content-addressable store, fast deterministic installs, and strict non-flat `node_modules` layout that catches undeclared ("phantom") dependencies early.
 - Task orchestration starts with native `pnpm -r` workspace scripts in P1 (avoiding premature build-system complexity unless workspace scale later justifies a task runner).
-- Node.js LTS and pnpm workspace configuration compatibility will be verified in **Phase P1**.
+- Node.js LTS and pnpm workspace configuration compatibility was verified in **Phase P1**; the selected versions and the resulting adjustments are recorded in [ADR-0011](./0011-workspace-toolchain-baseline.md).
 
 ## Alternatives Considered
 

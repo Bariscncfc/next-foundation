@@ -1,0 +1,21 @@
+{
+  "name": "next-foundation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Modular Next.js development ecosystem: base template, composable modules, and CLIs.",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24.11.0",
+    "pnpm": ">=12.23.0 <13"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "clean": "pnpm -r run clean",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3"
+  }
+}
