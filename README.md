@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P3` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`), a playground generated from it, and enforced code-quality tooling (ESLint, Prettier, Husky, Commitlint, CI) exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P4`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
+> **Project Status — Active Development (`P4` Completed):** Next Foundation is in foundational development (**Milestone 2 — Application Infrastructure**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`) with its design system and theming (shadcn/ui, semantic tokens, next-themes), a playground generated from it, and enforced code-quality tooling (ESLint, Prettier, Husky, Commitlint, CI) exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P5`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
 
 **Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
 
@@ -86,6 +86,8 @@ Husky installs the hooks during `pnpm install` (the root `prepare` script); it i
 
 The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
 
+Playground-only files live in `playground-overlay/` and are layered on top of the template (add-only; never shipped to generated apps). The design system showcase is there: run `pnpm dev` and open [http://localhost:3000/design-system](http://localhost:3000/design-system) to see every token, primitive, toast, and overlay in light and dark mode. Tokens, theming, adding components, and accessibility conventions: [Design System & Theme Guide](./docs/guides/design-system.md).
+
 | Template dependency | Version |
 | :--- | :--- |
 | `next` | `16.4.6` |
@@ -93,6 +95,9 @@ The materializer copies dotfiles, renames the package to `@next-foundation/playg
 | `typescript` (generated apps and monorepo) | `6.0.3` (exact; typescript-eslint supports `<6.1.0`, see [ADR-0013](./docs/adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) |
 | `eslint` | `^9.39.5` |
 | `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` |
+| `shadcn` (dev), `radix-ui` | `^4.23.1`, `^1.8.1` |
+| `class-variance-authority`, `clsx`, `tailwind-merge` | `^0.7.1`, `^2.1.1`, `^3.7.1` |
+| `lucide-react`, `sonner`, `next-themes` | `^1.82.0`, `^2.0.8`, `^0.4.6` |
 | `zod` | `^4.6.7` |
 | `server-only` | `^0.0.1` |
 
@@ -106,7 +111,7 @@ The template must install, lint, type-check, build, and run its Git hooks outsid
 pnpm validate:standalone      # needs network access; takes about a minute
 ```
 
-It copies `templates/base` to a temporary directory, installs from the npm registry, runs `format:check`, `lint`, `typecheck`, and `build`, proves that a valid feature import passes and a deliberately invalid one fails, checks for unpublished workspace dependencies and monorepo-relative paths, and exercises hook installation with no Git repository, no `git` binary, `CI`, `HUSKY=0`, and omitted dev dependencies, plus staged-file linting/formatting and Commitlint in a temporary Git repository.
+It copies `templates/base` to a temporary directory, installs from the npm registry, runs `format:check`, `lint`, `typecheck`, and `build`, starts the production server and checks the home page (and that the playground-only `/design-system` route is absent), verifies the shadcn/ui paths in `components.json`, proves that a valid feature import passes and a deliberately invalid one fails, checks for unpublished workspace dependencies and monorepo-relative paths, and exercises hook installation with no Git repository, no `git` binary, `CI`, `HUSKY=0`, and omitted dev dependencies, plus staged-file linting/formatting and Commitlint in a temporary Git repository.
 
 ### Local CLI smoke tests
 
@@ -176,10 +181,11 @@ npx next-foundation-cli doctor
 - [CLI Architecture](./docs/architecture/cli-architecture.md)
 
 ### Architecture Decision Records (ADRs)
-- [ADR Index (`ADR-0001` – `ADR-0013`)](./docs/adr/README.md)
+- [ADR Index (`ADR-0001` – `ADR-0014`)](./docs/adr/README.md)
 
 ### Engineering & Operational Guides
 - [Application Engineering Standards](./docs/guides/engineering-standards.md)
+- [Design System & Theme Guide](./docs/guides/design-system.md)
 - [Security & Authentication Standards](./docs/guides/security-standards.md)
 - [Testing Strategy](./docs/guides/testing-strategy.md)
 - [Git Workflow](./docs/guides/git-workflow.md)

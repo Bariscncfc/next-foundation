@@ -4,7 +4,8 @@
 // Responsibilities (in order):
 //   1. Next.js, React, React Hooks, accessibility, and Core Web Vitals rules (eslint-config-next).
 //   2. Type-aware TypeScript rules through typescript-eslint's project service.
-//   3. Architecture boundaries (eslint-plugin-boundaries, import/no-cycle, server/client guard).
+//   3. Architecture boundaries (eslint-plugin-boundaries, import/no-cycle, server/client guard) and
+//      design system import restrictions (`cn` utility, theme-agnostic UI primitives).
 //   4. Import ordering (eslint-plugin-simple-import-sort).
 //   5. Formatting compatibility (eslint-config-prettier, last). Prettier runs as its own tool.
 import { createRequire } from "node:module";
@@ -142,6 +143,13 @@ const boundaryPolicies = [
       "Features must not import other features. Compose them in src/app/, use URL state, or promote a minimal shared contract.",
   },
 ];
+
+/** `shadcn add` emits `import { cn } from "cn"`; this project keeps its own utility. */
+const cnPackageRestriction = {
+  name: "cn",
+  message:
+    'Import cn from "@/utils/cn" (clsx + tailwind-merge). Rewrite the import after `shadcn add` and do not add the "cn" package.',
+};
 
 /** Static detection of server-only imports in files that start with the "use client" directive. */
 const serverModuleSource =
@@ -284,6 +292,32 @@ export default defineConfig([
       // time and are ignored by the rule.
       "import/no-cycle": "error",
       "local/no-server-imports-in-client": "error",
+    },
+  },
+
+  // Design system: one class-name utility, and UI primitives that work without the theme module.
+  {
+    files: ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [cnPackageRestriction] }],
+    },
+  },
+  {
+    files: ["src/components/ui/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            cnPackageRestriction,
+            {
+              name: "next-themes",
+              message:
+                "UI primitives must not depend on the theme module. Style with semantic tokens (they follow the active theme) or accept a prop.",
+            },
+          ],
+        },
+      ],
     },
   },
 

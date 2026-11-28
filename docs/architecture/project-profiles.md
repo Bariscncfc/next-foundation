@@ -22,6 +22,7 @@ Every profile starts from `templates/base` and activates a curated list of modul
   - `templates/base` — Next.js 16 (App Router), strict TypeScript, Tailwind CSS v4, validated env contracts (`src/config/env.server.ts`, `src/config/env.client.ts`), ESLint, Prettier, Husky + lint-staged.
   - `ui` — Core `shadcn/ui` primitives, `lucide-react`, `sonner`, design tokens.
   - `theme` — Light/dark/system theme support via `next-themes`.
+  - *Implementation note (P4):* `ui` and `theme` currently live in `templates/base` (26 primitives, OKLCH tokens, toaster, theme provider and switcher) and are extracted into modules in P16. A profile without `theme` stays valid: the base renders the light tokens ([Module System](./module-system.md#ui-and-theme-boundaries-implemented-in-p4)).
 - **Characteristics:** Zero networking opinion, zero state library overhead, minimal install size, immediate server-first Next.js productivity.
 
 ### 2.2 `enterprise`

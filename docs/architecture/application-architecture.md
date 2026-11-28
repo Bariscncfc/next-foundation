@@ -46,16 +46,22 @@ src/
 | `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
 
-### Base Template Contents (Implemented in P2)
+### Base Template Contents (Implemented in P2, Design System Added in P4)
 
-`templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and `src/utils/` are **not** created empty; they appear with their first real file.
+`templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and other empty folders are **not** created; they appear with their first real file.
 
 ```text
 templates/base/
 ├── src/
 │   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
+│   ├── components/
+│   │   ├── ui/       # 26 shadcn/ui primitives (P4)
+│   │   └── shared/   # theme-switcher.tsx (P4)
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
-│   └── styles/       # globals.css
+│   ├── providers/    # theme-provider.tsx (P4)
+│   ├── styles/       # globals.css (design tokens, P4)
+│   └── utils/        # cn.ts (P4)
+├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
 ├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
 ├── eslint.config.mjs, prettier.config.mjs, .prettierignore, .editorconfig   # P3 quality tooling
@@ -69,6 +75,7 @@ templates/base/
 - **Type-checking:** `next build` type-checks; `pnpm typecheck` runs `next typegen && tsc --noEmit` so route types exist on a fresh checkout.
 - **TypeScript version:** pinned exactly to `6.0.3` (P3, [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) because typescript-eslint, which provides the type-aware lint rules, supports TypeScript `<6.1.0`. The `next` language-service plugin in `tsconfig.json` is active again in editors.
 - **Quality tooling is standalone.** ESLint, Prettier, Husky, lint-staged, Commitlint, and editor settings live in the template, depend only on published packages, and are copied unchanged into generated apps and the playground. Details: [Engineering Standards §7](../guides/engineering-standards.md#7-code-quality-tooling).
+- **Design system and theme (P4).** Semantic OKLCH tokens, owned shadcn/ui primitives, Sonner toasts, and `next-themes` theming. The root layout stays a Server Component and mounts the client `ThemeProvider`, `TooltipProvider`, and `Toaster`. UI primitives may import only `utils` and `types` and never `next-themes`, so the theme layer can be removed. Details: [Design System Guide](../guides/design-system.md), [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md).
 
 ### Environment Contracts
 

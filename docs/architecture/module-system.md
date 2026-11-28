@@ -35,6 +35,15 @@ All 17 planned modules, their responsibilities, and module-to-module dependencie
 | `monitoring` | Next.js `instrumentation.ts` with OpenTelemetry setup, structured server logger, and optional Sentry error boundary/config hook | *(base)* | `docker` |
 | `docker` | Multi-stage production `Dockerfile` (Next.js `output: "standalone"`), `.dockerignore`, `docker-compose.yml` sample, `/api/health` route | *(base)* | `monitoring` |
 
+### `ui` and `theme` boundaries (implemented in P4)
+
+P4 builds both candidates inside `templates/base`; P16 extracts them into `modules/`. Current boundary ([Design System Guide §11](../guides/design-system.md#11-module-boundaries)):
+
+- **`ui` files:** `components.json`, `src/components/ui/*`, `src/utils/cn.ts`, the semantic tokens in `src/styles/globals.css`, and the root `Toaster` and `TooltipProvider` in `src/app/layout.tsx`. **Dependencies:** `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `sonner`; dev: `shadcn` (stylesheet import and CLI), `tw-animate-css`.
+- **`theme` files:** `src/providers/theme-provider.tsx`, `src/components/shared/theme-switcher.tsx`, the `.dark` token block, and `<html suppressHydrationWarning>` in the root layout. **Dependency:** `next-themes`. **Provider:** `ThemeProvider` wraps the app inside `<body>`; the toaster sits outside it.
+- **Isolation (verified):** primitives never import `next-themes` (ESLint rule); removing the `theme` files and dependency from a standalone copy still lints, type-checks, and builds.
+- **Contract for other modules:** style only with the semantic tokens; do not add a second toaster, theme provider, or `cn` helper.
+
 ---
 
 ## 3. Declarative Module Manifest Contract

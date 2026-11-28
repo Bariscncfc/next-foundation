@@ -4,6 +4,9 @@
 // It copies the canonical template to a temporary directory, installs dependencies from the npm
 // registry (network required), and validates:
 //   - dependency installation, ESLint, Prettier, TypeScript, and the production build;
+//   - the production server starts and renders the home page; the playground-only design system
+//     showcase is absent;
+//   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
 //   - Git hook lifecycle: no repository, no git binary, CI, HUSKY=0, and omitted dev dependencies
@@ -15,7 +18,7 @@
 //
 // Usage: node scripts/validate-standalone-template.mjs [--keep]
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -27,6 +30,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,7 +115,65 @@ function git(args, options = {}) {
   return run("git", args, { cwd: appDir, ...options });
 }
 
-function main() {
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+// Starts `next start` directly (not through pnpm) so the server process can be stopped reliably.
+async function checkProductionServer() {
+  const port = await freePort();
+  const origin = `http://127.0.0.1:${port}`;
+  const server = spawn(
+    process.execPath,
+    [path.join(appDir, "node_modules/next/dist/bin/next"), "start", "-p", String(port)],
+    { cwd: appDir, env: { ...baseEnv, NODE_ENV: "production" }, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  let output = "";
+  server.stdout.on("data", (chunk) => (output += chunk));
+  server.stderr.on("data", (chunk) => (output += chunk));
+
+  try {
+    let home;
+    for (let attempt = 0; attempt < 60 && !home; attempt += 1) {
+      try {
+        home = await fetch(`${origin}/`);
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+    record("production server starts (next start)", Boolean(home), output);
+    if (!home) return;
+
+    const html = await home.text();
+    record(
+      "home page renders (200, title, heading, theme switcher)",
+      home.status === 200 &&
+        html.includes("<title>Next Foundation</title>") &&
+        html.includes("A server-first foundation for Next.js applications.") &&
+        html.includes('aria-label="Change theme"'),
+      `status ${home.status}\n${html.slice(0, 500)}`,
+    );
+
+    const showcase = await fetch(`${origin}/design-system`);
+    record(
+      "playground-only /design-system route is not served",
+      showcase.status === 404,
+      `status ${showcase.status}`,
+    );
+  } finally {
+    server.kill("SIGTERM");
+  }
+}
+
+async function main() {
   // ---------------------------------------------------------------- copy and install
   cpSync(templateDir, appDir, {
     recursive: true,
@@ -154,11 +216,19 @@ function main() {
     !/workspace:|link:\.\./.test(lockfile),
   );
 
-  const monorepoReference =
-    /@next-foundation\/|packages\/shared-config|workspace:|catalog:|\.\.\/\.\.\//;
+  const monorepoReference = /@next-foundation\/|packages\/shared-config|workspace:|catalog:/;
+  // Relative paths are fine while they stay inside the app (for example `../../.next` from
+  // src/styles); only paths that resolve outside it would depend on the monorepo layout.
+  const escapesApp = (file, contents) =>
+    [...contents.matchAll(/(?:\.\.\/)+[^\s"'`)]*/g)].some(([relative]) =>
+      path.relative(appDir, path.resolve(path.dirname(file), relative)).startsWith(".."),
+    );
   const offenders = listTextFiles(appDir)
     .filter((file) => !file.endsWith("README.md"))
-    .filter((file) => monorepoReference.test(readFileSync(file, "utf8")))
+    .filter((file) => {
+      const contents = readFileSync(file, "utf8");
+      return monorepoReference.test(contents) || escapesApp(file, contents);
+    })
     .map((file) => path.relative(appDir, file));
   record(
     "no monorepo-relative configuration paths or package references",
@@ -205,6 +275,44 @@ function main() {
   rmSync(path.join(appDir, "src/features"), { recursive: true });
 
   check("next build (build)", "pnpm", ["run", "build"], { cwd: appDir });
+  await checkProductionServer();
+
+  // ---------------------------------------------------------------- design system
+  record(
+    "playground-only design system showcase is absent",
+    !existsSync(path.join(appDir, "src/app/design-system")) &&
+      !existsSync(path.join(appDir, "playground-overlay")),
+  );
+
+  const shadcnInfo = check(
+    "shadcn info resolves components.json",
+    "pnpm",
+    ["exec", "shadcn", "info", "--json"],
+    { cwd: appDir },
+  );
+  let resolved = {};
+  let config = {};
+  try {
+    const info = JSON.parse(shadcnInfo.output.slice(shadcnInfo.output.indexOf("{")));
+    config = info.config ?? {};
+    resolved = config.resolvedPaths ?? {};
+  } catch {
+    // Reported by the assertion below.
+  }
+  const expectedPaths = {
+    ui: path.join(appDir, "src/components/ui"),
+    utils: path.join(appDir, "src/utils/cn"),
+    tailwindCss: path.join(appDir, "src/styles/globals.css"),
+  };
+  record(
+    "shadcn paths point at src/components/ui, src/utils/cn.ts, and src/styles/globals.css",
+    config.rsc === true &&
+      Object.entries(expectedPaths).every(([key, expected]) => resolved[key] === expected) &&
+      existsSync(expectedPaths.ui) &&
+      existsSync(`${expectedPaths.utils}.ts`) &&
+      existsSync(expectedPaths.tailwindCss),
+    JSON.stringify({ rsc: config.rsc, resolved }, null, 2),
+  );
 
   // ---------------------------------------------------------------- hook lifecycle
   const hooksPath = () => git(["config", "--get", "core.hooksPath"]).output.trim();
@@ -337,7 +445,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   record(`unexpected error: ${error instanceof Error ? error.message : String(error)}`, false);
 } finally {

@@ -3,6 +3,7 @@
 // Not linted here (each has its own gate):
 //   - templates/base: self-contained config, linted through its materialized copy (apps/playground).
 //   - apps/playground: generated from templates/base; linted by its own `lint` script (not twice).
+//   - playground-overlay: playground-only files, linted with the template config inside the playground.
 //   - quality-fixtures/cases: intentionally invalid inputs, linted on demand by the fixture suites.
 import { nodeConfig, workspaceBoundaries } from "@next-foundation/config/eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -15,6 +16,7 @@ export default defineConfig([
     "**/coverage/**",
     "templates/base/**",
     "apps/playground/**",
+    "playground-overlay/**",
     "quality-fixtures/cases/**",
     ".husky/_/**",
   ]),

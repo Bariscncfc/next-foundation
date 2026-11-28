@@ -44,7 +44,7 @@ Two P2 empirical findings shape the workflow:
 - No duplicated application source is committed; template changes reach the playground with one command.
 - Changes made directly in `apps/playground` are disposable by design. Lasting changes go into `templates/base` (and, from P16, `modules/`).
 - Contributors must run the materializer once after cloning and again after changing the template (the script reports drift instead of overwriting work).
-- When P5–P15 need playground-only demo code that must not ship in the template, this decision is revisited in a new ADR (for example, by layering playground overlays during materialization).
+- When P5–P15 need playground-only demo code that must not ship in the template, this decision is revisited in a new ADR (for example, by layering playground overlays during materialization). **P4 update:** implemented as `playground-overlay/`, an add-only layer copied after `templates/base` and tracked in the manifest ([ADR-0014](./0014-design-tokens-shadcn-and-theming.md)).
 
 ## Trade-offs
 
