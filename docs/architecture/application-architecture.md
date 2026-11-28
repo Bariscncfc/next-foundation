@@ -12,7 +12,8 @@ src/
 ├── features/
 ├── components/
 │   ├── ui/
-│   └── shared/
+│   ├── shared/
+│   └── layouts/
 ├── lib/
 ├── services/
 ├── hooks/
@@ -34,19 +35,20 @@ src/
 | `src/app/` | Always (`base`) | Next.js App Router segments (`layout.tsx`, `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, Route Handlers). Thin routing and composition layer only. |
 | `src/features/` | On first feature or domain module (`auth`, `generate feature`) | Encapsulated vertical business domains (see Section 2). |
 | `src/components/ui/` | `ui` module (all profiles) | Low-level, domain-agnostic design system primitives (`Button`, `Input`, `Dialog` via `shadcn/ui`). |
-| `src/components/shared/` | `layouts` or multi-feature UI | Reusable composite UI patterns (`PageHeader`, `EmptyState`, `ConfirmDialog`, `AppShell`) with zero single-feature coupling. |
+| `src/components/shared/` | `layouts` or multi-feature UI | Reusable composite UI patterns (`PageHeader`, `EmptyState`, `ErrorState`, `Breadcrumbs`, `ConfirmDialog`) with zero single-feature coupling. |
+| `src/components/layouts/` | `layouts` module | Application shells composed by route layouts (`AppShell`, `DashboardLayout`, `PublicLayout`, `AuthLayout`). Imported only by `src/app/`. |
 | `src/lib/` | When the first infrastructure singleton exists | Configured infrastructure singletons and adapters (HTTP client instance, query client factory, auth adapter instance, logger). |
 | `src/services/` | `api` module or `generate service` | Cross-cutting API/domain service clients shared by multiple features (e.g., `mediaService`, `lookupService`). Feature-owned endpoints stay in `src/features/<name>/api/`. |
 | `src/hooks/` | When shared client hooks exist | Generic, domain-agnostic React hooks (`useDebounce`, `useMediaQuery`). |
 | `src/stores/` | `zustand` module | Truly global client UI stores (e.g., workspace sidebar/command-palette UI state). Feature-local stores stay inside the feature. |
 | `src/providers/` | `theme`, `query`, `i18n`, or `auth` | Client/Server context provider tree composed into root or segment layouts (`AppProviders`). |
 | `src/config/` | Always (`base`) | Validated environment contracts (`env.server.ts`, `env.client.ts`, shared `parse-env.ts`), site metadata constants, navigation definitions, feature flags. |
-| `src/types/` | When the first shared type exists | Global ambient types, shared API envelope contracts (`PaginatedResponse<T>`, `ApiError`), utility types. |
+| `src/types/` | When the first shared type exists (e.g. `navigation.ts` with the `layouts` module) | Global ambient types, shared contracts (`NavGroup`, `PaginatedResponse<T>`, `ApiError`), utility types. |
 | `src/utils/` | When the first shared helper exists (e.g. `cn` with the `ui` module) | Pure, stateless, framework-independent helper functions (`cn`, date/currency formatters, string helpers). |
 | `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
 
-### Base Template Contents (Implemented in P2, Design System Added in P4)
+### Base Template Contents (Implemented in P2, Design System Added in P4, Layouts Added in P5)
 
 `templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and other empty folders are **not** created; they appear with their first real file.
 
@@ -55,12 +57,14 @@ templates/base/
 ├── src/
 │   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
 │   ├── components/
-│   │   ├── ui/       # 26 shadcn/ui primitives (P4)
-│   │   └── shared/   # theme-switcher.tsx (P4)
+│   │   ├── ui/       # 29 shadcn/ui primitives (P4; sidebar, collapsible, breadcrumb in P5)
+│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5)
+│   │   └── layouts/  # app-shell, app-header, dashboard, public, and auth layouts (P5)
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
 │   ├── providers/    # theme-provider.tsx (P4)
-│   ├── styles/       # globals.css (design tokens, P4)
-│   └── utils/        # cn.ts (P4)
+│   ├── styles/       # globals.css (design tokens, P4; sidebar tokens, P5)
+│   ├── types/        # navigation.ts (P5)
+│   └── utils/        # cn.ts (P4), navigation.ts (P5)
 ├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
 ├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
@@ -76,6 +80,7 @@ templates/base/
 - **TypeScript version:** pinned exactly to `6.0.3` (P3, [ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) because typescript-eslint, which provides the type-aware lint rules, supports TypeScript `<6.1.0`. The `next` language-service plugin in `tsconfig.json` is active again in editors.
 - **Quality tooling is standalone.** ESLint, Prettier, Husky, lint-staged, Commitlint, and editor settings live in the template, depend only on published packages, and are copied unchanged into generated apps and the playground. Details: [Engineering Standards §7](../guides/engineering-standards.md#7-code-quality-tooling).
 - **Design system and theme (P4).** Semantic OKLCH tokens, owned shadcn/ui primitives, Sonner toasts, and `next-themes` theming. The root layout stays a Server Component and mounts the client `ThemeProvider`, `TooltipProvider`, and `Toaster`. UI primitives may import only `utils` and `types` and never `next-themes`, so the theme layer can be removed. Details: [Design System Guide](../guides/design-system.md), [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md).
+- **Layouts and shared components (P5).** Slot-based Server Component shells (`AppShell`, `AppHeader`, `DashboardLayout`, `PublicLayout`, `AuthLayout`) with small client leaves (sidebar navigation, mobile drawers, user menu, confirm dialog), a typed navigation contract with a tested matcher, and shared content and feedback components. The template adds no routes that use them; the P2 error and loading boundaries reuse `ErrorState` and `LoadingState`. Layouts never import the theme module. Details: [Layouts Guide](../guides/layouts.md), [ADR-0015](../adr/0015-layout-shells-and-shared-components.md).
 
 ### Environment Contracts
 
@@ -135,9 +140,11 @@ Imports must strictly flow **downward** from routing through features into share
          └──────────┬───────────┘
                     │ imports from
                     ▼
-         ┌──────────────────────┐
-         │    src/features/*    │  (Isolated Vertical Domains)
-         └──────────┬───────────┘
+  ┌──────────────────────┐  ┌──────────────────────────┐
+  │    src/features/*    │  │  src/components/layouts  │
+  │  (Vertical Domains)  │  │  (Shells, app/ only)     │
+  └──────────┬───────────┘  └────────────┬─────────────┘
+             └──────────────┬────────────┘
                     │ imports from
                     ▼
 ┌────────────────────────────────────────────────────────┐
@@ -156,9 +163,10 @@ Imports must strictly flow **downward** from routing through features into share
 | Source Layer | May Import From | Must NEVER Import From |
 | :--- | :--- | :--- |
 | `src/app/**` | `features/*` (public entrypoints), `components/*`, `providers`, `lib`, `services`, `config`, `i18n`, `types`, `utils` | Internal paths inside a feature (`@/features/users/components/InternalRow`) |
-| `src/features/<A>/**` | Own internal files, `components/{ui,shared}`, `services`, `stores`, `hooks`, `lib`, `config`, `i18n`, `types`, `utils` | `src/app/**`, or another feature `src/features/<B>/**` (deep or barrel imports) |
-| `src/components/shared/**` | `components/ui`, `hooks`, `lib`, `utils`, `types`, `config`, `i18n` | `src/app/**`, `src/features/**`, `src/services/**` |
-| `src/components/ui/**` | `utils` (`cn`), `types`, external primitive libraries | `src/app/**`, `src/features/**`, `components/shared/**`, `services/**`, `stores/**` |
+| `src/features/<A>/**` | Own internal files, `components/{ui,shared}`, `services`, `stores`, `hooks`, `lib`, `config`, `i18n`, `types`, `utils` | `src/app/**`, `components/layouts/**`, or another feature `src/features/<B>/**` (deep or barrel imports) |
+| `src/components/layouts/**` | `components/{ui,shared}`, `hooks`, `lib`, `utils`, `types`, `config`, `i18n` | `src/app/**`, `src/features/**`, `providers`, `services`, `stores`, the theme module (`next-themes`, `theme-switcher`) |
+| `src/components/shared/**` | `components/ui`, `hooks`, `lib`, `utils`, `types`, `config`, `i18n` | `src/app/**`, `src/features/**`, `components/layouts/**`, `src/services/**` |
+| `src/components/ui/**` | `utils` (`cn`), `types`, external primitive libraries | `src/app/**`, `src/features/**`, `components/{shared,layouts}/**`, `services/**`, `stores/**` |
 | `src/lib/**`, `src/utils/**` | `config`, `types`, `utils` | `src/app/**`, `src/features/**`, `src/components/**` |
 
 ### Cross-Feature Communication

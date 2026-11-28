@@ -1,7 +1,8 @@
 // Design token checks for the canonical template's src/styles/globals.css:
 //   - every required semantic token is defined for the light (:root) and dark (.dark) themes and is
 //     exposed to Tailwind through `@theme inline`;
-//   - WCAG 2.2 AA contrast: 4.5:1 for text pairs, 3:1 for form-control boundaries and focus rings.
+//   - WCAG 2.2 AA contrast: 4.5:1 for text pairs, 3:1 for form-control boundaries and focus rings,
+//     including the sidebar tokens used by the dashboard layout.
 //
 // Colors are computed from the OKLCH values (OKLab -> linear sRGB, clamped to the sRGB gamut).
 // Translucent colors are composited over their backdrop in gamma-encoded sRGB, as browsers do.
@@ -25,11 +26,15 @@ const surfaces = ["background", "card", "popover", "primary", "secondary", "acce
 const feedback = ["destructive", "success", "warning", "info"];
 const foregroundOf = (surface) =>
   surface === "background" ? "foreground" : `${surface}-foreground`;
+const sidebarSurfaces = ["sidebar", "sidebar-primary", "sidebar-accent"];
 const requiredColors = [
   ...[...surfaces, ...feedback].flatMap((name) => [name, foregroundOf(name)]),
   "border",
   "input",
   "ring",
+  ...sidebarSurfaces.flatMap((name) => [name, `${name}-foreground`]),
+  "sidebar-border",
+  "sidebar-ring",
 ];
 
 function block(selector) {
@@ -162,6 +167,31 @@ for (const [themeName, tokens] of [
       expectContrast(`ring/50 focus halo on ${surface}`, color("ring", bg, 0.5), bg, 3);
     }
     expectContrast("primary fill on background", color("primary"), page, 3);
+  });
+
+  test(`${themeName} theme: sidebar tokens meet 4.5:1 (text) and 3:1 (focus)`, () => {
+    for (const surface of sidebarSurfaces) {
+      const bg = color(surface);
+      expectContrast(
+        `${surface}-foreground on ${surface}`,
+        color(`${surface}-foreground`, bg),
+        bg,
+        4.5,
+      );
+    }
+    const sidebar = color("sidebar");
+    // Group labels use `text-sidebar-foreground/70`.
+    expectContrast(
+      "sidebar-foreground/70 on sidebar",
+      color("sidebar-foreground", sidebar, 0.7),
+      sidebar,
+      4.5,
+    );
+    // Menu buttons draw focus as a 2px `ring-sidebar-ring`, also on the active (accent) item.
+    for (const surface of ["sidebar", "sidebar-accent"]) {
+      const bg = color(surface);
+      expectContrast(`sidebar-ring on ${surface}`, color("sidebar-ring", bg), bg, 3);
+    }
   });
 }
 

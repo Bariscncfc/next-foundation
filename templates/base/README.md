@@ -55,8 +55,13 @@ src/
 │   └── icon.svg          # App icon (favicon)
 ├── components/
 │   ├── ui/               # shadcn/ui primitives (owned source; edit freely)
-│   └── shared/
-│       └── theme-switcher.tsx  # Light / Dark / System menu (Client Component)
+│   ├── shared/
+│   │   ├── content/      # PageContainer, PageHeader, SectionHeader, ContentCard
+│   │   ├── feedback/     # EmptyState, ErrorState, ForbiddenState, LoadingState, PageSkeleton
+│   │   ├── navigation/   # Breadcrumbs, SkipToContent, UserMenu
+│   │   ├── confirm-dialog.tsx  # Controlled confirmation dialog (Client Component)
+│   │   └── theme-switcher.tsx  # Light / Dark / System menu (Client Component)
+│   └── layouts/          # AppShell, AppHeader, DashboardLayout, PublicLayout, AuthLayout
 ├── config/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
@@ -65,8 +70,11 @@ src/
 │   └── theme-provider.tsx  # next-themes provider (Client Component)
 ├── styles/
 │   └── globals.css       # Tailwind CSS entry point, design tokens, base styles
+├── types/
+│   └── navigation.ts     # NavGroup / NavItem / NavLink / BreadcrumbEntry
 └── utils/
-    └── cn.ts             # cn(): clsx + tailwind-merge
+    ├── cn.ts             # cn(): clsx + tailwind-merge
+    └── navigation.ts     # Active-link matching and navigation filtering
 components.json           # shadcn/ui configuration
 ```
 
@@ -92,12 +100,21 @@ Everything is self-contained and uses only published packages:
 
 ## Design system and theme
 
-- **Components** are [shadcn/ui](https://ui.shadcn.com) primitives on Radix in `src/components/ui/`: Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Card, Checkbox, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Skeleton, Sonner, Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Variants use `cva`; merge classes with `cn` from `@/utils/cn`.
+- **Components** are [shadcn/ui](https://ui.shadcn.com) primitives on Radix in `src/components/ui/`: Accordion, Alert, Alert Dialog, Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Collapsible, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Sidebar, Skeleton, Sonner, Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. `sidebar.tsx` has local changes listed at the top of the file; keep them if you re-run `shadcn add sidebar`. Variants use `cva`; merge classes with `cn` from `@/utils/cn`.
 - **Tokens** are OKLCH CSS variables in `globals.css` (`:root` for light, `.dark` for dark): `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `success`, `warning`, `info` (each with a `-foreground` pair), `border`, `input`, `ring`, and `radius`. Rebrand by changing the values, not the names, and keep WCAG AA contrast (4.5:1 for text, 3:1 for `input` and `ring`) in both themes.
 - **Theme:** `ThemeProvider` (next-themes) applies light, dark, or the system preference before first paint and remembers the choice. `<html suppressHydrationWarning>` covers only the class and `color-scheme` it sets. UI primitives never import `next-themes`; they follow the theme through the tokens. To drop theming, delete the provider and switcher, remove them and `suppressHydrationWarning` from the layout and page, and uninstall `next-themes`.
 - **Toasts:** a single `<Toaster />` is mounted in the root layout. Call `toast.success()`, `toast.error()`, `toast.warning()`, or `toast.info()` from `sonner` in Client Components.
 - **Adding components:** `pnpm exec shadcn add <name>` (uses the installed `shadcn` dev dependency), then change the generated `import { cn } from "cn"` to `@/utils/cn` and run `pnpm remove cn` (ESLint reports it until you do), then `pnpm lint:fix && pnpm format`.
 - **Accessibility:** label every control, set `aria-invalid` and `aria-describedby` on invalid fields, give icon-only buttons an `aria-label`, and pair status colors with text or an icon. Animations are disabled when the operating system requests reduced motion.
+
+## Layouts and shared components
+
+- **Layouts** (`src/components/layouts/`) are Server Components used from a route segment's `layout.tsx`: `DashboardLayout` (collapsible sidebar, drawer on small screens, sticky header), `PublicLayout` (header with responsive navigation, footer), `AuthLayout` (centered or split screen), and the `AppShell` / `AppHeader` building blocks. Every option is a slot (`ReactNode`) or plain data; pass icons as elements (`icon: <UsersIcon />`). Only `src/app/` may import layouts, and layouts never import the theme module: pass `<ThemeSwitcher />` through the `themeSwitcher` slot.
+- **Navigation** is typed data (`NavGroup[]` from `@/types/navigation`) that you define, for example in `src/config/navigation.ts`. Links match by path segment by default (`/users` is active on `/users/42` but not on `/users-old`); use `match: "exact"` for overview pages. `filterNavGroups` hides links for a user, but hiding a link is not access control: check permissions on the server for every route and action.
+- **Sidebar preference:** the sidebar stores its state in the `sidebar_state` cookie. Read it in the layout and pass `defaultSidebarOpen={cookie !== "false"}` to avoid a flash (this makes the segment dynamic).
+- **Breadcrumbs** take explicit items with labels you provide; never show raw route IDs.
+- **Shared components** (`src/components/shared/`): `PageContainer`, `PageHeader`, `SectionHeader`, `ContentCard`, `EmptyState`, `ErrorState` (generic text and an optional error digest, never the raw error), `ForbiddenState` (presentational only), `LoadingState`, `PageSkeleton`, `UserMenu` (props only, no session), and `ConfirmDialog`.
+- **`ConfirmDialog`** is controlled (`open`, `onOpenChange`). While the promise from `onConfirm` is pending it ignores repeated clicks and blocks dismissal; if the promise rejects, the dialog stays open and the error goes to `onError` (or is re-thrown when `onError` is omitted).
 
 ## Environment variables
 

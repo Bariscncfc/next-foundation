@@ -44,6 +44,8 @@ Load **only** the reference document(s) needed for your current task:
 | System principles & tech stack | `docs/architecture/overview.md` |
 | Monorepo packages & directories (`P1`+) | `docs/architecture/repository-structure.md` |
 | Next.js `src/` code, RSC/client boundaries, features (`P2`–`P15`) | `docs/architecture/application-architecture.md`, `docs/guides/engineering-standards.md` |
+| Tokens, UI primitives, theming (`P4`+) | `docs/guides/design-system.md` |
+| Layout shells, navigation, shared components (`P5`+) | `docs/guides/layouts.md` |
 | Auth, RBAC, headers, CSP, env vars (`P8`, `P11`) | `docs/guides/security-standards.md` |
 | Unit, component, MSW, Playwright, or matrix tests (`P3`+) | `docs/guides/testing-strategy.md` |
 | Module manifests, profiles, composition (`P16`–`P18`) | `docs/architecture/module-system.md`, `docs/architecture/project-profiles.md` |

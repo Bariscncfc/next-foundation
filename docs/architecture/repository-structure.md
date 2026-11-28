@@ -2,7 +2,7 @@
 
 > **Scope Note:** This document defines the **target** monorepo layout for Next Foundation. Directories and packages are introduced incrementally according to the [Master Roadmap](../roadmap/master-roadmap.md). Empty placeholder directories are intentionally omitted.
 >
-> **Implemented as of P2:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, the four `packages/*` workspaces (minimal stubs), the canonical `templates/base` Next.js application, `scripts/materialize-playground.mjs`, and the generated (Git-ignored) `apps/playground` workspace package ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). P3 added `quality-fixtures/` and the quality scripts; P4 added `playground-overlay/` (playground-only routes, [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md)). `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content. Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
+> **Implemented as of P2:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, the four `packages/*` workspaces (minimal stubs), the canonical `templates/base` Next.js application, `scripts/materialize-playground.mjs`, and the generated (Git-ignored) `apps/playground` workspace package ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). P3 added `quality-fixtures/` and the quality scripts; P4 added `playground-overlay/` (playground-only routes, [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md)); P5 added the layout showcase to it. `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content. Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
 
 ## 1. Target Monorepo Layout
 
@@ -71,9 +71,9 @@ next-foundation/
 
 - **`templates/base/`**
   - The single canonical minimal Next.js 16 App Router base template ([ADR-0002](../adr/0002-single-base-template-and-composable-modules.md)).
-  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, loading/error/not-found boundaries), strict self-contained `tsconfig.json`, Tailwind CSS v4 base stylesheet, Zod environment contracts, `.env.example`, and `.gitignore`. Since P3 it also contains its own self-contained quality tooling (`eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `.editorconfig`, `.vscode/`, `.husky/`, `lint-staged.config.mjs`, `commitlint.config.mjs`, `scripts/prepare-hooks.mjs`). Since P4 it contains the design system: `components.json`, `src/components/ui/`, `src/components/shared/theme-switcher.tsx`, `src/providers/theme-provider.tsx`, `src/utils/cn.ts`, and the tokens in `src/styles/globals.css` ([Design System Guide](../guides/design-system.md)).
+  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, loading/error/not-found boundaries), strict self-contained `tsconfig.json`, Tailwind CSS v4 base stylesheet, Zod environment contracts, `.env.example`, and `.gitignore`. Since P3 it also contains its own self-contained quality tooling (`eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `.editorconfig`, `.vscode/`, `.husky/`, `lint-staged.config.mjs`, `commitlint.config.mjs`, `scripts/prepare-hooks.mjs`). Since P4 it contains the design system: `components.json`, `src/components/ui/`, `src/components/shared/theme-switcher.tsx`, `src/providers/theme-provider.tsx`, `src/utils/cn.ts`, and the tokens in `src/styles/globals.css` ([Design System Guide](../guides/design-system.md)). Since P5 it contains the layout shells in `src/components/layouts/`, shared content, feedback, and navigation components in `src/components/shared/`, and the navigation contract in `src/types/navigation.ts` and `src/utils/navigation.ts` ([Layouts Guide](../guides/layouts.md)).
   - Contains no optional infrastructure (no auth, no i18n, no query client, no Docker).
-  - **Ownership rules:** it is the single source of truth for base application files; it is not a workspace package and is never installed in place; it must stay installable on its own (no `workspace:*`/`catalog:` specifiers, no `@next-foundation/*` dependencies, no paths outside its own directory). Contents are documented in [Generated Application Architecture](./application-architecture.md#base-template-contents-implemented-in-p2-design-system-added-in-p4).
+  - **Ownership rules:** it is the single source of truth for base application files; it is not a workspace package and is never installed in place; it must stay installable on its own (no `workspace:*`/`catalog:` specifiers, no `@next-foundation/*` dependencies, no paths outside its own directory). Contents are documented in [Generated Application Architecture](./application-architecture.md#base-template-contents-implemented-in-p2-design-system-added-in-p4-layouts-added-in-p5).
 
 ### `scripts/`
 
@@ -90,7 +90,7 @@ next-foundation/
 
 ### `playground-overlay/`
 
-- Playground-only application files (P4: `src/app/design-system/`), layered onto `apps/playground` by the materializer and never copied into generated apps. Add-only: it cannot replace template files. Linted and formatted through the playground with the template's tooling, not by the monorepo configuration.
+- Playground-only application files (P4: `src/app/design-system/`; P5: `src/app/showcase/`), layered onto `apps/playground` by the materializer and never copied into generated apps. Add-only: it cannot replace template files. Linted and formatted through the playground with the template's tooling, not by the monorepo configuration.
 
 ### `profiles/`
 

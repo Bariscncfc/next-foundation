@@ -44,6 +44,15 @@ P4 builds both candidates inside `templates/base`; P16 extracts them into `modul
 - **Isolation (verified):** primitives never import `next-themes` (ESLint rule); removing the `theme` files and dependency from a standalone copy still lints, type-checks, and builds.
 - **Contract for other modules:** style only with the semantic tokens; do not add a second toaster, theme provider, or `cn` helper.
 
+### `layouts` boundary (implemented in P5)
+
+P5 builds the candidate inside `templates/base` ([Layouts Guide §13](../guides/layouts.md#13-module-boundaries-and-known-issues), [ADR-0015](../adr/0015-layout-shells-and-shared-components.md)):
+
+- **Files:** `src/components/layouts/*`, `src/components/shared/{content,feedback,navigation}/*`, `src/components/shared/confirm-dialog.tsx`, `src/types/navigation.ts`, `src/utils/navigation.ts`, `src/components/ui/{sidebar,collapsible,breadcrumb}.tsx`, and the `--sidebar*` tokens. The P2 `error.tsx`, `global-error.tsx`, and `loading.tsx` boundaries use its `ErrorState` and `LoadingState`. **Dependencies:** none beyond `ui`.
+- **Requires `ui`;** `theme` is optional and enters only through slot props (lint forbids `next-themes` and the theme switcher in layouts). `auth` and `rbac` (P8) plug in through the `userMenu` slot and `filterNavGroups`; navigation filtering is presentation, never authorization.
+- **Import boundary:** `src/components/layouts` is a separate element that only `src/app` may import; features and shared components cannot import it (fixture-verified).
+- **Profiles:** the base template has no routes using the layouts, so `minimal` can omit them; `enterprise`, `saas`, and `public-web` profiles compose them in their route layouts.
+
 ---
 
 ## 3. Declarative Module Manifest Contract
