@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P1` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace and four package stubs exist, but all CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P2`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
+> **Project Status — Active Development (`P2` Completed):** Next Foundation is in foundational development (**Milestone 1 — Engineering Foundation**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`), and a playground generated from it exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P3`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
 
 **Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
 
@@ -41,23 +41,68 @@ Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation c
 
 Rationale and compatibility findings: [ADR-0011](./docs/adr/0011-workspace-toolchain-baseline.md).
 
-### Install
+### Install (fresh clone)
 
 ```bash
 corepack enable
+node scripts/materialize-playground.mjs   # generate apps/playground from templates/base
 pnpm install --frozen-lockfile
 ```
+
+Materialize with plain `node` **before** the first install: running a `pnpm` script first makes pnpm 12 install dependencies before the playground exists, which prunes the playground from `pnpm-lock.yaml` ([ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md)).
 
 ### Scripts
 
 | Command | Behavior |
 | :--- | :--- |
-| `pnpm build` | Builds every workspace package with `tsup` (`pnpm -r run build`, dependency-ordered) |
-| `pnpm typecheck` | Runs `tsc --noEmit` in every workspace package |
+| `pnpm dev` | Starts the playground with `next dev` on [http://localhost:3000](http://localhost:3000) |
+| `pnpm build` | Builds every workspace package (`pnpm -r run build`): CLIs/libraries with `tsup`, the playground with `next build` |
+| `pnpm typecheck` | Type-checks every workspace package (`tsc --noEmit`; the playground runs `next typegen && tsc --noEmit`) |
+| `pnpm playground:materialize` | Re-generates `apps/playground` from `templates/base` (refuses to overwrite local edits; add `--force` to discard them) |
 | `pnpm clean` | Removes each package's `dist/` output |
 | `pnpm changeset` | Creates a Changesets entry (see [Release Strategy](./docs/guides/release-strategy.md)) |
 
-`lint`, `test`, and `dev` scripts are introduced in the phases that add their tooling (P3+).
+`lint` and `test` scripts are introduced in the phases that add their tooling (P3+).
+
+### Base template and playground
+
+`templates/base` is the canonical Next.js application and the **only** place to author base application files. `apps/playground` is generated from it, ignored by Git, and disposable:
+
+1. Edit files in `templates/base`.
+2. Run `pnpm playground:materialize`, then `pnpm install` if the template's dependencies changed.
+3. Run `pnpm dev`, `pnpm typecheck`, and `pnpm build`.
+
+The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
+
+| Template dependency | Version |
+| :--- | :--- |
+| `next` | `16.4.6` |
+| `react`, `react-dom` | `19.3.1` |
+| `typescript` (generated apps) | `^7.0.2` |
+| `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` |
+| `zod` | `^4.6.7` |
+| `server-only` | `^0.0.1` |
+
+Compatibility findings are recorded in [ADR-0004](./docs/adr/0004-server-first-nextjs-architecture.md#p2-compatibility-verification). Environment variable conventions (server-only vs `NEXT_PUBLIC_*`, all optional in the base template) are documented in [`templates/base/README.md`](./templates/base/README.md#environment-variables).
+
+### Validate the standalone template
+
+The template must install and build outside the monorepo. On macOS/Linux:
+
+```bash
+TMP_DIR="$(mktemp -d)"
+cp -R templates/base/. "$TMP_DIR/app"
+cd "$TMP_DIR/app"
+grep -E 'workspace:|catalog:|@next-foundation/' package.json && echo "unexpected internal reference"
+pnpm install
+pnpm typecheck
+pnpm build
+PORT=3456 pnpm start &
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3456/          # 200
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3456/missing   # 404
+kill %1
+cd - && rm -rf "$TMP_DIR"
+```
 
 ### Local CLI smoke tests
 
@@ -77,8 +122,9 @@ node packages/next-foundation-cli/dist/cli.js --version
 | `packages/next-foundation-cli` | `next-foundation-cli` | Future module install / generators / doctor CLI (bin: `next-foundation-cli`) |
 | `packages/generator-core` | `@next-foundation/generator-core` | Future shared generation engine (ESM + `.d.ts`) |
 | `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig.base.json` / `tsconfig.library.json` presets consumed by the other packages |
+| `apps/playground` *(generated)* | `@next-foundation/playground` | Internal Next.js sandbox materialized from `templates/base`; not committed, never published |
 
-See [Repository Architecture](./docs/architecture/repository-structure.md) for dependency rules.
+`templates/base` is an asset directory, not a workspace package. See [Repository Architecture](./docs/architecture/repository-structure.md) for dependency rules.
 
 ---
 

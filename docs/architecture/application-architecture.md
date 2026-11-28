@@ -35,16 +35,47 @@ src/
 | `src/features/` | On first feature or domain module (`auth`, `generate feature`) | Encapsulated vertical business domains (see Section 2). |
 | `src/components/ui/` | `ui` module (all profiles) | Low-level, domain-agnostic design system primitives (`Button`, `Input`, `Dialog` via `shadcn/ui`). |
 | `src/components/shared/` | `layouts` or multi-feature UI | Reusable composite UI patterns (`PageHeader`, `EmptyState`, `ConfirmDialog`, `AppShell`) with zero single-feature coupling. |
-| `src/lib/` | Always (`base`) | Configured infrastructure singletons and adapters (HTTP client instance, query client factory, auth adapter instance, logger). |
+| `src/lib/` | When the first infrastructure singleton exists | Configured infrastructure singletons and adapters (HTTP client instance, query client factory, auth adapter instance, logger). |
 | `src/services/` | `api` module or `generate service` | Cross-cutting API/domain service clients shared by multiple features (e.g., `mediaService`, `lookupService`). Feature-owned endpoints stay in `src/features/<name>/api/`. |
 | `src/hooks/` | When shared client hooks exist | Generic, domain-agnostic React hooks (`useDebounce`, `useMediaQuery`). |
 | `src/stores/` | `zustand` module | Truly global client UI stores (e.g., workspace sidebar/command-palette UI state). Feature-local stores stay inside the feature. |
 | `src/providers/` | `theme`, `query`, `i18n`, or `auth` | Client/Server context provider tree composed into root or segment layouts (`AppProviders`). |
-| `src/config/` | Always (`base`) | Validated environment variables (`env.ts`), site metadata constants, navigation definitions, feature flags. |
-| `src/types/` | Always (`base`) | Global ambient types, shared API envelope contracts (`PaginatedResponse<T>`, `ApiError`), utility types. |
-| `src/utils/` | Always (`base`) | Pure, stateless, framework-independent helper functions (`cn`, date/currency formatters, string helpers). |
+| `src/config/` | Always (`base`) | Validated environment contracts (`env.server.ts`, `env.client.ts`, shared `parse-env.ts`), site metadata constants, navigation definitions, feature flags. |
+| `src/types/` | When the first shared type exists | Global ambient types, shared API envelope contracts (`PaginatedResponse<T>`, `ApiError`), utility types. |
+| `src/utils/` | When the first shared helper exists (e.g. `cn` with the `ui` module) | Pure, stateless, framework-independent helper functions (`cn`, date/currency formatters, string helpers). |
 | `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
+
+### Base Template Contents (Implemented in P2)
+
+`templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and `src/utils/` are **not** created empty; they appear with their first real file.
+
+```text
+templates/base/
+├── src/
+│   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
+│   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
+│   └── styles/       # globals.css
+├── .env.example, .gitignore, README.md
+└── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
+```
+
+- **No `public/` directory.** The only static asset is the app icon, served through the App Router file convention (`src/app/icon.svg`); empty directories are not scaffolded.
+- **Fonts:** the system font stack (Tailwind's default `font-sans`) instead of `next/font`, so builds never download fonts and need no bundled font files. Projects add `next/font` when they adopt a custom typeface.
+- **`tsconfig.json` is self-contained.** It does not extend `@next-foundation/config`. Differences from the workspace preset (`packages/shared-config/tsconfig.base.json`): `module: "esnext"` + `moduleResolution: "bundler"` instead of `NodeNext`; `jsx: "react-jsx"`; `lib` includes `dom`; `noEmit`, `incremental`, `allowJs`, `esModuleInterop`, and the `next` plugin as required by Next.js; the `@/*` → `./src/*` path alias. Shared strictness: `strict` and `noUncheckedIndexedAccess`. The workspace-only flags `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, and `verbatimModuleSyntax` are not forced on generated apps.
+- **Type-checking:** `next build` type-checks; `pnpm typecheck` runs `next typegen && tsc --noEmit` so route types exist on a fresh checkout.
+
+### Environment Contracts
+
+| File | Contents | Guard |
+| :--- | :--- | :--- |
+| `src/config/env.server.ts` | Server-only variables (currently `NODE_ENV`) | `import "server-only"`: importing it from a Client Component fails the build |
+| `src/config/env.client.ts` | Public `NEXT_PUBLIC_*` variables only (currently optional `NEXT_PUBLIC_APP_URL`) | Each variable is referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it |
+| `src/config/parse-env.ts` | Shared Zod validation helper | Treats empty strings as unset; error messages list variable names and reasons, never values |
+
+- **No variable is required** in the base template, so builds and production starts succeed without module credentials. Modules (P6+) add their variables to these contracts and to `.env.example`.
+- **Build time vs runtime:** contracts are validated when their module is first evaluated. For prerendered (static) routes this happens during `next build`; for dynamic routes it happens when the server renders the route. Public values are inlined at build time, so changing them requires a rebuild.
+- The `SKIP_ENV_VALIDATION` escape hatch described in the [Security Standards](../guides/security-standards.md) is deferred until a module introduces required variables (P8/P15).
 
 ---
 

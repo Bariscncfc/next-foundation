@@ -2,7 +2,7 @@
 
 > **Scope Note:** This document defines the **target** monorepo layout for Next Foundation. Directories and packages are introduced incrementally according to the [Master Roadmap](../roadmap/master-roadmap.md). Empty placeholder directories are intentionally omitted.
 >
-> **Implemented as of P1:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, and the four `packages/*` workspaces (minimal stubs). `apps/`, `templates/`, `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content (`apps/playground` and `templates/base` in P2). Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
+> **Implemented as of P2:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, the four `packages/*` workspaces (minimal stubs), the canonical `templates/base` Next.js application, `scripts/materialize-playground.mjs`, and the generated (Git-ignored) `apps/playground` workspace package ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content. Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
 
 ## 1. Target Monorepo Layout
 
@@ -23,6 +23,7 @@ next-foundation/
 ├── tests/
 │   ├── integration/
 │   └── fixtures/
+├── scripts/
 ├── docs/
 │   ├── architecture/
 │   ├── adr/
@@ -44,8 +45,9 @@ next-foundation/
 ### `apps/`
 
 - **`apps/playground/`**
-  - An internal Next.js sandbox application used during foundation development (P2–P15) to author, type-check, test, and preview base template primitives, UI components, layouts, networking, authentication adapters, and modules in a live running app before or alongside extracting them into `templates/base` and `modules/`.
-  - Never published to npm.
+  - An internal Next.js sandbox application used during foundation development (P2–P15) to type-check, test, and preview base template primitives, UI components, layouts, networking, authentication adapters, and modules in a live running app.
+  - **Generated, not authored (since P2):** materialized from `templates/base` by `scripts/materialize-playground.mjs` and ignored by Git. Its dependencies are still recorded in the root `pnpm-lock.yaml` (importer `apps/playground`). Edits made directly in the playground are disposable; lasting changes go into `templates/base` ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)).
+  - Package name `@next-foundation/playground`; `private`, never published to npm.
 
 ### `packages/`
 
@@ -66,8 +68,14 @@ next-foundation/
 
 - **`templates/base/`**
   - The single canonical minimal Next.js 16 App Router base template ([ADR-0002](../adr/0002-single-base-template-and-composable-modules.md)).
-  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, error boundaries), strict `tsconfig.json`, Tailwind CSS v4 base stylesheet, environment validation scaffold, ESLint/Prettier setup, and `.gitignore`.
+  - Contains core routing shell (`src/app/layout.tsx`, `src/app/page.tsx`, loading/error/not-found boundaries), strict self-contained `tsconfig.json`, Tailwind CSS v4 base stylesheet, Zod environment contracts, `.env.example`, and `.gitignore`. ESLint/Prettier setup arrives in P3.
   - Contains no optional infrastructure (no auth, no i18n, no query client, no Docker).
+  - **Ownership rules:** it is the single source of truth for base application files; it is not a workspace package and is never installed in place; it must stay installable on its own (no `workspace:*`/`catalog:` specifiers, no `@next-foundation/*` dependencies, no paths outside its own directory). Contents are documented in [Generated Application Architecture](./application-architecture.md#base-template-contents-implemented-in-p2).
+
+### `scripts/`
+
+- Internal, dependency-free Node.js maintenance scripts for the repository (never published).
+- **`scripts/materialize-playground.mjs`** — generates `apps/playground` from `templates/base` (see [ADR-0012](../adr/0012-generated-playground-from-base-template.md)). Deliberately minimal; it is not the module composition engine (P16–P20).
 
 ### `profiles/`
 
@@ -106,7 +114,7 @@ next-foundation/
 - **`AGENTS.md`** — Canonical instructions and safety guardrails for all AI coding agents.
 - **`CLAUDE.md`** — Concise Claude Code entrypoint referencing `AGENTS.md`.
 - **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`), the shared dev-tooling `catalog:` (`typescript`, `tsup`, `@types/node`), and the dependency build-script policy (`allowBuilds`).
-- **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts. In P1 only `build`, `typecheck`, `clean`, and `changeset` exist; `lint`, `test`, and similar scripts are added in the phase that introduces their tooling (P3+), not as placeholders.
+- **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts: `build`, `typecheck`, `clean`, `changeset` (P1), plus `dev` and `playground:materialize` (P2). `lint`, `test`, and similar scripts are added in the phase that introduces their tooling (P3+), not as placeholders.
 - **`.node-version`, `.npmrc`, `.editorconfig`** — Node.js version pin, strict engine enforcement, and editor defaults. Toolchain choices are recorded in [ADR-0011](../adr/0011-workspace-toolchain-baseline.md).
 
 ---
@@ -124,7 +132,7 @@ next-foundation-cli    ──┘               │
                  templates/base + profiles/* + modules/* + generators/*
 ```
 
-0. **P1 status:** the graph above is the permitted direction, not a set of existing edges. No package imports `@next-foundation/generator-core` yet, so no internal runtime dependency is declared; the only internal edge is `@next-foundation/config` consumed as a `workspace:*` `devDependency` (shared `tsconfig`) by the three other packages. `@next-foundation/config` depends on no workspace package. Edges are added with `workspace:*` when real imports appear.
+0. **P1/P2 status:** the graph above is the permitted direction, not a set of existing edges. `apps/playground` (P2) depends on no workspace package. No package imports `@next-foundation/generator-core` yet, so no internal runtime dependency is declared; the only internal edge is `@next-foundation/config` consumed as a `workspace:*` `devDependency` (shared `tsconfig`) by the three other packages. `@next-foundation/config` depends on no workspace package. Edges are added with `workspace:*` when real imports appear.
 1. `create-next-foundation` and `next-foundation-cli` **must not** depend on each other. Shared logic belongs in `@next-foundation/generator-core`.
 2. `@next-foundation/generator-core` **must not** depend on Next.js, React, or UI runtime packages. It treats template files as structured text/AST/JSON artifacts.
 3. `apps/playground` and `templates/base` **must not** import from `packages/generator-core`, `packages/create-next-foundation`, or `packages/next-foundation-cli`.

@@ -12,6 +12,8 @@
   "scripts": {
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
+    "dev": "pnpm --filter @next-foundation/playground run dev",
+    "playground:materialize": "node scripts/materialize-playground.mjs",
     "clean": "pnpm -r run clean",
     "changeset": "changeset"
   },

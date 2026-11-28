@@ -67,11 +67,12 @@ Application features (`src/features/*`) consume **only** the normalized `Session
 
 ## 5. Environment Variables & Secret Protection
 
-1. **Runtime Validation at Startup (`src/config/env.ts`):**
-   - Validate all required server and client environment variables with Zod during build/startup (with an explicit `SKIP_ENV_VALIDATION=true` escape hatch strictly for Docker asset-build layers or isolated CI lint runs).
+1. **Validation at Build and Render (`src/config/env.server.ts`, `src/config/env.client.ts`):**
+   - Validate all server and client environment variables with Zod when their module is first evaluated (during `next build` for prerendered routes, at request time for dynamic routes). Validation errors name the variable and the reason, never the received value.
+   - An explicit `SKIP_ENV_VALIDATION=true` escape hatch, strictly for Docker asset-build layers or isolated CI lint runs, is introduced together with the first required variable (P8/P15); the P2 base template requires none.
 2. **Strict Server vs Client Split:**
-   - Only public, non-sensitive configuration (`NEXT_PUBLIC_APP_URL`, public analytics IDs) may use the `NEXT_PUBLIC_` prefix.
-   - Server secrets (`AUTH_SECRET`, `INTERNAL_API_KEY`, webhook signing secrets) live in server-only schema keys guarded by `import "server-only"` so importing them from client code fails the TypeScript/Next.js build immediately.
+   - Only public, non-sensitive configuration (`NEXT_PUBLIC_APP_URL`, public analytics IDs) may use the `NEXT_PUBLIC_` prefix, and only in `env.client.ts`, referenced as literal `process.env.NEXT_PUBLIC_*` expressions.
+   - Server secrets (`AUTH_SECRET`, `INTERNAL_API_KEY`, webhook signing secrets) live in `env.server.ts`, guarded by `import "server-only"` so importing them from client code fails the Next.js build immediately (verified in P2).
 3. **Zero Hardcoded Credentials:**
    - Never commit real secrets, API tokens, private keys, or customer data in templates, fixtures, tests, or `.env.example`.
    - `.gitignore` blocks `.env` and `.env.*` while tracking `.env.example` with safe placeholder values.

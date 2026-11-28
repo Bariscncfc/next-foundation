@@ -38,9 +38,10 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Dependencies:** `P1`
 - **Expected deliverables:** Runnable `apps/playground` and clean `templates/base` baseline passing `next build`, `next start`, and `tsc --noEmit`.
 - **Acceptance criteria:** Production build and dev server run cleanly; server/client env boundary (`server-only`) works; compatibility findings recorded in ADR-0004 if needed.
-- **Expected branch:** `feat/p2-core-nextjs`
+- **Expected branch:** `feat/p2-core-foundation` *(originally `feat/p2-core-nextjs`)*
 - **Explicit out-of-scope items:** `shadcn/ui` catalog, authentication, API client, TanStack Query, i18n, CLI logic.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** `src/config/env.ts` was split into `env.server.ts` (`server-only`) and `env.client.ts` (`NEXT_PUBLIC_*`) plus a shared `parse-env.ts`. `src/lib/`, `src/types/`, and `src/utils/` were **not** created because they would be empty (conditional directory inclusion rule). `apps/playground` is generated from `templates/base` and ignored by Git ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). Compatibility findings: [ADR-0004](../adr/0004-server-first-nextjs-architecture.md#p2-compatibility-verification).
 
 ### P3 — Code Quality & Developer Experience
 - **Phase identifier:** `P3`

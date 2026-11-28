@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Next.js 16 Compatibility Pending Verification in P2)
+Accepted (Next.js 16 Compatibility Verified in P2)
 
 ## Context
 
@@ -32,3 +32,24 @@ Adopt a **server-first Next.js App Router architecture** targeting **Next.js `16
 ## Trade-offs
 
 - Requires strict discipline around RSC serialization boundaries, provider placement (`src/providers/`), and compatibility verification for UI/state libraries under React's Server Component model.
+
+## P2 Compatibility Verification
+
+Verified on Node.js `24.15.0` with pnpm `12.23.0`, against npm registry metadata and empirical installs/builds of `templates/base` inside the workspace and as a standalone app outside it:
+
+| Package | Version | Finding |
+| :--- | :--- | :--- |
+| `next` | `16.4.6` | Latest stable (`latest` dist-tag); `engines.node >=20.9.0`; peers `react`/`react-dom` `^18.2.0 \|\| ^19.0.0`. Turbopack is the default for `dev` and `build`. |
+| `react`, `react-dom` | `19.3.1` | Latest stable; satisfies the Next.js peer range. |
+| `typescript` | `^7.0.2` | Latest stable. `next build` type-checks through the TypeScript 7 native CLI and fails on type errors (verified with an intentional error). The monorepo tooling pin `~6.0.3` ([ADR-0011](./0011-workspace-toolchain-baseline.md)) does not apply to generated apps. TypeScript 7 does not load language-service plugins, so the `next` plugin entry in `tsconfig.json` is inert in editors. |
+| `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` | CSS-first configuration (`@import "tailwindcss"`, `@theme inline`) via `postcss.config.mjs`; utilities verified in production CSS output. |
+| `zod` | `^4.6.7` | Environment validation (`z.url({ protocol })`, `safeParse`). |
+| `server-only` | `^0.0.1` | Importing a `server-only` module from a Client Component fails `next build` (verified). |
+
+Additional findings:
+
+- pnpm 12's default dependency build-script denial does not block installation: `sharp` and Tailwind's native `oxide` binaries are delivered through optional platform packages without install scripts.
+- Next.js 16.4 error boundaries receive `error`, `reset`, and `retry`. `retry` refreshes server data and then resets the boundary, so the template's `error.tsx`/`global-error.tsx` use `retry`.
+- `next typegen` generates route types without a full build; the template's `typecheck` script runs `next typegen && tsc --noEmit` so standalone type-checking works on a fresh checkout.
+- `next dev` writes a managed `AGENTS.md` block when it detects an AI coding agent (`agentRules`, enabled by default). The template keeps the default and does not ship the file.
+- `NODE_ENV` is forced and inlined by Next.js during `next build`, so a non-standard value only produces a warning; it cannot fail the server environment schema in practice.
