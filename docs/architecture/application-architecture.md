@@ -37,7 +37,7 @@ src/
 | `src/components/ui/` | `ui` module (all profiles) | Low-level, domain-agnostic design system primitives (`Button`, `Input`, `Dialog` via `shadcn/ui`). |
 | `src/components/shared/` | `layouts` or multi-feature UI | Reusable composite UI patterns (`PageHeader`, `EmptyState`, `ErrorState`, `Breadcrumbs`, `ConfirmDialog`) with zero single-feature coupling. |
 | `src/components/layouts/` | `layouts` module | Application shells composed by route layouts (`AppShell`, `DashboardLayout`, `PublicLayout`, `AuthLayout`). Imported only by `src/app/`. |
-| `src/lib/` | When the first infrastructure singleton exists | Configured infrastructure singletons and adapters (HTTP client instance, query client factory, auth adapter instance, logger). |
+| `src/lib/` | When the first infrastructure singleton exists | Configured infrastructure singletons and adapters (HTTP client instance, query client factory in `lib/query/`, Zustand helpers in `lib/state/`, auth adapter instance, logger). |
 | `src/services/` | `api` module or `generate service` | Cross-cutting API/domain service clients shared by multiple features (e.g., `mediaService`, `lookupService`). Feature-owned endpoints stay in `src/features/<name>/api/`. |
 | `src/hooks/` | When shared client hooks exist | Generic, domain-agnostic React hooks (`useDebounce`, `useMediaQuery`). |
 | `src/stores/` | `zustand` module | Truly global client UI stores (e.g., workspace sidebar/command-palette UI state). Feature-local stores stay inside the feature. |
@@ -108,8 +108,9 @@ src/features/
 └── users/
     ├── api/           # Server data fetchers, Server Actions, TanStack Query options/mutations
     ├── components/    # Domain-specific Server and Client Components (UserList, UserForm)
-    ├── hooks/         # Feature-scoped client hooks
+    ├── hooks/         # Feature-scoped client hooks (for example URL-state hooks)
     ├── schemas/       # Zod validation schemas (forms, API payloads, filter params)
+    ├── stores/        # Feature-scoped Zustand store factories (client state only; no server data)
     ├── types/         # Domain models and DTO types specific to `users`
     ├── utils/         # Pure domain logic and mappers specific to `users`
     └── index.ts       # Explicit public API of the `users` feature

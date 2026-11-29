@@ -60,6 +60,11 @@ jobs:
       - name: Networking layer tests
         run: pnpm run test:api
 
+      # State management contract: QueryClient defaults and lifecycle, retry policy, hydration,
+      # mutations, Zustand stores and persistence, URL helpers, and structural boundaries.
+      - name: State management tests
+        run: pnpm run test:state
+
       - name: Typecheck
         run: pnpm run typecheck
 
