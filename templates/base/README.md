@@ -16,7 +16,7 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | class-variance-authority / clsx / tailwind-merge | `^0.7.1` / `^2.1.1` / `^3.7.1` |
 | lucide-react (icons) / sonner (toasts) | `^1.82.0` / `^2.0.8` |
 | next-themes (light/dark/system) | `^0.4.6` |
-| Zod (environment validation) | `^4.6.7` |
+| Zod (environment and response validation) | `^4.6.7` |
 | Node.js | `>=24.11.0` |
 
 ## Getting started
@@ -66,12 +66,15 @@ src/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
 │   └── parse-env.ts      # Shared Zod validation helper
+├── lib/
+│   └── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
 ├── providers/
 │   └── theme-provider.tsx  # next-themes provider (Client Component)
 ├── styles/
 │   └── globals.css       # Tailwind CSS entry point, design tokens, base styles
 ├── types/
-│   └── navigation.ts     # NavGroup / NavItem / NavLink / BreadcrumbEntry
+│   ├── navigation.ts     # NavGroup / NavItem / NavLink / BreadcrumbEntry
+│   └── pagination.ts     # PageParams / CursorParams / PageResponse / CursorResponse
 └── utils/
     ├── cn.ts             # cn(): clsx + tailwind-merge
     └── navigation.ts     # Active-link matching and navigation filtering
@@ -116,6 +119,35 @@ Everything is self-contained and uses only published packages:
 - **Shared components** (`src/components/shared/`): `PageContainer`, `PageHeader`, `SectionHeader`, `ContentCard`, `EmptyState`, `ErrorState` (generic text and an optional error digest, never the raw error), `ForbiddenState` (presentational only), `LoadingState`, `PageSkeleton`, `UserMenu` (props only, no session), and `ConfirmDialog`.
 - **`ConfirmDialog`** is controlled (`open`, `onOpenChange`). While the promise from `onConfirm` is pending it ignores repeated clicks and blocks dismissal; if the promise rejects, the dialog stays open and the error goes to `onError` (or is re-thrown when `onError` is omitted).
 
+## API and networking
+
+`src/lib/api/` is a small HTTP client over native `fetch` with no extra dependencies. Use `serverApi` (`@/lib/api/server`, server only) in Server Components, Server Actions, and Route Handlers, and `clientApi` (`@/lib/api/client`) in Client Components. Create more clients with `createHttpClient({ baseUrl })` for other backends.
+
+```ts
+import { z } from "zod";
+
+import { isApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
+
+const users = z.array(z.object({ id: z.string(), name: z.string() }));
+
+try {
+  const list = await serverApi.get("/users", { query: { active: true }, schema: users });
+} catch (error) {
+  if (isApiError(error)) console.error(error.kind, error.status, error.requestId);
+  throw error;
+}
+```
+
+- **Schemas validate; generics do not.** `get<User>()` is only a compile-time promise. Pass a Zod `schema` for data you do not control; the result type is inferred from it.
+- **Errors are normalized** into `ApiError` (`http`, `network`, `timeout`, `cancelled`, `parse`, `response-validation`, `invalid-request`) with safe messages. Raw response bodies, headers, credentials, and stack traces are never exposed.
+- **Timeouts and cancellation:** one 15 s deadline per operation (retries included); pass `signal` to cancel.
+- **Retries are off by default.** `retry: true` retries `GET`/`HEAD` up to twice with exponential backoff and jitter on network errors and `408`, `429`, `502`, `503`, `504`; `Retry-After` is honored. `401`/`403`, cancellations, and unsafe methods are never retried (`POST`/`PATCH` only with an `Idempotency-Key`).
+- **Endpoints are paths** inside the configured base URL. Absolute and protocol-relative URLs are rejected, so user input cannot redirect a request to another host. This is a path guard, not SSRF protection.
+- **Authentication, token refresh, and query caching are not included.** Add headers through the `hooks.beforeRequest` option of a client.
+- **Caching:** `cache` and `next: { revalidate, tags }` are passed to `fetch`. Cached requests that carry `Authorization` or `Cookie` headers are refused unless `allowAuthenticatedCache` is set.
+- **Tests:** inject a fake `fetch` through `createHttpClient({ baseUrl, fetch })`.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local overrides. Local env files are ignored by Git; only `.env.example` is committed.
@@ -124,6 +156,8 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | :--- | :--- | :---: | :--- |
 | `NODE_ENV` | Server | No | Set by Next.js; validated as `development`, `test`, or `production` |
 | `NEXT_PUBLIC_APP_URL` | Public | No | Absolute `http(s)` URL of the deployed app, used as the metadata base |
+| `API_BASE_URL` | Server | No | Absolute `http(s)` base URL of the backend for `serverApi`. Required only when `serverApi` is used |
+| `NEXT_PUBLIC_API_BASE_URL` | Public | No | Backend base URL for `clientApi`: an absolute `http(s)` URL or a same-origin path such as `/api`. Required only when `clientApi` is used |
 
 - Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`.
 - Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild.

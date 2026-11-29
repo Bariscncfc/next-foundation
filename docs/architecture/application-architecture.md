@@ -48,7 +48,7 @@ src/
 | `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
 
-### Base Template Contents (Implemented in P2, Design System Added in P4, Layouts Added in P5)
+### Base Template Contents (Implemented in P2, Design System Added in P4, Layouts Added in P5, API Layer Added in P6)
 
 `templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and other empty folders are **not** created; they appear with their first real file.
 
@@ -61,9 +61,11 @@ templates/base/
 │   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5)
 │   │   └── layouts/  # app-shell, app-header, dashboard, public, and auth layouts (P5)
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
+│   ├── lib/
+│   │   └── api/      # Native fetch HTTP client: http-client, server, client, errors, types, url, timeout, retry, response (P6)
 │   ├── providers/    # theme-provider.tsx (P4)
 │   ├── styles/       # globals.css (design tokens, P4; sidebar tokens, P5)
-│   ├── types/        # navigation.ts (P5)
+│   ├── types/        # navigation.ts (P5), pagination.ts (P6)
 │   └── utils/        # cn.ts (P4), navigation.ts (P5)
 ├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
@@ -81,16 +83,17 @@ templates/base/
 - **Quality tooling is standalone.** ESLint, Prettier, Husky, lint-staged, Commitlint, and editor settings live in the template, depend only on published packages, and are copied unchanged into generated apps and the playground. Details: [Engineering Standards §7](../guides/engineering-standards.md#7-code-quality-tooling).
 - **Design system and theme (P4).** Semantic OKLCH tokens, owned shadcn/ui primitives, Sonner toasts, and `next-themes` theming. The root layout stays a Server Component and mounts the client `ThemeProvider`, `TooltipProvider`, and `Toaster`. UI primitives may import only `utils` and `types` and never `next-themes`, so the theme layer can be removed. Details: [Design System Guide](../guides/design-system.md), [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md).
 - **Layouts and shared components (P5).** Slot-based Server Component shells (`AppShell`, `AppHeader`, `DashboardLayout`, `PublicLayout`, `AuthLayout`) with small client leaves (sidebar navigation, mobile drawers, user menu, confirm dialog), a typed navigation contract with a tested matcher, and shared content and feedback components. The template adds no routes that use them; the P2 error and loading boundaries reuse `ErrorState` and `LoadingState`. Layouts never import the theme module. Details: [Layouts Guide](../guides/layouts.md), [ADR-0015](../adr/0015-layout-shells-and-shared-components.md).
+- **API and networking (P6).** A dependency-free HTTP client over native `fetch` in `src/lib/api/`: `serverApi` (server-only entry point, private `API_BASE_URL`) and `clientApi` (browser, public `NEXT_PUBLIC_API_BASE_URL`), schema-inferred typing with Zod, a normalized `ApiError`, an operation-wide timeout, opt-in safe retries, per-client hooks, and an authenticated-cache guard. The core imports no React, Next.js, or environment module, and the server entry point cannot be imported from Client Components (build and lint enforced). Details: [API & Networking Guide](../guides/api-networking.md), [ADR-0016](../adr/0016-native-fetch-http-client.md).
 
 ### Environment Contracts
 
 | File | Contents | Guard |
 | :--- | :--- | :--- |
-| `src/config/env.server.ts` | Server-only variables (currently `NODE_ENV`) | `import "server-only"`: importing it from a Client Component fails the build |
-| `src/config/env.client.ts` | Public `NEXT_PUBLIC_*` variables only (currently optional `NEXT_PUBLIC_APP_URL`) | Each variable is referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it |
+| `src/config/env.server.ts` | Server-only variables (`NODE_ENV`, optional `API_BASE_URL`) | `import "server-only"`: importing it from a Client Component fails the build |
+| `src/config/env.client.ts` | Public `NEXT_PUBLIC_*` variables only (optional `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_BASE_URL`) | Each variable is referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it |
 | `src/config/parse-env.ts` | Shared Zod validation helper | Treats empty strings as unset; error messages list variable names and reasons, never values |
 
-- **No variable is required** in the base template, so builds and production starts succeed without module credentials. Modules (P6+) add their variables to these contracts and to `.env.example`.
+- **No variable is required** in the base template, so builds and production starts succeed without module credentials. Modules add their variables to these contracts and to `.env.example` (P6 added the optional `API_BASE_URL` and `NEXT_PUBLIC_API_BASE_URL`; using an API client without its variable fails on the first request with a clear error).
 - **Build time vs runtime:** contracts are validated when their module is first evaluated. For prerendered (static) routes this happens during `next build`; for dynamic routes it happens when the server renders the route. Public values are inlined at build time, so changing them requires a rebuild.
 - The `SKIP_ENV_VALIDATION` escape hatch described in the [Security Standards](../guides/security-standards.md) is deferred until a module introduces required variables (P8/P15).
 

@@ -41,12 +41,12 @@ Security and testing standards are detailed in companion guides:
 
 ## 3. API & Networking Standards
 
-1. **Native `fetch` Foundation:** Use the lightweight typed `fetch` client in `src/lib/api/` ([ADR-0005](../adr/0005-native-fetch-networking.md)) rather than heavy legacy HTTP wrappers.
-2. **Typed Request & Response Contracts:** Every endpoint call specifies request input types and validates (or types via generated OpenAPI schemas) its response payload.
+1. **Native `fetch` Foundation:** Use the lightweight typed `fetch` client in `src/lib/api/` (`serverApi` / `clientApi`; [ADR-0005](../adr/0005-native-fetch-networking.md), [ADR-0016](../adr/0016-native-fetch-http-client.md), [API & Networking Guide](./api-networking.md)) rather than heavy legacy HTTP wrappers.
+2. **Typed Request & Response Contracts:** Every endpoint call specifies request input types and validates its response payload with a Zod `schema` (or types it via generated OpenAPI schemas). A bare generic (`get<User>()`) is only a compile-time promise and performs no validation.
 3. **Consistent Normalized Error Model:** All HTTP/network failures normalize into a structured `ApiError` class/object containing `status`, `code`, `message`, optional field `details`, and `requestId`—never throwing raw strings or unparsed `Response` instances into UI layers.
 4. **Request Cancellation & Timeouts:**
    - Support `AbortSignal` propagation on every request helper (forwarding TanStack Query's `signal` automatically).
-   - Enforce sensible default request timeouts (`AbortSignal.timeout(ms)`) so hung upstream services do not stall server renders or client UIs indefinitely.
+   - Enforce a default whole-operation timeout (15 s, retries included) so hung upstream services do not stall server renders or client UIs indefinitely.
 5. **Explicit Retry Policies (Safe Methods Only):**
    - **Never automatically retry unsafe/non-idempotent mutations** (`POST`, `PATCH`, `DELETE`) unless an explicit idempotency key strategy is active.
    - Limit automatic retries to transient network errors or `502`/`503`/`504`/`429` responses on idempotent `GET`/`HEAD` requests with bounded exponential backoff.

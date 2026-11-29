@@ -186,6 +186,7 @@ npx next-foundation-cli doctor
 ### Engineering & Operational Guides
 - [Application Engineering Standards](./docs/guides/engineering-standards.md)
 - [Design System & Theme Guide](./docs/guides/design-system.md)
+- [API & Networking Guide](./docs/guides/api-networking.md)
 - [Security & Authentication Standards](./docs/guides/security-standards.md)
 - [Testing Strategy](./docs/guides/testing-strategy.md)
 - [Git Workflow](./docs/guides/git-workflow.md)

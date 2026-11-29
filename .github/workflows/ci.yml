@@ -55,6 +55,11 @@ jobs:
       - name: Architecture validation
         run: pnpm run check:architecture
 
+      # Networking layer contract: HTTP client, URL building, parsing, errors, retry, timeout, types.
+      # These also run inside "Architecture validation"; this step makes a failure easy to spot.
+      - name: Networking layer tests
+        run: pnpm run test:api
+
       - name: Typecheck
         run: pnpm run typecheck
 

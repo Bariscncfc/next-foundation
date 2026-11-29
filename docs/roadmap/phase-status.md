@@ -2,8 +2,8 @@
 
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
-- **Last Completed Phase:** `P5 — Layouts & Shared Components` *(changes uncommitted on `feat/p5-layouts`, awaiting user review/approval)*
-- **Next Scheduled Phase:** `P6 — API & Networking Layer` *(awaiting explicit user approval)*
+- **Last Completed Phase:** `P6 — API & Networking Layer` *(changes uncommitted on `feat/p6-api-layer`, awaiting user review/approval)*
+- **Next Scheduled Phase:** `P7 — State Management` *(awaiting explicit user approval)*
 
 ---
 
@@ -12,7 +12,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | Milestone | Target Version | Phases | Status |
 | :--- | :---: | :---: | :--- |
 | **M1 — Engineering Foundation** | `v0.1.0` | `P0` – `P3` | Completed (`4 / 4` completed) |
-| **M2 — Application Infrastructure** | `v0.2.0` | `P4` – `P9` | In progress (`2 / 6` completed) |
+| **M2 — Application Infrastructure** | `v0.2.0` | `P4` – `P9` | In progress (`3 / 6` completed) |
 | **M3 — Production Engineering** | `v0.3.0` | `P10` – `P15` | Planned (`0 / 6` completed) |
 | **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | Planned (`0 / 3` completed) |
 | **M5 — CLI Engineering** | `v0.5.0` | `P19` – `P22` | Planned (`0 / 4` completed) |
@@ -30,7 +30,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **P3** | Code Quality & Developer Experience | M1 | `chore/p3-code-quality` | **Completed** | ESLint 9 flat config with type-aware rules and architecture boundaries (fixture-verified), Prettier, Husky + lint-staged + Commitlint, extended GitHub Actions CI, TypeScript pinned to 6.0.3 ([ADR-0013](../adr/0013-code-quality-toolchain-and-typescript-6-pin.md)). Branch was `feat/p3-code-quality` per the P3 task. Vitest/`pnpm test` deferred to P13 and the GitLab CI template to P15 |
 | **P4** | Design System & Theme | M2 | `feat/p4-design-system` | **Completed** | shadcn/ui 4 (`radix-vega`) with 26 primitives, OKLCH semantic tokens with WCAG AA contrast tested in both themes, Sonner, `next-themes` light/dark/system, `cn` via clsx + tailwind-merge, `ui`/`theme` isolation verified, playground-only showcase via `playground-overlay/` ([ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md), [guide](../guides/design-system.md)). Component unit/a11y tests deferred to P13 (token contrast test and lint fixtures added instead) |
 | **P5** | Layouts & Shared Components | M2 | `feat/p5-layouts-components` | **Completed** | Server-first `DashboardLayout` (collapsible icon sidebar, mobile drawer, cookie-persisted state), `PublicLayout`, `AuthLayout`, `AppShell`/`AppHeader`; typed navigation contract with a tested segment-aware matcher; shared content, feedback, breadcrumb, user menu, and `ConfirmDialog` components; 3 new primitives (29 total), no new dependencies; `layouts` lint boundary with fixtures; playground-only `/showcase` ([ADR-0015](../adr/0015-layout-shells-and-shared-components.md), [guide](../guides/layouts.md)). Branch was `feat/p5-layouts` per the P5 task. Behavioral component tests deferred to P13 (browser checks recorded instead) |
-| **P6** | API & Networking Layer | M2 | `feat/p6-api-networking` | Planned | Native `fetch` client, `ApiError`, timeouts, OpenAPI typing |
+| **P6** | API & Networking Layer | M2 | `feat/p6-api-networking` | **Completed** | Dependency-free native `fetch` client in `src/lib/api/` (`createHttpClient`, `serverApi`/`clientApi`) with Zod-inferred types, URL path guard, normalized `ApiError` (RFC 9457), operation-wide timeout/cancellation, opt-in safe retry, per-client hooks, authenticated-cache guard, pagination types, optional `API_BASE_URL`/`NEXT_PUBLIC_API_BASE_URL`; 120 contract tests (Node runner) wired into CI; playground-only `/showcase/networking`; standalone validation extended ([ADR-0016](../adr/0016-native-fetch-http-client.md), [guide](../guides/api-networking.md)). Branch was `feat/p6-api-layer` per the P6 task. OpenAPI codegen is a documented contract only; Vitest/MSW tests are deferred to P13 (Node-runner tests used instead) |
 | **P7** | State Management | M2 | `feat/p7-state-management` | Planned | TanStack Query v5, SSR-safe Zustand pattern, URL state |
 | **P8** | Authentication & Authorization | M2 | `feat/p8-auth-authorization` | Planned | Backend-independent `AuthAdapter` contract + server RBAC |
 | **P9** | Forms & Data Management | M2 | `feat/p9-forms-data` | Planned | React Hook Form + Zod primitives, accessible `@tanstack/react-table` |

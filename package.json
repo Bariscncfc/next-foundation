@@ -19,6 +19,7 @@
     "format": "prettier --write . && pnpm --filter @next-foundation/playground --fail-if-no-match run format",
     "format:check": "prettier --check . && pnpm --filter @next-foundation/playground --fail-if-no-match run format:check",
     "check:architecture": "node scripts/check-workspace-deps.mjs && node --test \"quality-fixtures/**/*.test.mjs\"",
+    "test:api": "node --test \"quality-fixtures/api-*.test.mjs\"",
     "smoke:cli": "node scripts/smoke-cli.mjs",
     "validate:standalone": "node scripts/validate-standalone-template.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run check:architecture && pnpm run typecheck && pnpm run build && pnpm run smoke:cli",

@@ -20,7 +20,7 @@ All 17 planned modules, their responsibilities, and module-to-module dependencie
 | `ui` | `shadcn/ui` primitives, `lucide-react`, `sonner` toast primitive, `cn()` utility, design tokens | *(base)* | `theme`, `forms`, `data-table`, `layouts` |
 | `theme` | `next-themes` provider, light/dark/system mode toggle, CSS variable dark theme tokens | `ui` | `layouts` |
 | `layouts` | App shells (dashboard sidebar/topbar shell, marketing header/footer shell, auth card layout), responsive navigation | `ui` | `theme`, `auth`, `rbac`, `i18n` |
-| `api` | Native `fetch` typed HTTP client (`serverFetch` / `clientFetch`), timeout/AbortController, normalized `ApiError`, pagination envelopes | *(base)* | `auth` (header/cookie forwarding), `openapi`, `query` |
+| `api` | Native `fetch` typed HTTP client (`createHttpClient`, `serverApi` / `clientApi`), operation timeout/AbortController, opt-in safe retry, hooks, normalized `ApiError`, pagination types, optional `API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` | *(base)* | `auth` (header/cookie forwarding), `openapi`, `query` |
 | `auth` | Backend-independent authentication adapter contract, session reader (`session.server.ts`), protected route helpers, sign-in/out UI scaffolds | `ui` | `api`, `rbac`, `forms` |
 | `rbac` | Role & permission evaluation helpers (`hasPermission`, `requirePermission`), server guard utilities, `<Can>` UI gate | `auth` | `layouts` |
 | `query` | TanStack Query v5 `QueryClient` factory, SSR hydration boundary helpers, client `QueryProvider`, Devtools (dev only) | `api` | `auth`, `data-table` |
