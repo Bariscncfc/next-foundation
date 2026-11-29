@@ -395,6 +395,50 @@ export default defineConfig([
     },
   },
 
+  // State management: server state lives in TanStack Query and client state in Zustand stores. A
+  // store never reads or writes the Query cache or calls the API (it would duplicate server
+  // state), and the query layer never depends on a store.
+  {
+    files: [
+      "src/stores/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "src/features/*/stores/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "src/lib/state/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            {
+              group: ["@tanstack/*", "@/lib/query/*", "@/lib/api/*"],
+              message:
+                "Zustand stores hold client state only. Server data belongs to TanStack Query: read it with a query hook and keep only ids or UI flags in the store.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/lib/query/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            {
+              group: ["zustand", "zustand/*", "@/stores/*", "@/lib/state/*"],
+              message:
+                "The query layer holds server state only. It must not depend on Zustand or on client stores.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // 4. Import ordering. Side-effect imports first (their order is preserved), then Node.js built-ins,
   // external packages, the `@/` alias, relative imports, and finally stylesheets.
   {

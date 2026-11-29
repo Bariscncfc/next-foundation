@@ -10,6 +10,9 @@
 //     copy, the API configuration is optional, `serverApi` and `clientApi` work in a production
 //     build, the private backend URL never reaches client bundles, and a Client Component that
 //     imports the server entry point fails both ESLint and the build;
+//   - state management: the focused tests in quality-fixtures/state-*.test.mjs run against the
+//     copy, the TanStack Query Devtools are absent from the production client bundles, and the
+//     example feature (people showcase and its fixture API) is not part of the template;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -172,7 +175,9 @@ async function checkProductionServer() {
       "/showcase",
       "/showcase/dashboard",
       "/showcase/networking",
+      "/showcase/state",
       "/api/playground/items",
+      "/api/playground/people",
     ]) {
       const response = await fetch(`${origin}${route}`);
       record(
@@ -470,6 +475,18 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 
+  // The state management tests of the monorepo, pointed at this copy. The example feature tests
+  // skip themselves because the playground overlay is not part of a standalone application.
+  const stateTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^state-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused state management tests pass against the standalone copy (${stateTests.length} files)`,
+    process.execPath,
+    ["--test", ...stateTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -504,6 +521,17 @@ async function main() {
   rmSync(path.join(appDir, "src/features"), { recursive: true });
 
   check("next build (build)", "pnpm", ["run", "build"], { cwd: appDir });
+  const clientChunks = listFilesRecursive(path.join(appDir, ".next/static")).filter((file) =>
+    file.endsWith(".js"),
+  );
+  const devtoolsChunks = clientChunks.filter((file) =>
+    /Open Tanstack query devtools|tsqd-/.test(readFileSync(file, "utf8")),
+  );
+  record(
+    "production client bundles contain no TanStack Query Devtools",
+    clientChunks.length > 0 && devtoolsChunks.length === 0,
+    devtoolsChunks.map((file) => path.relative(appDir, file)).join("\n"),
+  );
   await checkProductionServer();
   await checkNetworkingLayer();
 

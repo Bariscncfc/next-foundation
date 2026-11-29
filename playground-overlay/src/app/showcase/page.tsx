@@ -38,6 +38,12 @@ const showcases = [
       "HTTP client scenarios: errors, timeout, cancellation, retry, and validation (P6).",
   },
   {
+    href: "/showcase/state",
+    title: "State management",
+    description:
+      "TanStack Query hydration, mutations, pagination, Zustand stores, and URL state (P7).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

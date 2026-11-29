@@ -71,7 +71,8 @@ Classify every piece of state into exactly one owner ([ADR-0006](../adr/0006-ser
 | **Local UI State** | React `useState` / `useReducer` | Popover open/close, local input toggle, wizard step |
 | **Shared Client UI State** | Zustand (`zustand` module) | Multi-panel workspace layout state, transient client-only selection cart |
 
-- **Strict Anti-Pattern:** **Never copy or synchronize server/API query results into Zustand stores.**
+- **Strict Anti-Pattern:** **Never copy or synchronize server/API query results into Zustand stores.** ESLint rejects TanStack Query and API-layer imports from stores.
+- **Implementation conventions** (QueryClient defaults and retry ownership, request-scoped server clients, key factories, hydration, mutations, optimistic updates, Zustand SSR safety and persistence, URL helpers, error boundaries) are in the [State Management Guide](./state-management.md) and [ADR-0017](../adr/0017-tanstack-query-and-zustand-state-architecture.md).
 
 ---
 

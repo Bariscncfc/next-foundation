@@ -33,11 +33,12 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0014](./0014-design-tokens-shadcn-and-theming.md) | Design Tokens, shadcn/ui Primitives, and Theming | Accepted (Verified in P4) |
 | [ADR-0015](./0015-layout-shells-and-shared-components.md) | Layout Shells, Navigation Contract, and Shared Components | Accepted (Verified in P5) |
 | [ADR-0016](./0016-native-fetch-http-client.md) | Native Fetch HTTP Client, Error Model, and Retry Policy | Accepted (Verified in P6) |
+| [ADR-0017](./0017-tanstack-query-and-zustand-state-architecture.md) | TanStack Query and Zustand State Architecture | Accepted (Verified in P7) |
 
 ---
 
 ## Authoring Rules
 
-1. Number new ADRs sequentially (`0017-<kebab-title>.md`) and add them to the index table above.
+1. Number new ADRs sequentially (`0018-<kebab-title>.md`) and add them to the index table above.
 2. Include all required sections: **Status**, **Context**, **Decision**, **Alternatives Considered**, **Consequences**, and **Trade-offs**.
 3. Never silently rewrite historical decisions—when an architecture evolves, mark the old ADR `Superseded` and record the new context in a fresh ADR.

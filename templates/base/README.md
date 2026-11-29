@@ -17,6 +17,8 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | lucide-react (icons) / sonner (toasts) | `^1.82.0` / `^2.0.8` |
 | next-themes (light/dark/system) | `^0.4.6` |
 | Zod (environment and response validation) | `^4.6.7` |
+| TanStack Query / Devtools (server state in the browser) | `^5.108.4` |
+| Zustand (client state, opt-in per feature) | `^5.1.0` |
 | Node.js | `>=24.11.0` |
 
 ## Getting started
@@ -66,10 +68,16 @@ src/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
 │   └── parse-env.ts      # Shared Zod validation helper
+├── hooks/
+│   └── use-search-param-updates.ts  # Change some URL search parameters, keep the others (Client)
 ├── lib/
-│   └── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
+│   ├── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
+│   ├── query/            # createQueryClient, retry policy, getQueryClient, getServerQueryClient (`server-only`)
+│   └── state/            # Zustand helpers: createStoreContext, createSafeJsonStorage
 ├── providers/
-│   └── theme-provider.tsx  # next-themes provider (Client Component)
+│   ├── theme-provider.tsx  # next-themes provider (Client Component)
+│   ├── query-provider.tsx  # TanStack Query provider, development-only Devtools (Client Component)
+│   └── query-devtools.tsx  # Lazy-loaded Devtools (development only)
 ├── styles/
 │   └── globals.css       # Tailwind CSS entry point, design tokens, base styles
 ├── types/
@@ -77,7 +85,8 @@ src/
 │   └── pagination.ts     # PageParams / CursorParams / PageResponse / CursorResponse
 └── utils/
     ├── cn.ts             # cn(): clsx + tailwind-merge
-    └── navigation.ts     # Active-link matching and navigation filtering
+    ├── navigation.ts     # Active-link matching and navigation filtering
+    └── search-params.ts  # Pure URL search-parameter helpers
 components.json           # shadcn/ui configuration
 ```
 
@@ -144,9 +153,20 @@ try {
 - **Timeouts and cancellation:** one 15 s deadline per operation (retries included); pass `signal` to cancel.
 - **Retries are off by default.** `retry: true` retries `GET`/`HEAD` up to twice with exponential backoff and jitter on network errors and `408`, `429`, `502`, `503`, `504`; `Retry-After` is honored. `401`/`403`, cancellations, and unsafe methods are never retried (`POST`/`PATCH` only with an `Idempotency-Key`).
 - **Endpoints are paths** inside the configured base URL. Absolute and protocol-relative URLs are rejected, so user input cannot redirect a request to another host. This is a path guard, not SSRF protection.
-- **Authentication, token refresh, and query caching are not included.** Add headers through the `hooks.beforeRequest` option of a client.
+- **Authentication and token refresh are not included.** Add headers through the `hooks.beforeRequest` option of a client.
 - **Caching:** `cache` and `next: { revalidate, tags }` are passed to `fetch`. Cached requests that carry `Authorization` or `Cookie` headers are refused unless `allowAuthenticatedCache` is set.
 - **Tests:** inject a fake `fetch` through `createHttpClient({ baseUrl, fetch })`.
+
+## State management
+
+Each piece of state has one owner: Server Components for data the server renders, TanStack Query for server data the browser keeps or mutates, the URL for shareable view state, Zustand for client state shared across components, and `useState` for the rest. Never copy server data into a Zustand store.
+
+- **`createQueryClient()`** (`src/lib/query/`) sets the defaults (60 s `staleTime`, no refetch on window focus, one retry for transient failures only, no mutation retries). TanStack Query is the only retry layer: leave `retry` off on the HTTP clients.
+- **Server:** `getServerQueryClient()` (`server-only`) returns one client per request. Prefetch with it, then render `<HydrationBoundary state={dehydrate(queryClient)}>`. **Browser:** `QueryProvider` (already in the root layout) uses a stable singleton. The Devtools load in development only.
+- **Per feature:** a key factory, `queryOptions` created from an API object (`clientApi` in the browser, `serverApi` on the server), and mutation options in `features/<name>/api/`. Forward the `signal`; invalidate the smallest set of keys; keep toasts and redirects in the component that calls `mutate`.
+- **Zustand:** create stores with `createStore` factories (never a module-level `create()`), scope them with `createStoreContext`, select single fields (or use `useShallow`), and read `localStorage` through `createSafeJsonStorage` with `skipHydration` so the first render matches the server.
+- **URL state:** parse `searchParams` with a Zod schema that uses `.catch(default)`, and change parameters with `applySearchParamUpdates` so unrelated ones survive.
+- A complete example (list, detail, optimistic rename, infinite list, selection store, density preference) exists in the Next Foundation playground at `/showcase/state`; it is not part of this template.
 
 ## Environment variables
 
