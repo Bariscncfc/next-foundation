@@ -25,7 +25,7 @@ Next Foundation requires a two-tier testing strategy:
 
 ### 1.3 Integration Tests (Application Boundaries + `MSW`)
 - **Target:** Feature slices combining UI components, `TanStack Query` caches, form submissions, and the `fetch` API layer.
-- **Network Mocking:** Mock external HTTP boundaries at the network layer using **Mock Service Worker (MSW)** (`msw/node` in Vitest, browser worker optional in Storybook/dev). Avoid mocking `global.fetch` or internal service functions manually when testing full feature flows, so request serialization, headers, AbortSignals, and Zod parsing execute realistically.
+- **Network Mocking:** Until MSW arrives in P13, the networking layer is tested with the Node.js test runner using an injected `fetch` and a local HTTP server (`quality-fixtures/api-*.test.mjs`, `pnpm test:api`; see the [API & Networking Guide](./api-networking.md#11-testing)). Mock external HTTP boundaries at the network layer using **Mock Service Worker (MSW)** (`msw/node` in Vitest, browser worker optional in Storybook/dev). Avoid mocking `global.fetch` or internal service functions manually when testing full feature flows, so request serialization, headers, AbortSignals, and Zod parsing execute realistically.
 
 ### 1.4 End-to-End Tests (`Playwright`)
 - **Target:** Critical user journeys executed against a real Next.js server build (`next build && next start` in CI):

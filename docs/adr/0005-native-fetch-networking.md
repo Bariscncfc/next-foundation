@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted (Implementation details refined by [ADR-0016](./0016-native-fetch-http-client.md) in P6: the `serverFetch`/`clientFetch` names became `serverApi`/`clientApi`, and timeouts use a per-operation `AbortController` instead of `AbortSignal.timeout`/`AbortSignal.any`.)
 
 ## Context
 

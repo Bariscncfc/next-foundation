@@ -352,6 +352,49 @@ export default defineConfig([
     },
   },
 
+  // HTTP client: the core and the browser entry point stay environment-neutral. They must not
+  // depend on React, Next.js, a state library, or server-only modules (only `server.ts` may).
+  {
+    files: ["src/lib/api/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    ignores: ["src/lib/api/server.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            {
+              group: [
+                "react",
+                "react/*",
+                "react-dom",
+                "react-dom/*",
+                "next",
+                "next/*",
+                "@tanstack/*",
+                "zustand",
+                "zustand/*",
+              ],
+              message:
+                "The HTTP client must not depend on React, Next.js, or state libraries. Keep it environment-neutral.",
+            },
+            {
+              group: [
+                "server-only",
+                "@/config/env.server",
+                "@/lib/api/server",
+                "./server",
+                "./server.*",
+              ],
+              message:
+                "Only src/lib/api/server.ts may use server-only modules. The core and the browser entry point must stay importable from Client Components.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // 4. Import ordering. Side-effect imports first (their order is preserved), then Node.js built-ins,
   // external packages, the `@/` alias, relative imports, and finally stylesheets.
   {

@@ -73,7 +73,9 @@ Application features (`src/features/*`) consume **only** the normalized `Session
 2. **Strict Server vs Client Split:**
    - Only public, non-sensitive configuration (`NEXT_PUBLIC_APP_URL`, public analytics IDs) may use the `NEXT_PUBLIC_` prefix, and only in `env.client.ts`, referenced as literal `process.env.NEXT_PUBLIC_*` expressions.
    - Server secrets (`AUTH_SECRET`, `INTERNAL_API_KEY`, webhook signing secrets) live in `env.server.ts`, guarded by `import "server-only"` so importing them from client code fails the Next.js build immediately (verified in P2).
-3. **Zero Hardcoded Credentials:**
+3. **Networking Layer Safety (P6):**
+   - API clients never expose raw response bodies, headers, credentials, or stack traces through `ApiError`; endpoints are paths inside the configured base URL (absolute and protocol-relative URLs are rejected, which is a path guard, not SSRF protection); responses to requests that carry `Authorization`/`Cookie` headers are not cached unless explicitly allowed. `API_BASE_URL` is server-only; `NEXT_PUBLIC_API_BASE_URL` is public and must not contain credentials. Details: [API & Networking Guide](./api-networking.md).
+4. **Zero Hardcoded Credentials:**
    - Never commit real secrets, API tokens, private keys, or customer data in templates, fixtures, tests, or `.env.example`.
    - `.gitignore` blocks `.env` and `.env.*` while tracking `.env.example` with safe placeholder values.
 

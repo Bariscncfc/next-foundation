@@ -32,6 +32,12 @@ const showcases = [
     description: "Page and section headers, cards, feedback states, and ConfirmDialog.",
   },
   {
+    href: "/showcase/networking",
+    title: "Networking",
+    description:
+      "HTTP client scenarios: errors, timeout, cancellation, retry, and validation (P6).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

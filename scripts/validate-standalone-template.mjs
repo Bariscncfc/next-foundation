@@ -5,7 +5,11 @@
 // registry (network required), and validates:
 //   - dependency installation, ESLint, Prettier, TypeScript, and the production build;
 //   - the production server starts and renders the home page; the playground-only design system
-//     showcase is absent;
+//     showcase and networking demo (pages and /api/playground routes) are absent;
+//   - the networking layer: the focused tests in quality-fixtures/api-*.test.mjs run against the
+//     copy, the API configuration is optional, `serverApi` and `clientApi` work in a production
+//     build, the private backend URL never reaches client bundles, and a Client Component that
+//     imports the server entry point fails both ESLint and the build;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -30,6 +34,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -162,7 +167,13 @@ async function checkProductionServer() {
       `status ${home.status}\n${html.slice(0, 500)}`,
     );
 
-    for (const route of ["/design-system", "/showcase", "/showcase/dashboard"]) {
+    for (const route of [
+      "/design-system",
+      "/showcase",
+      "/showcase/dashboard",
+      "/showcase/networking",
+      "/api/playground/items",
+    ]) {
       const response = await fetch(`${origin}${route}`);
       record(
         `playground-only ${route} route is not served`,
@@ -172,6 +183,211 @@ async function checkProductionServer() {
     }
   } finally {
     server.kill("SIGTERM");
+  }
+}
+
+// Starts `next start` for the copy with extra environment variables and runs `callback(origin)`.
+async function withProductionServer(extraEnv, callback) {
+  const port = await freePort();
+  const origin = `http://127.0.0.1:${port}`;
+  const server = spawn(
+    process.execPath,
+    [path.join(appDir, "node_modules/next/dist/bin/next"), "start", "-p", String(port)],
+    {
+      cwd: appDir,
+      env: { ...baseEnv, NODE_ENV: "production", ...extraEnv },
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  let output = "";
+  server.stdout.on("data", (chunk) => (output += chunk));
+  server.stderr.on("data", (chunk) => (output += chunk));
+  try {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      try {
+        await fetch(`${origin}/`);
+        break;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+    return await callback(origin, () => output);
+  } finally {
+    server.kill("SIGTERM");
+  }
+}
+
+function listFilesRecursive(root) {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push(full);
+    }
+  };
+  walk(root);
+  return files;
+}
+
+// Networking layer in a production build. Temporary probe routes exercise both entry points and
+// are removed afterwards. The API configuration is optional everywhere except where a client is
+// actually used (the main build above ran without any API variables).
+async function checkNetworkingLayer() {
+  const privateMarker = "private-backend-marker";
+  const publicMarker = "public-api-marker";
+  const probes = ["src/app/probe-server", "src/app/probe-client", "src/app/probe-leak"];
+  const removeProbes = () => {
+    for (const probe of probes) rmSync(path.join(appDir, probe), { recursive: true, force: true });
+  };
+
+  const backend = http.createServer((request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ greeting: "hello-from-backend", path: request.url }));
+  });
+  await new Promise((resolve) => backend.listen(0, "127.0.0.1", resolve));
+  const backendPort = backend.address().port;
+
+  try {
+    write(
+      "src/app/probe-server/page.tsx",
+      `import { connection } from "next/server";
+
+import { isApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
+
+export default async function Page() {
+  await connection();
+  try {
+    const data = await serverApi.get<{ greeting: string; path: string }>("/ping", { timeout: 5000, cache: "no-store" });
+    return <p>{\`ok greeting=\${data.greeting} path=\${data.path}\`}</p>;
+  } catch (error) {
+    return <p>{\`failed kind=\${isApiError(error) ? error.kind : "other"}\`}</p>;
+  }
+}
+`,
+    );
+    write(
+      "src/app/probe-client/page.tsx",
+      `import { Probe } from "./probe";
+
+export default function Page() {
+  return <Probe />;
+}
+`,
+    );
+    write(
+      "src/app/probe-client/probe.tsx",
+      `"use client";
+
+import { useEffect, useState } from "react";
+
+import { clientApi } from "@/lib/api/client";
+
+export function Probe() {
+  const [state, setState] = useState("idle");
+  useEffect(() => {
+    clientApi.get("/ping").then(
+      () => setState("ok"),
+      () => setState("failed"),
+    );
+  }, []);
+  return <p>{state}</p>;
+}
+`,
+    );
+
+    const build = run("pnpm", ["run", "build"], {
+      cwd: appDir,
+      env: {
+        ...baseEnv,
+        API_BASE_URL: `https://${privateMarker}.invalid/internal`,
+        NEXT_PUBLIC_API_BASE_URL: `https://${publicMarker}.example.com/v1`,
+      },
+    });
+    record(
+      "production build with both entry points and API variables set",
+      build.status === 0,
+      build.output.split("\n").slice(-25).join("\n"),
+    );
+    if (build.status !== 0) return;
+
+    const clientFiles = listFilesRecursive(path.join(appDir, ".next/static")).filter((file) =>
+      /\.(js|css|html|json)$/.test(file),
+    );
+    const clientText = clientFiles.map((file) => readFileSync(file, "utf8")).join("\n");
+    record(
+      "NEXT_PUBLIC_API_BASE_URL is inlined into client bundles at build time",
+      clientText.includes(publicMarker),
+    );
+    record(
+      "the private API_BASE_URL never reaches client bundles",
+      !clientText.includes(privateMarker) && !clientText.includes("server-only"),
+    );
+
+    await withProductionServer({}, async (origin, getOutput) => {
+      const page = await fetch(`${origin}/probe-server`);
+      const html = await page.text();
+      record(
+        "serverApi without API_BASE_URL fails clearly at first use (the app still starts)",
+        page.status === 200 && html.includes("failed kind=invalid-request"),
+        `${html.slice(0, 300)}\n${getOutput()}`,
+      );
+      const clientPage = await fetch(`${origin}/probe-client`);
+      record("a Client Component using clientApi renders", clientPage.status === 200);
+    });
+
+    await withProductionServer(
+      { API_BASE_URL: `http://127.0.0.1:${backendPort}/api` },
+      async (origin, getOutput) => {
+        const html = await (await fetch(`${origin}/probe-server`)).text();
+        record(
+          "serverApi reaches the configured backend and preserves the base path prefix",
+          html.includes("ok greeting=hello-from-backend path=/api/ping"),
+          `${html.slice(0, 300)}\n${getOutput()}`,
+        );
+      },
+    );
+
+    // A Client Component importing the server entry point must fail ESLint and the build.
+    write(
+      "src/app/probe-leak/page.tsx",
+      `import { Leak } from "./leak";
+
+export default function Page() {
+  return <Leak />;
+}
+`,
+    );
+    write(
+      "src/app/probe-leak/leak.tsx",
+      `"use client";
+
+import { serverApi } from "@/lib/api/server";
+
+export function Leak() {
+  return <button onClick={() => void serverApi.get("/x")}>leak</button>;
+}
+`,
+    );
+    check(
+      "ESLint rejects a Client Component that imports the server API entry point",
+      "pnpm",
+      ["exec", "eslint", "src/app/probe-leak/leak.tsx"],
+      { cwd: appDir },
+      (result) =>
+        result.status !== 0 && result.output.includes("local/no-server-imports-in-client"),
+    );
+    check(
+      "the build rejects a Client Component that imports the server API entry point",
+      "pnpm",
+      ["run", "build"],
+      { cwd: appDir },
+      (result) => result.status !== 0 && /server-only|Server Only/i.test(result.output),
+    );
+  } finally {
+    removeProbes();
+    await new Promise((resolve) => backend.close(resolve));
   }
 }
 
@@ -243,6 +459,17 @@ async function main() {
   check("eslint (lint)", "pnpm", ["run", "lint"], { cwd: appDir });
   check("tsc (typecheck)", "pnpm", ["run", "typecheck"], { cwd: appDir });
 
+  // The same networking tests that run in the monorepo, pointed at this copy and its dependencies.
+  const apiTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^api-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused networking tests pass against the standalone copy (${apiTests.length} files)`,
+    process.execPath,
+    ["--test", ...apiTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -278,12 +505,14 @@ async function main() {
 
   check("next build (build)", "pnpm", ["run", "build"], { cwd: appDir });
   await checkProductionServer();
+  await checkNetworkingLayer();
 
   // ---------------------------------------------------------------- design system
   record(
     "playground-only design system and layout showcases are absent",
     !existsSync(path.join(appDir, "src/app/design-system")) &&
       !existsSync(path.join(appDir, "src/app/showcase")) &&
+      !existsSync(path.join(appDir, "src/app/api")) &&
       !existsSync(path.join(appDir, "playground-overlay")),
   );
 
