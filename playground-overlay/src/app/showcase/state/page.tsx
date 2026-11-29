@@ -66,7 +66,8 @@ async function PeopleExperience({ searchParams }: { searchParams: Promise<unknow
   );
 }
 
-export default function StateShowcasePage({ searchParams }: PageProps<"/showcase/state">) {
+// Typed explicitly: the global `PageProps` helper comes from `next typegen`, which CI runs after lint.
+export default function StateShowcasePage({ searchParams }: { searchParams: Promise<unknown> }) {
   return (
     <AppShell
       header={
