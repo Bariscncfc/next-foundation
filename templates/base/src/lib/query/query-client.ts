@@ -28,6 +28,11 @@ declare module "@tanstack/react-query" {
     queryMeta: {
       /** `false` keeps the query out of `dehydrate()`: it never leaves the server. */
       readonly dehydrate?: boolean;
+      /**
+       * Visibility scope across authentication transitions. Queries default to `"private"` and
+       * are cancelled and purged on logout or user/tenant switch unless explicitly set to `"public"`.
+       */
+      readonly authScope?: "private" | "public";
     };
   }
 }

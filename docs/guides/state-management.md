@@ -236,7 +236,7 @@ A structure test fails if a store or a `QueryClient` is created at module level.
 - **No hydration mismatch.** `skipHydration` keeps the first browser render equal to the server HTML. `useDensityRehydration()` reads `localStorage` in an effect, so the preference applies right after hydration without blocking rendering.
 - **Safe storage.** `createSafeJsonStorage()` (`src/lib/state/safe-storage.ts`) turns a missing, blocked, full, or corrupt `localStorage` into "nothing stored"; `set()` never throws.
 - **Migration.** When the persisted shape changes, increase `version` and convert the old versions in `migrate`. The current code has only version 1, so it discards anything else (and `merge` falls back to the default for data that fails validation).
-- **Never persist** server data, a query cache, tokens, or personal data. Theme is `next-themes`' job; do not duplicate it in a store.
+- **Never persist** server data, a query cache, tokens, or personal data. Theme is `next-themes`' job; do not duplicate it in a store. Zustand stores also never import `@/lib/auth/*` (ESLint-enforced); user/tenant TanStack Query cache scoping and logout purging live in `src/lib/auth/client/query-isolation.ts` ([Authentication & Authorization Guide](./authentication.md#9-tanstack-query--client-state-isolation)).
 
 ### Selectors and performance
 

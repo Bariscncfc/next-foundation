@@ -9,7 +9,29 @@ import type { ReactNode } from "react";
  */
 export type NavMatchMode = "exact" | "segment";
 
-type NavItemBase = {
+/** How multiple roles or permissions on a navigation item are evaluated. */
+export type NavAccessMatch = "any" | "all";
+
+/**
+ * Optional access metadata for permission-aware navigation (`filterNavigationByAccess`).
+ *
+ * Menu visibility is a UX convenience only: every route, Server Action, and Route Handler must
+ * independently verify sessions and permissions on the server.
+ */
+export type NavAccessRequirement = {
+  /** Require an authenticated user even when no specific role or permission is listed. */
+  requireAuth?: boolean;
+  /** Optional role(s) required to display this entry. */
+  roles?: readonly string[];
+  /** Matching mode when multiple `roles` are provided. Default `"any"`. */
+  roleMatch?: NavAccessMatch;
+  /** Optional permission(s) required to display this entry. */
+  permissions?: readonly string[];
+  /** Matching mode when multiple `permissions` are provided. Default `"all"`. */
+  permissionMatch?: NavAccessMatch;
+};
+
+type NavItemBase = NavAccessRequirement & {
   /** Visible label. Also the accessible name and the tooltip when the sidebar is collapsed. */
   title: string;
   /**
@@ -40,7 +62,7 @@ export type NavItem =
   | (NavItemBase & { href?: undefined; items: readonly NavLink[] });
 
 /** A labelled group of items, such as "Workspace" or "Settings". */
-export type NavGroup = {
+export type NavGroup = NavAccessRequirement & {
   /** Visible group label. Omit for an unlabelled group. */
   title?: string;
   items: readonly NavItem[];

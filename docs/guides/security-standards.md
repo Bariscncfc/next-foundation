@@ -6,7 +6,7 @@ Security is treated as a baseline architectural invariant across Next Foundation
 
 ## 1. Authentication as an Integration Contract
 
-Next Foundation defines authentication (`modules/auth`) as a **backend-independent integration adapter contract—not a standalone backend identity server** ([ADR-0007](../adr/0007-backend-independent-authentication.md)).
+Next Foundation defines authentication (`modules/auth`) as a **backend-independent integration adapter contract—not a standalone backend identity server** ([ADR-0007](../adr/0007-backend-independent-authentication.md), [ADR-0018](../adr/0018-authentication-session-and-rbac-architecture.md); full implementation guide: [Authentication & Authorization Guide](./authentication.md)).
 
 Real-world Next.js teams integrate with diverse identity systems: custom enterprise OIDC/OAuth2 gateways, BFF session APIs, Auth.js, Better Auth, Clerk, AWS Cognito, Keycloak, or Supabase. Therefore, `modules/auth` establishes a clean boundary (`AuthAdapter`):
 

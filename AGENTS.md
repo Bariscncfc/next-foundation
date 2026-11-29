@@ -47,7 +47,8 @@ Load **only** the reference document(s) needed for your current task:
 | Tokens, UI primitives, theming (`P4`+) | `docs/guides/design-system.md` |
 | Layout shells, navigation, shared components (`P5`+) | `docs/guides/layouts.md` |
 | HTTP client, API errors, networking (`P6`+) | `docs/guides/api-networking.md` |
-| Auth, RBAC, headers, CSP, env vars (`P8`, `P11`) | `docs/guides/security-standards.md` |
+| TanStack Query, Zustand, URL state (`P7`+) | `docs/guides/state-management.md` |
+| Auth, sessions, RBAC, headers, CSP, env vars (`P8`+, `P11`) | `docs/guides/authentication.md`, `docs/guides/security-standards.md` |
 | Unit, component, MSW, Playwright, or matrix tests (`P3`+) | `docs/guides/testing-strategy.md` |
 | Module manifests, profiles, composition (`P16`–`P18`) | `docs/architecture/module-system.md`, `docs/architecture/project-profiles.md` |
 | CLI flags, prompts, exit codes, generators (`P19`–`P23`) | `docs/architecture/cli-architecture.md` |

@@ -1,27 +1,58 @@
 import { BoxIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { connection } from "next/server";
 
-import { AuthLayout } from "@/components/layouts/auth-layout";
+import { DashboardBrand, DashboardLayout } from "@/components/layouts/dashboard-layout";
+import { PageContainer } from "@/components/shared/content/page-container";
+import { PageHeader } from "@/components/shared/content/page-header";
+import { ThemeSwitcher } from "@/components/shared/theme-switcher";
+import { AuthHeaderAccountSlot, AuthShowcaseConsole } from "@/features/auth-showcase";
+import { playgroundAuthRuntime } from "@/features/auth-showcase/server";
+import { filterNavigationByAccess } from "@/lib/auth/navigation";
 
-import { AuthPlaceholder } from "../_components/auth-placeholder";
+import { authShowcaseNavigation } from "./_navigation";
+import { AuthShowcaseProvider } from "./_provider";
 
-export const metadata: Metadata = { title: "Auth layout (centered)" };
+export const metadata: Metadata = { title: "Authentication & authorization showcase" };
 
-export default function CenteredAuthPage() {
+export default async function AuthShowcasePage() {
+  await connection();
+  const bootstrap = await playgroundAuthRuntime.getClientAuthBootstrap();
+  const filteredNav = filterNavigationByAccess(
+    authShowcaseNavigation,
+    bootstrap.initialSession?.user,
+  );
+
   return (
-    <AuthLayout
-      brand={
-        <Link href="/showcase" className="flex items-center gap-2 font-semibold">
-          <BoxIcon aria-hidden="true" className="size-5" />
-          Acme
-        </Link>
-      }
-      footer={<p>Playground demonstration. Static content only.</p>}
+    <AuthShowcaseProvider
+      initialSession={bootstrap.initialSession}
+      initialError={bootstrap.initialError}
+      needsInitialRefresh={bootstrap.needsRefresh}
     >
-      <AuthPlaceholder
-        alternate={{ href: "/showcase/auth/split", label: "View the split-screen variant" }}
-      />
-    </AuthLayout>
+      <DashboardLayout
+        navigation={filteredNav}
+        brand={
+          <DashboardBrand
+            href="/showcase"
+            name="Acme Security"
+            logo={<BoxIcon className="size-4" />}
+          />
+        }
+        themeSwitcher={<ThemeSwitcher />}
+        userMenu={<AuthHeaderAccountSlot />}
+      >
+        <PageContainer className="flex flex-col gap-6">
+          <PageHeader
+            breadcrumbs={[
+              { label: "Showcase", href: "/showcase" },
+              { label: "Authentication & Authorization" },
+            ]}
+            title="Authentication & Authorization"
+            description="Playground-only demonstration of server-mediated sessions, AES-256-GCM HttpOnly cookies, single-flight refresh rotation, RBAC, permission-filtered navigation, and user-isolated TanStack Query caches."
+          />
+          <AuthShowcaseConsole />
+        </PageContainer>
+      </DashboardLayout>
+    </AuthShowcaseProvider>
   );
 }

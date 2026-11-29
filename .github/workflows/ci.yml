@@ -65,6 +65,11 @@ jobs:
       - name: State management tests
         run: pnpm run test:state
 
+      # Authentication & authorization contract: session codecs, cookies, REST adapter,
+      # single-flight refresh, RBAC/permissions, CSRF, redirect safety, and Query cache isolation.
+      - name: Authentication & authorization tests
+        run: pnpm run test:auth
+
       - name: Typecheck
         run: pnpm run typecheck
 

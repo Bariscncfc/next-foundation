@@ -23,7 +23,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0004](./0004-server-first-nextjs-architecture.md) | Server-First Next.js Architecture | Accepted (Next.js 16 Compatibility Verified in P2) |
 | [ADR-0005](./0005-native-fetch-networking.md) | Native Fetch-Based Networking | Accepted |
 | [ADR-0006](./0006-server-and-client-state-separation.md) | Server State and Client State Separation | Accepted |
-| [ADR-0007](./0007-backend-independent-authentication.md) | Backend-Independent Authentication | Accepted (Adapter Ergonomics Pending Validation in P8) |
+| [ADR-0007](./0007-backend-independent-authentication.md) | Backend-Independent Authentication | Accepted (Verified in P8; see ADR-0018) |
 | [ADR-0008](./0008-cli-and-generator-separation.md) | CLI and Generator Separation | Accepted |
 | [ADR-0009](./0009-template-versioning-and-distribution.md) | Template Versioning and Distribution | Accepted (Bundling Mechanics Pending Validation in P19/P20) |
 | [ADR-0010](./0010-github-flow-and-release-strategy.md) | GitHub Flow and Release Strategy | Accepted (npm Scope Ownership Pending Verification Before P25) |
@@ -34,6 +34,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0015](./0015-layout-shells-and-shared-components.md) | Layout Shells, Navigation Contract, and Shared Components | Accepted (Verified in P5) |
 | [ADR-0016](./0016-native-fetch-http-client.md) | Native Fetch HTTP Client, Error Model, and Retry Policy | Accepted (Verified in P6) |
 | [ADR-0017](./0017-tanstack-query-and-zustand-state-architecture.md) | TanStack Query and Zustand State Architecture | Accepted (Verified in P7) |
+| [ADR-0018](./0018-authentication-session-and-rbac-architecture.md) | Authentication, Server-Mediated Sessions, and RBAC Architecture | Accepted (Verified in P8) |
 
 ---
 
