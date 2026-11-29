@@ -23,8 +23,9 @@ const showcases = [
   },
   {
     href: "/showcase/auth",
-    title: "Auth layout",
-    description: "Centered and split-screen presentational shells.",
+    title: "Authentication & authorization",
+    description:
+      "Session lifecycle, token rotation, RBAC, guards, filtered navigation, and AuthLayout (P5/P8).",
   },
   {
     href: "/showcase/components",

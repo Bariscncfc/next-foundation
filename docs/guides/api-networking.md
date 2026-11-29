@@ -264,7 +264,7 @@ The generated playground (never a standalone app) has `/showcase/networking`: su
 | Module | Interaction with this layer |
 | :--- | :--- |
 | `query` (P7, delivered) | Query functions call `clientApi`/`serverApi` through feature API objects; `ApiError.retryable` drives TanStack Query's retry policy (`src/lib/query/retry.ts`), and the HTTP clients keep retries off so the layers never multiply. The layer imports nothing from it (ESLint-enforced). See the [State Management Guide](./state-management.md). |
-| `auth` (P8) | Adds `beforeRequest` hooks on a server client and credential forwarding; `401` handling and refresh are its job. |
+| `auth` (P8, delivered) | Wraps `HttpClient` on the server (`src/lib/auth/server/api.ts`, `src/lib/auth/adapters/rest-adapter.ts`) to attach server-only credentials, coordinate single-flight token refresh, and replay safe `GET`/`HEAD` requests at most once without enabling P6 retries. `src/lib/api/*` itself imports nothing from auth. See the [Authentication & Authorization Guide](./authentication.md). |
 | Forms (P9) | Maps `ApiError.fieldErrors` to form errors. |
 | Caching (P12) | Standardizes `next.tags` names on top of the pass-through options. |
 | Observability (P14) | Uses `beforeRetry`/`onError` hooks and `requestId`. |

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Adapter Ergonomics Pending Validation in P8)
+Accepted (Verified in P8; see [ADR-0018](./0018-authentication-session-and-rbac-architecture.md))
 
 ## Context
 

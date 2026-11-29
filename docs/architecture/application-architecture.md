@@ -48,7 +48,7 @@ src/
 | `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
 
-### Base Template Contents (Implemented in P2, Design System Added in P4, Layouts Added in P5, API Layer Added in P6)
+### Base Template Contents (Implemented through P8)
 
 `templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and other empty folders are **not** created; they appear with their first real file.
 
@@ -58,15 +58,19 @@ templates/base/
 │   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
 │   ├── components/
 │   │   ├── ui/       # 29 shadcn/ui primitives (P4; sidebar, collapsible, breadcrumb in P5)
-│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5)
+│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5); auth/ (P8)
 │   │   └── layouts/  # app-shell, app-header, dashboard, public, and auth layouts (P5)
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
+│   ├── hooks/        # use-search-param-updates.ts (P7), use-auth.ts (P8)
 │   ├── lib/
-│   │   └── api/      # Native fetch HTTP client: http-client, server, client, errors, types, url, timeout, retry, response (P6)
-│   ├── providers/    # theme-provider.tsx (P4)
+│   │   ├── api/      # Native fetch HTTP client: http-client, server, client, errors, types, url, timeout, retry, response (P6)
+│   │   ├── auth/     # AuthAdapter contracts, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/* (P8)
+│   │   ├── query/    # createQueryClient, retry, getQueryClient, getServerQueryClient, errors (P7)
+│   │   └── state/    # createStoreContext, createSafeJsonStorage (P7)
+│   ├── providers/    # theme-provider.tsx (P4), query-provider.tsx & query-devtools.tsx (P7), auth-provider.tsx (P8)
 │   ├── styles/       # globals.css (design tokens, P4; sidebar tokens, P5)
-│   ├── types/        # navigation.ts (P5), pagination.ts (P6)
-│   └── utils/        # cn.ts (P4), navigation.ts (P5)
+│   ├── types/        # navigation.ts (P5, access rules in P8), pagination.ts (P6)
+│   └── utils/        # cn.ts (P4), navigation.ts (P5), search-params.ts (P7)
 ├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
 ├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
@@ -84,18 +88,19 @@ templates/base/
 - **Design system and theme (P4).** Semantic OKLCH tokens, owned shadcn/ui primitives, Sonner toasts, and `next-themes` theming. The root layout stays a Server Component and mounts the client `ThemeProvider`, `TooltipProvider`, and `Toaster`. UI primitives may import only `utils` and `types` and never `next-themes`, so the theme layer can be removed. Details: [Design System Guide](../guides/design-system.md), [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md).
 - **Layouts and shared components (P5).** Slot-based Server Component shells (`AppShell`, `AppHeader`, `DashboardLayout`, `PublicLayout`, `AuthLayout`) with small client leaves (sidebar navigation, mobile drawers, user menu, confirm dialog), a typed navigation contract with a tested matcher, and shared content and feedback components. The template adds no routes that use them; the P2 error and loading boundaries reuse `ErrorState` and `LoadingState`. Layouts never import the theme module. Details: [Layouts Guide](../guides/layouts.md), [ADR-0015](../adr/0015-layout-shells-and-shared-components.md).
 - **API and networking (P6).** A dependency-free HTTP client over native `fetch` in `src/lib/api/`: `serverApi` (server-only entry point, private `API_BASE_URL`) and `clientApi` (browser, public `NEXT_PUBLIC_API_BASE_URL`), schema-inferred typing with Zod, a normalized `ApiError`, an operation-wide timeout, opt-in safe retries, per-client hooks, and an authenticated-cache guard. The core imports no React, Next.js, or environment module, and the server entry point cannot be imported from Client Components (build and lint enforced). Details: [API & Networking Guide](../guides/api-networking.md), [ADR-0016](../adr/0016-native-fetch-http-client.md).
+- **State management (P7).** TanStack Query v5 (`src/lib/query/`, `QueryProvider` + dev-only Devtools), SSR-safe Zustand store factories (`src/lib/state/`), and URL search-parameter helpers (`src/utils/search-params.ts`, `src/hooks/use-search-param-updates.ts`). Details: [State Management Guide](../guides/state-management.md), [ADR-0017](../adr/0017-tanstack-query-and-zustand-state-architecture.md).
+- **Authentication and authorization (P8).** Backend-independent `AuthAdapter` + reference REST adapter (`src/lib/auth/`), server-only `AES-256-GCM` / `HMAC-SHA256` `HttpOnly` cookie sessions, single-flight refresh coordinator, CSRF/Origin verification, deny-by-default RBAC, scoped client `AuthProvider` + hooks + UX guards, and user/tenant-isolated TanStack Query cache guarding. Root `src/app/layout.tsx` remains free of `AuthProvider` so `/` stays statically prerendered. Details: [Authentication & Authorization Guide](../guides/authentication.md), [ADR-0018](../adr/0018-authentication-session-and-rbac-architecture.md).
 
 ### Environment Contracts
 
 | File | Contents | Guard |
 | :--- | :--- | :--- |
-| `src/config/env.server.ts` | Server-only variables (`NODE_ENV`, optional `API_BASE_URL`) | `import "server-only"`: importing it from a Client Component fails the build |
+| `src/config/env.server.ts` | Server-only variables (`NODE_ENV`, optional `API_BASE_URL`, optional `AUTH_API_BASE_URL`, `AUTH_SESSION_STRATEGY`, `AUTH_SECRET`, `AUTH_TRUSTED_ORIGINS`, `AUTH_TRUST_PROXY`, `SKIP_ENV_VALIDATION`) | `import "server-only"`: importing it from a Client Component fails the build |
 | `src/config/env.client.ts` | Public `NEXT_PUBLIC_*` variables only (optional `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_BASE_URL`) | Each variable is referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it |
 | `src/config/parse-env.ts` | Shared Zod validation helper | Treats empty strings as unset; error messages list variable names and reasons, never values |
 
-- **No variable is required** in the base template, so builds and production starts succeed without module credentials. Modules add their variables to these contracts and to `.env.example` (P6 added the optional `API_BASE_URL` and `NEXT_PUBLIC_API_BASE_URL`; using an API client without its variable fails on the first request with a clear error).
+- **No variable is required** in the base template by default, so builds and production starts succeed without module credentials. Modules add their variables to these contracts and to `.env.example` (`AUTH_SECRET` is required only when `AUTH_SESSION_STRATEGY=token`, unless `SKIP_ENV_VALIDATION=true` is set in isolated CI/Docker build stages).
 - **Build time vs runtime:** contracts are validated when their module is first evaluated. For prerendered (static) routes this happens during `next build`; for dynamic routes it happens when the server renders the route. Public values are inlined at build time, so changing them requires a rebuild.
-- The `SKIP_ENV_VALIDATION` escape hatch described in the [Security Standards](../guides/security-standards.md) is deferred until a module introduces required variables (P8/P15).
 
 ---
 
@@ -208,7 +213,8 @@ The template classifies each `src/` folder as an element (`app`, `feature`, `ui`
 | Feature internals are private: from outside a feature, only `index.ts` and `server.ts` may be imported | `boundaries/dependencies` (`fileInternalPath`) | error |
 | Features never import other features (including public entries) | `boundaries/dependencies` | error |
 | Import cycles | `import/no-cycle` (`import type` cycles are erased and ignored) | error |
-| Client Components (`"use client"`) must not import `server-only`, `*.server.*`, or `*/server` modules | local rule `local/no-server-imports-in-client` (type-only imports allowed) | error |
+| Client Components (`"use client"`) must not import `server-only`, `*.server.*`, `*/server`, or `*/server/*` modules | local rule `local/no-server-imports-in-client` (type-only imports allowed) | error |
+| Shared/client auth modules (`src/lib/auth/**` outside `server/`) must not import server/Node modules; layouts and Zustand stores must not import auth | `no-restricted-imports` | error |
 | Import order and grouping | `simple-import-sort/imports` | error |
 
 Allowing a specific cross-feature contract is an explicit decision: add an `allow` policy after the cross-feature `disallow` entry in `eslint.config.mjs` (the last matching policy wins) and document why.

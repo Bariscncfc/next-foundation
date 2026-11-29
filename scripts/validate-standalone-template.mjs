@@ -141,7 +141,14 @@ async function checkProductionServer() {
   const origin = `http://127.0.0.1:${port}`;
   const server = spawn(
     process.execPath,
-    [path.join(appDir, "node_modules/next/dist/bin/next"), "start", "-p", String(port)],
+    [
+      path.join(appDir, "node_modules/next/dist/bin/next"),
+      "start",
+      "-H",
+      "127.0.0.1",
+      "-p",
+      String(port),
+    ],
     { cwd: appDir, env: { ...baseEnv, NODE_ENV: "production" }, stdio: ["ignore", "pipe", "pipe"] },
   );
   let output = "";
@@ -176,8 +183,13 @@ async function checkProductionServer() {
       "/showcase/dashboard",
       "/showcase/networking",
       "/showcase/state",
+      "/showcase/auth",
+      "/showcase/auth/login",
+      "/showcase/auth/protected",
+      "/showcase/auth/admin",
       "/api/playground/items",
       "/api/playground/people",
+      "/api/playground/auth-session",
     ]) {
       const response = await fetch(`${origin}${route}`);
       record(
@@ -197,7 +209,14 @@ async function withProductionServer(extraEnv, callback) {
   const origin = `http://127.0.0.1:${port}`;
   const server = spawn(
     process.execPath,
-    [path.join(appDir, "node_modules/next/dist/bin/next"), "start", "-p", String(port)],
+    [
+      path.join(appDir, "node_modules/next/dist/bin/next"),
+      "start",
+      "-H",
+      "127.0.0.1",
+      "-p",
+      String(port),
+    ],
     {
       cwd: appDir,
       env: { ...baseEnv, NODE_ENV: "production", ...extraEnv },
@@ -241,7 +260,13 @@ function listFilesRecursive(root) {
 async function checkNetworkingLayer() {
   const privateMarker = "private-backend-marker";
   const publicMarker = "public-api-marker";
-  const probes = ["src/app/probe-server", "src/app/probe-client", "src/app/probe-leak"];
+  const authSecretMarker = "standalone-secret-key-at-least-32-characters-long";
+  const probes = [
+    "src/app/probe-server",
+    "src/app/probe-client",
+    "src/app/probe-leak",
+    "src/app/probe-auth-leak",
+  ];
   const removeProbes = () => {
     for (const probe of probes) rmSync(path.join(appDir, probe), { recursive: true, force: true });
   };
@@ -308,6 +333,7 @@ export function Probe() {
         ...baseEnv,
         API_BASE_URL: `https://${privateMarker}.invalid/internal`,
         NEXT_PUBLIC_API_BASE_URL: `https://${publicMarker}.example.com/v1`,
+        AUTH_SECRET: authSecretMarker,
       },
     });
     record(
@@ -326,8 +352,10 @@ export function Probe() {
       clientText.includes(publicMarker),
     );
     record(
-      "the private API_BASE_URL never reaches client bundles",
-      !clientText.includes(privateMarker) && !clientText.includes("server-only"),
+      "the private API_BASE_URL and AUTH_SECRET never reach client bundles",
+      !clientText.includes(privateMarker) &&
+        !clientText.includes(authSecretMarker) &&
+        !clientText.includes("server-only"),
     );
 
     await withProductionServer({}, async (origin, getOutput) => {
@@ -385,6 +413,44 @@ export function Leak() {
     );
     check(
       "the build rejects a Client Component that imports the server API entry point",
+      "pnpm",
+      ["run", "build"],
+      { cwd: appDir },
+      (result) => result.status !== 0 && /server-only|Server Only/i.test(result.output),
+    );
+    rmSync(path.join(appDir, "src/app/probe-leak"), { recursive: true, force: true });
+
+    // A Client Component importing the server auth session module must also fail ESLint and the build.
+    write(
+      "src/app/probe-auth-leak/page.tsx",
+      `import { AuthLeak } from "./leak";
+
+export default function Page() {
+  return <AuthLeak />;
+}
+`,
+    );
+    write(
+      "src/app/probe-auth-leak/leak.tsx",
+      `"use client";
+
+import { getSession } from "@/lib/auth/server/session";
+
+export function AuthLeak() {
+  return <button onClick={() => void getSession()}>leak</button>;
+}
+`,
+    );
+    check(
+      "ESLint rejects a Client Component that imports a server auth module",
+      "pnpm",
+      ["exec", "eslint", "src/app/probe-auth-leak/leak.tsx"],
+      { cwd: appDir },
+      (result) =>
+        result.status !== 0 && result.output.includes("local/no-server-imports-in-client"),
+    );
+    check(
+      "the build rejects a Client Component that imports a server auth module",
       "pnpm",
       ["run", "build"],
       { cwd: appDir },
@@ -487,6 +553,16 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 
+  const authTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^auth-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused authentication & authorization tests pass against the standalone copy (${authTests.length} files)`,
+    process.execPath,
+    ["--test", ...authTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -521,6 +597,10 @@ async function main() {
   rmSync(path.join(appDir, "src/features"), { recursive: true });
 
   check("next build (build)", "pnpm", ["run", "build"], { cwd: appDir });
+  record(
+    "public starter home page remains statically prerendered without auth configuration",
+    existsSync(path.join(appDir, ".next/server/app/index.html")),
+  );
   const clientChunks = listFilesRecursive(path.join(appDir, ".next/static")).filter((file) =>
     file.endsWith(".js"),
   );

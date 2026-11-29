@@ -160,7 +160,7 @@ const cnPackageRestriction = {
 
 /** Static detection of server-only imports in files that start with the "use client" directive. */
 const serverModuleSource =
-  /(?:^server-only$|\.server(?:\.[cm]?[jt]sx?)?$|\/server(?:\.[cm]?[jt]sx?)?$)/;
+  /(?:^server-only$|\.server(?:\.[cm]?[jt]sx?)?$|\/server(?:\/|$|\.[cm]?[jt]sx?$))/;
 
 const noServerImportsInClient = {
   meta: {
@@ -328,7 +328,7 @@ export default defineConfig([
     },
   },
   {
-    // Layouts work without the theme module: the theme switcher is passed in through a slot.
+    // Layouts work without the theme or auth modules: slots and filtered nav data are passed in.
     files: ["src/components/layouts/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     rules: {
       "no-restricted-imports": [
@@ -345,6 +345,13 @@ export default defineConfig([
               name: "@/components/shared/theme-switcher",
               message:
                 "Layouts must not depend on the theme module. Accept the theme switcher through a slot prop.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/lib/auth/*", "@/hooks/use-auth", "@/providers/auth-provider"],
+              message:
+                "Layouts must remain decoupled from the authentication module. Filter navigation and pass UserMenu through layout props.",
             },
           ],
         },
@@ -414,6 +421,47 @@ export default defineConfig([
               group: ["@tanstack/*", "@/lib/query/*", "@/lib/api/*"],
               message:
                 "Zustand stores hold client state only. Server data belongs to TanStack Query: read it with a query hook and keep only ids or UI flags in the store.",
+            },
+            {
+              group: ["@/lib/auth/*", "@/hooks/use-auth", "@/providers/auth-provider"],
+              message:
+                "Zustand stores must never hold tokens or duplicate authentication state. Read public session state through useAuth().",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Authentication: non-server files in `src/lib/auth/` must remain safe to import from Client
+  // Components (no `server-only`, `node:*`, `next/headers`, `env.server`, or `auth/server/*`).
+  {
+    files: ["src/lib/auth/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    ignores: ["src/lib/auth/server/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            {
+              group: [
+                "server-only",
+                "node:*",
+                "next/headers",
+                "next/server",
+                "@/config/env.server",
+                "@/lib/api/server",
+                "@/lib/query/server",
+                "@/lib/auth/server/*",
+                "./server/*",
+                "**/server/*",
+              ],
+              message:
+                "Only modules inside src/lib/auth/server/ may import server-only APIs, Node built-ins, or server environment variables.",
+            },
+            {
+              group: ["zustand", "zustand/*", "@/stores/*", "@/lib/state/*"],
+              message: "The authentication layer must not depend on Zustand stores.",
             },
           ],
         },

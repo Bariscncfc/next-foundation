@@ -2,7 +2,8 @@
 
 This guide establishes the mandatory coding and architectural standards for `templates/base`, all `modules/*`, `apps/playground`, and generated Next Foundation applications.
 
-Security and testing standards are detailed in companion guides:
+Security, authentication, and testing standards are detailed in companion guides:
+- [Authentication & Authorization Guide](./authentication.md)
 - [Security & Authentication Standards](./security-standards.md)
 - [Testing Strategy](./testing-strategy.md)
 
@@ -130,7 +131,8 @@ The playground is not linted or formatted by the root tooling (that would check 
 | `pnpm lint:fix` | Same scopes with `--fix` |
 | `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
 | `pnpm typecheck` | `tsc --noEmit` per package; the playground runs `next typegen && tsc --noEmit` |
-| `pnpm check:architecture` | Workspace dependency direction + fixture suites (template boundaries, workspace imports, Commitlint) |
+| `pnpm check:architecture` | Workspace dependency direction + fixture suites (template boundaries, workspace imports, Commitlint) + `pnpm test:api` + `pnpm test:state` + `pnpm test:auth` |
+| `pnpm test:api` / `pnpm test:state` / `pnpm test:auth` | Focused Node-runner contract and security suites for networking (`P6`), state (`P7`), and authentication/RBAC (`P8`) |
 | `pnpm build` / `pnpm smoke:cli` | Production builds, then CLI `--help`/`--version` smoke tests |
 | `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `smoke:cli`; stops at the first failure |
 | `pnpm validate:standalone` | Installs a copy of the template outside the repository and runs every gate and hook scenario (network required; not part of `check`) |

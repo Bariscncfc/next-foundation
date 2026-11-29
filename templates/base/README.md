@@ -58,6 +58,7 @@ src/
 ├── components/
 │   ├── ui/               # shadcn/ui primitives (owned source; edit freely)
 │   ├── shared/
+│   │   ├── auth/         # AuthGuard, GuestGuard, PermissionGuard, RoleGuard (UX only)
 │   │   ├── content/      # PageContainer, PageHeader, SectionHeader, ContentCard
 │   │   ├── feedback/     # EmptyState, ErrorState, ForbiddenState, LoadingState, PageSkeleton
 │   │   ├── navigation/   # Breadcrumbs, SkipToContent, UserMenu
@@ -69,12 +70,15 @@ src/
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
 │   └── parse-env.ts      # Shared Zod validation helper
 ├── hooks/
+│   ├── use-auth.ts       # useAuth, useSession, usePermission, useRole (Client)
 │   └── use-search-param-updates.ts  # Change some URL search parameters, keep the others (Client)
 ├── lib/
 │   ├── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
+│   ├── auth/             # AuthAdapter contract, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/*
 │   ├── query/            # createQueryClient, retry policy, getQueryClient, getServerQueryClient (`server-only`)
 │   └── state/            # Zustand helpers: createStoreContext, createSafeJsonStorage
 ├── providers/
+│   ├── auth-provider.tsx   # Scoped client session provider (`PublicSession` only)
 │   ├── theme-provider.tsx  # next-themes provider (Client Component)
 │   ├── query-provider.tsx  # TanStack Query provider, development-only Devtools (Client Component)
 │   └── query-devtools.tsx  # Lazy-loaded Devtools (development only)
@@ -153,7 +157,7 @@ try {
 - **Timeouts and cancellation:** one 15 s deadline per operation (retries included); pass `signal` to cancel.
 - **Retries are off by default.** `retry: true` retries `GET`/`HEAD` up to twice with exponential backoff and jitter on network errors and `408`, `429`, `502`, `503`, `504`; `Retry-After` is honored. `401`/`403`, cancellations, and unsafe methods are never retried (`POST`/`PATCH` only with an `Idempotency-Key`).
 - **Endpoints are paths** inside the configured base URL. Absolute and protocol-relative URLs are rejected, so user input cannot redirect a request to another host. This is a path guard, not SSRF protection.
-- **Authentication and token refresh are not included.** Add headers through the `hooks.beforeRequest` option of a client.
+- **Authentication and token refresh** live in `src/lib/auth/server/api.ts` (`serverAuthenticatedApi` / `mutableAuthenticatedApi`), keeping `src/lib/api/` itself auth-free.
 - **Caching:** `cache` and `next: { revalidate, tags }` are passed to `fetch`. Cached requests that carry `Authorization` or `Cookie` headers are refused unless `allowAuthenticatedCache` is set.
 - **Tests:** inject a fake `fetch` through `createHttpClient({ baseUrl, fetch })`.
 
@@ -168,6 +172,17 @@ Each piece of state has one owner: Server Components for data the server renders
 - **URL state:** parse `searchParams` with a Zod schema that uses `.catch(default)`, and change parameters with `applySearchParamUpdates` so unrelated ones survive.
 - A complete example (list, detail, optimistic rename, infinite list, selection store, density preference) exists in the Next Foundation playground at `/showcase/state`; it is not part of this template.
 
+## Authentication and authorization
+
+`src/lib/auth/` provides a vendor-neutral, server-first session and RBAC foundation with zero extra npm dependencies:
+
+- **Backend-independent `AuthAdapter`** (`src/lib/auth/contracts.ts`) with a reference REST implementation (`createRestAuthAdapter` in `src/lib/auth/adapters/rest-adapter.ts`).
+- **Server-managed `HttpOnly` cookies** (`src/lib/auth/server/cookies.ts`, `session-codec.ts`): `__Host-nf_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`) in production and `nf_session` on local HTTP development, supporting compact `opaque` handles (HMAC-SHA256) or `AES-256-GCM` sealed `token` envelopes (`<= 3,800` bytes).
+- **Zero tokens in browser storage:** client code (`AuthProvider`, `useAuth`, `useSession`, `useRole`, `usePermission`) receives only `PublicSession` (`{ user, expiresAt }`). Raw access/refresh tokens stay inside `server-only` modules (`src/lib/auth/server/*`).
+- **Server enforcement:** protect Server Components (`requireSession`, `protectAuthorizedPage`), Server Actions (`requirePermission`, `requireRole`), and Route Handlers (`authorizeRouteHandler`, `verifyCsrfRequest`). Client guards (`AuthGuard`, `GuestGuard`, `RoleGuard`, `PermissionGuard`) and `filterNavigationByAccess()` are UX helpers only.
+- **Single-flight refresh & cache isolation:** `createRefreshCoordinator` coalesces concurrent refreshes per session on the server; `scopedQueryKey`, `clearPrivateQueryCache`, and `createAuthCacheGuard` isolate TanStack Query caches across logout and user/tenant switches while preserving `meta: { authScope: "public" }`.
+- An interactive showcase exists in the Next Foundation playground at `/showcase/auth`; it is not part of this template.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local overrides. Local env files are ignored by Git; only `.env.example` is committed.
@@ -178,6 +193,12 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | `NEXT_PUBLIC_APP_URL` | Public | No | Absolute `http(s)` URL of the deployed app, used as the metadata base |
 | `API_BASE_URL` | Server | No | Absolute `http(s)` base URL of the backend for `serverApi`. Required only when `serverApi` is used |
 | `NEXT_PUBLIC_API_BASE_URL` | Public | No | Backend base URL for `clientApi`: an absolute `http(s)` URL or a same-origin path such as `/api`. Required only when `clientApi` is used |
+| `AUTH_API_BASE_URL` | Server | No | Upstream auth API base URL (falls back to `API_BASE_URL` when unset) |
+| `AUTH_SESSION_STRATEGY` | Server | No | `opaque` (default) or `token` (`AES-256-GCM` sealed session cookie) |
+| `AUTH_SECRET` | Server | When `token` | `>= 32`-character secret for `HKDF-SHA256` / `AES-256-GCM` cookie encryption, opaque HMAC signing, and CSRF binding |
+| `AUTH_TRUSTED_ORIGINS` | Server | No | Comma-separated additional trusted origins for mutation CSRF checks |
+| `AUTH_TRUST_PROXY` | Server | No | `true` or `false`; opt-in trust for `X-Forwarded-Host` / `X-Forwarded-Proto` |
+| `SKIP_ENV_VALIDATION` | Server | No | `true` or `false`; skips conditional required checks during isolated CI/Docker asset builds |
 
 - Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`.
 - Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild.
