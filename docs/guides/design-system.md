@@ -11,12 +11,12 @@ How the design system in `templates/base` is built, customized, and extended. It
 | `components.json` | shadcn/ui configuration (style `radix-vega`, RSC, TypeScript, CSS variables, Lucide icons) | — |
 | `src/styles/globals.css` | Semantic design tokens (light and dark), Tailwind CSS v4 theme mapping, base styles, reduced-motion rule | — |
 | `src/utils/cn.ts` | `cn()`: `clsx` + `tailwind-merge` | Both |
-| `src/components/ui/` | 29 shadcn/ui primitives (list below), owned source code | Mixed; interactive primitives are Client Components |
+| `src/components/ui/` | 32 shadcn/ui primitives (list below), owned source code | Mixed; interactive primitives are Client Components |
 | `src/providers/theme-provider.tsx` | `next-themes` provider (light, dark, system) | Client |
 | `src/components/shared/theme-switcher.tsx` | Accessible theme menu (Light / Dark / System) | Client |
 | `src/app/layout.tsx` | Mounts `ThemeProvider`, `TooltipProvider`, and the root `Toaster` | Server |
 
-**Primitives:** Accordion, Alert, Alert Dialog, Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Collapsible, Dialog, Dropdown Menu, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Sidebar, Skeleton, Sonner (toaster), Switch, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Breadcrumb, Collapsible, and Sidebar were added in P5 for the layouts ([Layouts Guide](./layouts.md)); `sidebar.tsx` carries documented local changes in its header. Only what the template needs is installed; add more on demand (section 3).
+**Primitives:** Accordion, Alert, Alert Dialog, Avatar, Badge, Breadcrumb, Button, Calendar, Card, Checkbox, Collapsible, Dialog, Dropdown Menu, Field, Input, Label, Popover, Radio Group, Scroll Area, Select, Separator, Sheet, Sidebar, Skeleton, Sonner (toaster), Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip. Breadcrumb, Collapsible, and Sidebar were added in P5 for the layouts ([Layouts Guide](./layouts.md)); `sidebar.tsx` carries documented local changes in its header. Calendar (`react-day-picker`), Field, and Table were added in P9 for forms and data tables ([Forms & Data Management Guide](./forms-data-management.md)). Only what the template needs is installed; add more on demand (section 3).
 
 **Dependencies** (all published, stable):
 

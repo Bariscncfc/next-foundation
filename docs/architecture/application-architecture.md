@@ -57,20 +57,22 @@ templates/base/
 ├── src/
 │   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
 │   ├── components/
-│   │   ├── ui/       # 29 shadcn/ui primitives (P4; sidebar, collapsible, breadcrumb in P5)
-│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5); auth/ (P8)
+│   │   ├── ui/       # 32 shadcn/ui primitives (P4; sidebar, collapsible, breadcrumb in P5; calendar, field, table in P9)
+│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5); auth/ (P8); forms/, data-table/ (P9)
 │   │   └── layouts/  # app-shell, app-header, dashboard, public, and auth layouts (P5)
 │   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
-│   ├── hooks/        # use-search-param-updates.ts (P7), use-auth.ts (P8)
+│   ├── hooks/        # use-search-param-updates.ts (P7), use-auth.ts (P8), use-unsaved-changes.ts (P9)
 │   ├── lib/
 │   │   ├── api/      # Native fetch HTTP client: http-client, server, client, errors, types, url, timeout, retry, response (P6)
 │   │   ├── auth/     # AuthAdapter contracts, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/* (P8)
+│   │   ├── data-table/ # Table mode options, page/sort/selection helpers, URL search-param builders (P9)
+│   │   ├── forms/    # Zod value builders, backend field-error mapping, file checks, submission guards (P9)
 │   │   ├── query/    # createQueryClient, retry, getQueryClient, getServerQueryClient, errors (P7)
 │   │   └── state/    # createStoreContext, createSafeJsonStorage (P7)
 │   ├── providers/    # theme-provider.tsx (P4), query-provider.tsx & query-devtools.tsx (P7), auth-provider.tsx (P8)
 │   ├── styles/       # globals.css (design tokens, P4; sidebar tokens, P5)
 │   ├── types/        # navigation.ts (P5, access rules in P8), pagination.ts (P6)
-│   └── utils/        # cn.ts (P4), navigation.ts (P5), search-params.ts (P7)
+│   └── utils/        # cn.ts (P4), navigation.ts (P5), search-params.ts (P7), dates.ts (P9)
 ├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
 ├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json

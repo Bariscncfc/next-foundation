@@ -131,8 +131,9 @@ The playground is not linted or formatted by the root tooling (that would check 
 | `pnpm lint:fix` | Same scopes with `--fix` |
 | `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
 | `pnpm typecheck` | `tsc --noEmit` per package; the playground runs `next typegen && tsc --noEmit` |
-| `pnpm check:architecture` | Workspace dependency direction + fixture suites (template boundaries, workspace imports, Commitlint) + `pnpm test:api` + `pnpm test:state` + `pnpm test:auth` |
+| `pnpm check:architecture` | Workspace dependency direction + fixture suites (template boundaries, workspace imports, Commitlint) + `pnpm test:api` + `pnpm test:state` + `pnpm test:auth` + `pnpm test:forms` + `pnpm test:data-table` |
 | `pnpm test:api` / `pnpm test:state` / `pnpm test:auth` | Focused Node-runner contract and security suites for networking (`P6`), state (`P7`), and authentication/RBAC (`P8`) |
+| `pnpm test:forms` / `pnpm test:data-table` | Focused Node-runner suites for form values, field-error mapping, uploads, and guards, and for table modes, pagination, URL state, and selection (`P9`) |
 | `pnpm build` / `pnpm smoke:cli` | Production builds, then CLI `--help`/`--version` smoke tests |
 | `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `smoke:cli`; stops at the first failure |
 | `pnpm validate:standalone` | Installs a copy of the template outside the repository and runs every gate and hook scenario (network required; not part of `check`) |

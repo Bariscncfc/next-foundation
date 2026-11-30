@@ -45,6 +45,12 @@ const showcases = [
       "TanStack Query hydration, mutations, pagination, Zustand stores, and URL state (P7).",
   },
   {
+    href: "/showcase/data-management",
+    title: "Forms & data management",
+    description:
+      "React Hook Form and Zod, backend field errors, uploads, and TanStack Table modes (P9).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

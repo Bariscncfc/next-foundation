@@ -15,6 +15,7 @@ Next Foundation requires a two-tier testing strategy:
 - **Target:** Pure domain functions, Zod validation schemas, RBAC permission evaluators, formatting helpers, URL/pagination parsers, and HTTP error normalizers.
 - **Location:** Colocated next to the module under test (`user.schema.test.ts`, `permissions.test.ts`).
 - **Principles:** Deterministic, zero network I/O, fast execution (<10ms per test).
+- **Until Vitest arrives in P13:** form value parsing, field-error mapping, date and time-zone handling, file checks, and data table state (including real TanStack Table instances) run on the Node.js test runner (`quality-fixtures/forms-*.test.mjs`, `quality-fixtures/data-table-*.test.mjs`; `pnpm test:forms`, `pnpm test:data-table`; see the [Forms & Data Management Guide](./forms-data-management.md#3-testing)).
 
 ### 1.2 Component Tests (`Vitest` + `React Testing Library`)
 - **Target:** Interactive Client Components, complex forms (`React Hook Form` + validation feedback), accessible dialogs/menus, and conditional UI states (loading, empty, error, populated).

@@ -258,7 +258,7 @@ The URL owns view state that should survive a reload or be shared. The helpers a
 - **No duplicate navigation:** the hook returns early when the URL would not change.
 - **Debounce free text** before writing it to the URL (the example uses 300 ms).
 
-The hook writes with `window.history.pushState`/`replaceState`. Next.js integrates these with `useSearchParams`, so client components update without a server round trip. A view whose data comes from a Server Component must instead navigate with `router.push`/`replace` (a Server Component re-renders on every URL change, which costs a request); the example prefetches on the server only for the first render and then queries from the browser, so it can avoid that cost. Advanced filtering UI (`P9`) will build on these helpers.
+The hook writes with `window.history.pushState`/`replaceState`. Next.js integrates these with `useSearchParams`, so client components update without a server round trip. A view whose data comes from a Server Component must instead navigate with `router.push`/`replace` (a Server Component re-renders on every URL change, which costs a request); the example prefetches on the server only for the first render and then queries from the browser, so it can avoid that cost. Data tables (`P9`) build on these helpers: URL builders for page, sort, and filters, allowlisted backend sort fields, and selection scoped to the visible rows are described in the [Forms & Data Management Guide](./forms-data-management.md#22-url-state).
 
 ---
 

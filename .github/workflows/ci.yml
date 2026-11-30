@@ -70,6 +70,16 @@ jobs:
       - name: Authentication & authorization tests
         run: pnpm run test:auth
 
+      # Forms contract: number/date/file parsing, backend field-error mapping (RFC 9457, ASP.NET
+      # Core), duplicate-submit and beforeunload guards, approved dependencies, structural rules.
+      - name: Forms tests
+        run: pnpm run test:forms
+
+      # Data table contract: page arithmetic, sort/filter allowlists, URL state, server and client
+      # table modes, selection by row id, and column visibility sanitizing.
+      - name: Data table tests
+        run: pnpm run test:data-table
+
       - name: Typecheck
         run: pnpm run typecheck
 
