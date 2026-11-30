@@ -69,13 +69,8 @@ export function isPrivateQuery(query: QueryLike): boolean {
   return query.meta?.authScope !== "public";
 }
 
-function queryBelongsToDifferentIdentity(
-  query: QueryLike,
-  activeIdentityKey: string | null,
-): boolean {
-  if (!isPrivateQuery(query)) return false;
-  if (activeIdentityKey === null) return true;
-
+/** The `"<userId>::<tenantId>"` owner encoded by `scopedQueryKey`, or `null` for an untagged key. */
+function scopedIdentityKey(query: QueryLike): string | null {
   const firstSegment = query.queryKey[0];
   if (
     typeof firstSegment === "object" &&
@@ -89,10 +84,25 @@ function queryBelongsToDifferentIdentity(
       "tenantId" in firstSegment && typeof firstSegment.tenantId === "string"
         ? firstSegment.tenantId
         : "";
-    return `${firstSegment.userId}::${tenant}` !== activeIdentityKey;
+    return `${firstSegment.userId}::${tenant}`;
   }
+  return null;
+}
 
-  return false;
+function queryBelongsToDifferentIdentity(
+  query: QueryLike,
+  activeIdentityKey: string | null,
+): boolean {
+  if (!isPrivateQuery(query)) return false;
+  if (activeIdentityKey === null) return true;
+  const owner = scopedIdentityKey(query);
+  return owner !== null && owner !== activeIdentityKey;
+}
+
+/** On attach the owner of untagged private entries is unknown, so only the active identity's tagged entries survive. */
+function queryIsNotProvablyOwnedBy(query: QueryLike, activeIdentityKey: string | null): boolean {
+  if (!isPrivateQuery(query)) return false;
+  return activeIdentityKey === null || scopedIdentityKey(query) !== activeIdentityKey;
 }
 
 /**
@@ -130,6 +140,13 @@ export interface AuthCacheGuard {
  * Even if a custom `queryFn` ignores its `AbortSignal` and resolves after `logout()` or after
  * switching from User A to User B, the cache subscription immediately evicts any private write
  * when logged out or when its scoped identity mismatches the active user/tenant.
+ *
+ * The guard subscribes to the `QueryCache` as soon as it is created. In React, create it in an
+ * effect and `dispose()` it in that effect's cleanup: a guard created during render (`useMemo`,
+ * `useState` initializers) can be discarded by React without cleanup and keeps evicting every
+ * private write under a stale identity. Attaching removes every private entry that is not tagged
+ * with the active identity by `scopedQueryKey` (other users and tenants, and untagged entries whose
+ * owner is unknown); public entries are kept.
  */
 export function createAuthCacheGuard(
   queryClient: QueryClient,
@@ -177,6 +194,10 @@ export function createAuthCacheGuard(
         clearing = false;
       }
     }
+  });
+
+  queryClient.removeQueries({
+    predicate: (query) => queryIsNotProvablyOwnedBy(query, currentIdentityKey),
   });
 
   async function transitionIdentity(

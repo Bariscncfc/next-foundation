@@ -11,7 +11,11 @@ import {
   type ClientLoginRequest,
   type ClientLogoutOptions,
 } from "@/lib/auth/client/auth-context";
-import { clearPrivateQueryCache, createAuthCacheGuard } from "@/lib/auth/client/query-isolation";
+import {
+  type AuthCacheGuard,
+  clearPrivateQueryCache,
+  createAuthCacheGuard,
+} from "@/lib/auth/client/query-isolation";
 import type { LoginOperationResult, LogoutOperationResult } from "@/lib/auth/contracts";
 import { AuthenticationError, type SerializedAuthenticationError } from "@/lib/auth/errors";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
@@ -249,17 +253,22 @@ export function AuthProvider({
     currentSessionRef.current = state.session;
   }, [state.session]);
 
-  const cacheGuard = useMemo(() => createAuthCacheGuard(queryClient), [queryClient]);
+  const cacheGuardRef = useRef<AuthCacheGuard | null>(null);
 
   useEffect(() => {
-    void cacheGuard.transitionIdentity(state.session);
-  }, [cacheGuard, state.session]);
-
-  useEffect(() => {
+    const guard = createAuthCacheGuard(queryClient, {
+      initialIdentity: currentSessionRef.current,
+    });
+    cacheGuardRef.current = guard;
     return () => {
-      cacheGuard.dispose();
+      guard.dispose();
+      if (cacheGuardRef.current === guard) cacheGuardRef.current = null;
     };
-  }, [cacheGuard]);
+  }, [queryClient]);
+
+  useEffect(() => {
+    void cacheGuardRef.current?.transitionIdentity(state.session);
+  }, [state.session]);
 
   const navigateAfterAuthChange = useCallback(
     (targetPath: string) => {
@@ -291,7 +300,7 @@ export function AuthProvider({
         return null;
       }
       const sanitized = nextSession === null ? null : toPublicSession(nextSession);
-      const changed = await cacheGuard.transitionIdentity(sanitized);
+      const changed = (await cacheGuardRef.current?.transitionIdentity(sanitized)) ?? false;
       if (changed && resetStoresRef.current !== undefined) {
         for (const reset of resetStoresRef.current) reset();
       }
@@ -306,7 +315,7 @@ export function AuthProvider({
       }));
       return sanitized;
     },
-    [cacheGuard],
+    [],
   );
 
   const revalidateSession = useCallback(async (): Promise<PublicSession | null> => {
@@ -499,7 +508,7 @@ export function AuthProvider({
       // Advance generation and clear private query/store state IMMEDIATELY before awaiting network I/O
       // so in-flight user queries are cancelled right away and cannot repopulate cache.
       requestGenerationRef.current += 1;
-      await cacheGuard.transitionIdentity(null);
+      await cacheGuardRef.current?.transitionIdentity(null);
       await clearPrivateQueryCache(queryClient, resetStoresRef.current);
       setState((prev) => ({
         status: "unauthenticated",
@@ -588,7 +597,6 @@ export function AuthProvider({
     },
     [
       buildMutationHeaders,
-      cacheGuard,
       logoutAction,
       logoutEndpoint,
       navigateAfterAuthChange,

@@ -35,6 +35,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0016](./0016-native-fetch-http-client.md) | Native Fetch HTTP Client, Error Model, and Retry Policy | Accepted (Verified in P6) |
 | [ADR-0017](./0017-tanstack-query-and-zustand-state-architecture.md) | TanStack Query and Zustand State Architecture | Accepted (Verified in P7) |
 | [ADR-0018](./0018-authentication-session-and-rbac-architecture.md) | Authentication, Server-Mediated Sessions, and RBAC Architecture | Accepted (Verified in P8) |
+| [ADR-0019](./0019-forms-and-data-table-architecture.md) | Forms and Data Table Architecture | Accepted (Verified in P9) |
 
 ---
 

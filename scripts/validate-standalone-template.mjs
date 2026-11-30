@@ -13,6 +13,9 @@
 //   - state management: the focused tests in quality-fixtures/state-*.test.mjs run against the
 //     copy, the TanStack Query Devtools are absent from the production client bundles, and the
 //     example feature (people showcase and its fixture API) is not part of the template;
+//   - forms and data tables: the focused tests in quality-fixtures/forms-*.test.mjs and
+//     data-table-*.test.mjs run against the copy, and the projects showcase and its fixture API
+//     are not served;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -187,9 +190,11 @@ async function checkProductionServer() {
       "/showcase/auth/login",
       "/showcase/auth/protected",
       "/showcase/auth/admin",
+      "/showcase/data-management",
       "/api/playground/items",
       "/api/playground/people",
       "/api/playground/auth-session",
+      "/api/playground/projects",
     ]) {
       const response = await fetch(`${origin}${route}`);
       record(
@@ -560,6 +565,17 @@ async function main() {
     `focused authentication & authorization tests pass against the standalone copy (${authTests.length} files)`,
     process.execPath,
     ["--test", ...authTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
+  // The forms and data table tests, pointed at this copy (the example feature tests skip themselves).
+  const dataManagementTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^(forms|data-table)-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused forms & data table tests pass against the standalone copy (${dataManagementTests.length} files)`,
+    process.execPath,
+    ["--test", ...dataManagementTests],
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 

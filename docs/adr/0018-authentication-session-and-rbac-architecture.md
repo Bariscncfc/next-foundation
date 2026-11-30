@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Verified in P8)
+Accepted (Verified in P8). The `AuthProvider` cache guard lifecycle was corrected in P9: the guard is created and disposed in one effect, never during render ([ADR-0019](./0019-forms-and-data-table-architecture.md), context item 8 and decision 17).
 
 ## Context
 

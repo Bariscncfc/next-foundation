@@ -35,6 +35,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = Object.freeze([
         "workspace:read",
         "projects:read",
         "projects:write",
+        "projects:delete",
         "members:read",
         "members:manage",
         "billing:manage",

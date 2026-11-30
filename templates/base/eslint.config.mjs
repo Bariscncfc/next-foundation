@@ -158,6 +158,34 @@ const cnPackageRestriction = {
     'Import cn from "@/utils/cn" (clsx + tailwind-merge). Rewrite the import after `shadcn add` and do not add the "cn" package.',
 };
 
+/** Shared form and data table code receives data and permissions from features; it never fetches. */
+const dataInfrastructureRestrictions = (layer) => [
+  {
+    group: [
+      "@tanstack/react-query",
+      "@tanstack/react-query/*",
+      "@/lib/query/*",
+      "@/lib/api/client",
+      "@/lib/api/server",
+      "@/lib/api/http-client",
+    ],
+    message: `${layer} must not fetch or touch the Query cache. The feature runs the query or mutation and passes data, pending state, and callbacks in.`,
+  },
+  {
+    group: [
+      "@/lib/auth/*",
+      "@/hooks/use-auth",
+      "@/providers/auth-provider",
+      "@/components/shared/auth/*",
+    ],
+    message: `${layer} must not read the session or check permissions. The feature decides which actions to render; the server enforces them.`,
+  },
+  {
+    group: ["zustand", "zustand/*", "@/stores/*", "@/lib/state/*"],
+    message: `${layer} must not depend on Zustand stores. Keep form values in React Hook Form and table state in props or the URL.`,
+  },
+];
+
 /** Static detection of server-only imports in files that start with the "use client" directive. */
 const serverModuleSource =
   /(?:^server-only$|\.server(?:\.[cm]?[jt]sx?)?$|\/server(?:\/|$|\.[cm]?[jt]sx?$))/;
@@ -480,6 +508,52 @@ export default defineConfig([
               group: ["zustand", "zustand/*", "@/stores/*", "@/lib/state/*"],
               message:
                 "The query layer holds server state only. It must not depend on Zustand or on client stores.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Forms and data tables: domain-independent infrastructure that features feed. They never fetch,
+  // read the session, or depend on each other; queries, mutations, and permission checks stay in
+  // the feature that renders them.
+  {
+    files: [
+      "src/components/shared/forms/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "src/lib/forms/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            ...dataInfrastructureRestrictions("Form infrastructure"),
+            {
+              group: ["@/components/shared/data-table/*", "@/lib/data-table/*"],
+              message: "Form infrastructure must not depend on the data table infrastructure.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/components/shared/data-table/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+      "src/lib/data-table/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            ...dataInfrastructureRestrictions("Data table infrastructure"),
+            {
+              group: ["@/components/shared/forms/*", "@/lib/forms/*"],
+              message: "Data table infrastructure must not depend on the form infrastructure.",
             },
           ],
         },

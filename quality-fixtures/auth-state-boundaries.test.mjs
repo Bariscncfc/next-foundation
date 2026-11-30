@@ -150,6 +150,74 @@ describe("TanStack Query authentication cache isolation", () => {
     assert.ok(reactQuery.QueryClient);
   });
 
+  test("attaching a guard keeps only the active identity's and public queries; a disposed guard stops evicting", async () => {
+    const queryClient = createQueryClient();
+    const ada = { id: "user_ada", tenantId: "acme-corp", roles: [], permissions: [] };
+    const grace = { id: "user_grace", tenantId: "acme-corp", roles: [], permissions: [] };
+    const graceTenantB = { id: "user_grace", tenantId: "globex-inc", roles: [], permissions: [] };
+
+    queryClient.setQueryData(scopedQueryKey(ada, "projects"), ["ada"]);
+    queryClient.setQueryData(scopedQueryKey(graceTenantB, "projects"), ["grace@globex"]);
+    queryClient.setQueryData(scopedQueryKey(grace, "projects"), ["grace"]);
+    queryClient.setQueryData(["people", "list"], ["fetched before the guard; owner unknown"]);
+    await queryClient.fetchQuery({
+      queryKey: ["announcements"],
+      queryFn: async () => ["public"],
+      meta: { authScope: "public" },
+    });
+
+    const graceGuard = createAuthCacheGuard(queryClient, { initialIdentity: grace });
+    assert.equal(queryClient.getQueryData(scopedQueryKey(ada, "projects")), undefined);
+    assert.equal(queryClient.getQueryData(scopedQueryKey(graceTenantB, "projects")), undefined);
+    assert.equal(queryClient.getQueryData(["people", "list"]), undefined);
+    assert.deepEqual(queryClient.getQueryData(scopedQueryKey(grace, "projects")), ["grace"]);
+    assert.deepEqual(queryClient.getQueryData(["announcements"]), ["public"]);
+
+    queryClient.setQueryData(scopedQueryKey(grace, "projects"), ["grace", "fresh"]);
+    assert.deepEqual(queryClient.getQueryData(scopedQueryKey(grace, "projects")), [
+      "grace",
+      "fresh",
+    ]);
+    graceGuard.dispose();
+
+    // A logged-out guard evicts every private write; once disposed it must no longer interfere,
+    // so the provider's remounted guard owns the cache alone.
+    const discardedGuard = createAuthCacheGuard(queryClient);
+    discardedGuard.dispose();
+    const remountedGuard = createAuthCacheGuard(queryClient, { initialIdentity: ada });
+    try {
+      queryClient.setQueryData(scopedQueryKey(ada, "projects"), ["ada", "fresh"]);
+      assert.deepEqual(queryClient.getQueryData(scopedQueryKey(ada, "projects")), ["ada", "fresh"]);
+    } finally {
+      remountedGuard.dispose();
+    }
+  });
+
+  test("the provider's effect sequence (setup, Strict Mode cleanup, setup) leaves exactly one subscriber; an abandoned guard reproduces the refetch-loop eviction", () => {
+    const queryClient = createQueryClient();
+    const queryCache = queryClient.getQueryCache();
+    const ada = { id: "user_ada", tenantId: "acme-corp", roles: [], permissions: [] };
+    const baseline = queryCache.listeners.size;
+
+    const firstSetup = createAuthCacheGuard(queryClient, { initialIdentity: ada });
+    firstSetup.dispose();
+    const secondSetup = createAuthCacheGuard(queryClient, { initialIdentity: ada });
+    assert.equal(queryCache.listeners.size, baseline + 1);
+
+    queryClient.setQueryData(scopedQueryKey(ada, "projects"), ["ada"]);
+    assert.deepEqual(queryClient.getQueryData(scopedQueryKey(ada, "projects")), ["ada"]);
+
+    // The defect: a guard created during render and discarded by React is never disposed. It has no
+    // identity, so it evicts every private result the active user fetches.
+    const abandonedRenderGuard = createAuthCacheGuard(queryClient);
+    queryClient.setQueryData(scopedQueryKey(ada, "projects"), ["ada", "refetched"]);
+    assert.equal(queryClient.getQueryData(scopedQueryKey(ada, "projects")), undefined);
+    abandonedRenderGuard.dispose();
+
+    secondSetup.dispose();
+    assert.equal(queryCache.listeners.size, baseline);
+  });
+
   test("preserves P7 single retry ownership: 401 and 403 errors are never retried by TanStack Query", () => {
     assert.equal(shouldRetryQuery(0, new ApiError({ kind: "http", status: 401 })), false);
     assert.equal(shouldRetryQuery(0, new ApiError({ kind: "http", status: 403 })), false);
@@ -168,6 +236,15 @@ describe("template architectural invariants for authentication", () => {
     const rootLayout = readFileSync(path.join(templateRoot, "src/app/layout.tsx"), "utf8");
     assert.doesNotMatch(rootLayout, /["']use client["']/);
     assert.doesNotMatch(rootLayout, /AuthProvider|SessionProvider|cookies\(|headers\(/);
+  });
+
+  test("AuthProvider creates and disposes the query cache guard inside one effect, never during render", () => {
+    const source = readFileSync(path.join(templateRoot, "src/providers/auth-provider.tsx"), "utf8");
+    assert.doesNotMatch(source, /use(?:Memo|State)\(\s*\(\)\s*=>\s*createAuthCacheGuard/);
+    assert.match(
+      source,
+      /useEffect\(\(\) => \{\s*const guard = createAuthCacheGuard\([\s\S]*?return \(\) => \{\s*guard\.dispose\(\);/,
+    );
   });
 
   test("src/lib/auth has no barrel file that could pull server modules into browser bundles, and client guards never import server modules", () => {
