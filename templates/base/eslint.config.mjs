@@ -595,6 +595,47 @@ export default defineConfig([
     },
   },
 
+  // Security: no string-to-code execution, no raw HTML sinks, no `javascript:` URLs, and no secrets
+  // in public environment variables. React escapes everything else it renders.
+  {
+    files: ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-eval": "error",
+      "no-new-func": "error",
+      "no-script-url": "error",
+      "react/jsx-no-script-url": "error",
+      "react/jsx-no-target-blank": "error",
+      "react/no-danger": "error",
+      "no-restricted-properties": [
+        "error",
+        ...["innerHTML", "outerHTML", "insertAdjacentHTML"].map((property) => ({
+          property,
+          message:
+            "Raw HTML sinks bypass React's escaping. Render JSX, or sanitize untrusted HTML with an audited sanitizer (see docs/guides/security-standards.md).",
+        })),
+        ...["write", "writeln"].map((property) => ({
+          object: "document",
+          property,
+          message: "document.write bypasses React's escaping and blocks parsing.",
+        })),
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[object.object.name='process'][object.property.name='env'][property.name=/^NEXT_PUBLIC_.*(SECRET|TOKEN|PASSWORD|PRIVATE|CREDENTIAL)/]",
+          message:
+            "NEXT_PUBLIC_ variables are inlined into client JavaScript. Keep secrets in server-only variables (src/config/env.server.ts).",
+        },
+      ],
+    },
+  },
+  // The one reviewed raw HTML sink: JSON-LD serialized by `serializeJsonLd`, which escapes `<`.
+  {
+    files: ["src/components/shared/json-ld.tsx"],
+    rules: { "react/no-danger": "off" },
+  },
+
   // 4. Import ordering. Side-effect imports first (their order is preserved), then Node.js built-ins,
   // external packages, the `@/` alias, relative imports, and finally stylesheets.
   {

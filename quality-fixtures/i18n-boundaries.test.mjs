@@ -276,8 +276,20 @@ describe("locale-agnostic shared components", () => {
   });
 
   test("global-error stays dependency-free because it replaces the root layout", () => {
+    // No provider or request configuration exists there: only the locale list and statically
+    // bundled messages, none of which may reach next-intl.
     const source = read(path.join(templateSrc, "app/global-error.tsx"));
-    assert.doesNotMatch(source, /next-intl|@\/i18n/);
+    assert.doesNotMatch(source, /next-intl/);
+    const i18nImports = [...source.matchAll(/from "@\/i18n\/([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(i18nImports.toSorted(), ["config", "global-error-messages"]);
+    for (const file of ["config.ts", "global-error-messages.ts", "paths.ts"]) {
+      const module = read(path.join(templateSrc, "i18n", file));
+      assert.doesNotMatch(
+        module,
+        /from ["'](next-intl|use-intl)|from ["']\.\/(navigation|request|routing|labels)["']/,
+        file,
+      );
+    }
   });
 });
 

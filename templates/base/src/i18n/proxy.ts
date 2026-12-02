@@ -32,6 +32,14 @@ export interface LocaleProxyOptions {
   readonly authorize?: (request: ProxyAuthorizationRequest) => ProxyAuthorizationDecision;
   /** Extra response headers evaluated per request (for example `X-Robots-Tag`). */
   readonly responseHeaders?: () => Readonly<Record<string, string>>;
+  /**
+   * Headers created once per request: `request` headers are visible to rendering (Next.js reads a
+   * CSP nonce from them), `response` headers are sent to the browser. Used for nonce-based CSP.
+   */
+  readonly scopedHeaders?: () => {
+    readonly request: Readonly<Record<string, string>>;
+    readonly response: Readonly<Record<string, string>>;
+  };
 }
 
 export function createLocaleProxy(options: LocaleProxyOptions = {}) {
@@ -60,8 +68,14 @@ export function createLocaleProxy(options: LocaleProxyOptions = {}) {
   }
 
   return function proxy(request: NextRequest): NextResponse {
+    const scoped = options.scopedHeaders?.();
+    // `set` replaces any client-supplied value; next-intl forwards these request headers.
+    for (const [name, value] of Object.entries(scoped?.request ?? {})) {
+      request.headers.set(name, value);
+    }
     const response = route(request);
-    for (const [name, value] of Object.entries(options.responseHeaders?.() ?? {})) {
+    const responseHeaders = { ...scoped?.response, ...options.responseHeaders?.() };
+    for (const [name, value] of Object.entries(responseHeaders)) {
       response.headers.set(name, value);
     }
     return response;

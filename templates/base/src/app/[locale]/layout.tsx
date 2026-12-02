@@ -5,10 +5,12 @@ import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { securityConfig } from "@/config/security";
 import { siteConfig } from "@/config/site";
 import { getLocaleDirection, isLocale, locales } from "@/i18n/config";
 import { pickMessages, rootClientNamespaces } from "@/i18n/messages";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
+import { getCspNonce } from "@/lib/security/nonce.server";
 import { robotsMetadata } from "@/lib/seo/indexing";
 import { getIndexingPolicy } from "@/lib/seo/indexing.server";
 import { QueryProvider } from "@/providers/query-provider";
@@ -45,6 +47,8 @@ export default async function LocaleLayout({
 }) {
   const locale = await resolveRequestLocale(params);
   const messages = await getMessages();
+  // Reading the nonce makes every page dynamic, so it happens only in `nonce` CSP mode.
+  const nonce = securityConfig.cspMode === "nonce" ? await getCspNonce() : undefined;
 
   return (
     // suppressHydrationWarning (this element's own attributes only): next-themes sets the theme
@@ -62,7 +66,7 @@ export default async function LocaleLayout({
           namespaces are serialized here; subtrees add theirs with `ClientMessagesProvider`.
         */}
         <NextIntlClientProvider messages={pickMessages(messages, rootClientNamespaces)}>
-          <ThemeProvider>
+          <ThemeProvider nonce={nonce}>
             <QueryProvider>
               <TooltipProvider>{children}</TooltipProvider>
             </QueryProvider>

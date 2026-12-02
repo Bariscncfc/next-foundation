@@ -23,6 +23,12 @@
 //     (meta tag and `X-Robots-Tag`) and robots.txt/sitemap.xml advertise nothing; a build with
 //     an explicit decision emits canonical, hreflang, x-default, JSON-LD, robots.txt, and the
 //     sitemap, and the same build started as staging is noindex at runtime;
+//   - security and error handling: the focused tests in quality-fixtures/security-*.test.mjs run
+//     against the copy; pages, redirects, not-found and API responses carry the static CSP and
+//     security headers without `X-Powered-By`, and HSTS only on an https build; a `CSP_MODE=nonce`
+//     build sends a fresh nonce per request, ignores a client-supplied nonce, and puts it on
+//     framework scripts; a failing page renders the localized error page without leaking the
+//     error message;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -143,6 +149,57 @@ function freePort() {
       server.close(() => resolve(port));
     });
   });
+}
+
+/** `{ "script-src": ["'self'", ...], ... }` for a CSP header value. */
+function cspDirectives(policy) {
+  return Object.fromEntries(
+    (policy ?? "")
+      .split(";")
+      .map((part) => part.trim().split(/\s+/))
+      .filter(([name]) => name)
+      .map(([name, ...sources]) => [name, sources]),
+  );
+}
+
+/** Differences from the default (`CSP_MODE=static`) security headers; empty when they match. */
+function staticSecurityHeaderProblems(headers) {
+  const problems = [];
+  const expect = (name, value) => {
+    if (headers.get(name) !== value) problems.push(`${name}: ${headers.get(name)}`);
+  };
+  expect("x-content-type-options", "nosniff");
+  expect("referrer-policy", "strict-origin-when-cross-origin");
+  expect("x-frame-options", "DENY");
+  expect("cross-origin-opener-policy", "same-origin");
+  if (!headers.get("permissions-policy")?.includes("camera=()")) {
+    problems.push(`permissions-policy: ${headers.get("permissions-policy")}`);
+  }
+  if (headers.get("x-powered-by") !== null) problems.push("x-powered-by is sent");
+  if (headers.get("content-security-policy-report-only") !== null) {
+    problems.push("the policy is report-only by default");
+  }
+  const csp = cspDirectives(headers.get("content-security-policy"));
+  const sources = (name) => (csp[name] ?? []).join(" ");
+  const expected = {
+    "default-src": "'self'",
+    "script-src": "'self' 'unsafe-inline'",
+    "object-src": "'none'",
+    "base-uri": "'none'",
+    "form-action": "'self'",
+    "frame-ancestors": "'none'",
+  };
+  for (const [name, value] of Object.entries(expected)) {
+    if (sources(name) !== value) problems.push(`${name}: ${sources(name) || "missing"}`);
+  }
+  if (
+    Object.values(csp)
+      .flat()
+      .some((source) => source === "*" || source === "'unsafe-eval'")
+  ) {
+    problems.push(`wildcard or 'unsafe-eval': ${headers.get("content-security-policy")}`);
+  }
+  return problems;
 }
 
 // Starts `next start` directly (not through pnpm) so the server process can be stopped reliably.
@@ -273,6 +330,29 @@ async function checkProductionServer() {
       "API paths bypass locale routing (no redirect)",
       apiResponse.status === 404 && apiResponse.headers.get("location") === null,
       `status ${apiResponse.status} ${apiResponse.headers.get("location")}`,
+    );
+
+    const securityResponses = {
+      page: await fetch(`${origin}/en`, { redirect: "manual" }),
+      redirect: await fetch(`${origin}/`, { redirect: "manual" }),
+      notFound: await fetch(`${origin}/en/does-not-exist`, { redirect: "manual" }),
+      api: await fetch(`${origin}/api/does-not-exist`, { redirect: "manual" }),
+    };
+    const securityProblems = Object.entries(securityResponses).flatMap(([name, response]) =>
+      staticSecurityHeaderProblems(response.headers).map((problem) => `${name}: ${problem}`),
+    );
+    record(
+      "pages, redirects, not-found and API responses carry the static CSP and security headers",
+      securityProblems.length === 0,
+      securityProblems.join("\n"),
+    );
+    record(
+      "plain-HTTP production servers send no HSTS and no upgrade-insecure-requests",
+      securityResponses.page.headers.get("strict-transport-security") === null &&
+        !securityResponses.page.headers
+          .get("content-security-policy")
+          ?.includes("upgrade-insecure-requests"),
+      String(securityResponses.page.headers.get("content-security-policy")),
     );
 
     for (const route of [
@@ -605,6 +685,12 @@ async function checkIndexableProduction() {
         page.headers.get("x-robots-tag") === null,
       `status ${page.status} x-robots-tag ${page.headers.get("x-robots-tag")}\n${html.slice(0, 2500)}\n${getOutput()}`,
     );
+    record(
+      "an https build sends HSTS (no preload or subdomains by default) and upgrades insecure requests",
+      page.headers.get("strict-transport-security") === "max-age=31536000" &&
+        "upgrade-insecure-requests" in cspDirectives(page.headers.get("content-security-policy")),
+      `hsts ${page.headers.get("strict-transport-security")}\n${page.headers.get("content-security-policy")}`,
+    );
     const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(
       (match) => JSON.parse(match[1]),
     );
@@ -650,6 +736,87 @@ async function checkIndexableProduction() {
       `page ${page.headers.get("x-robots-tag")} redirect ${redirect.headers.get("x-robots-tag")}`,
     );
   });
+}
+
+// The opt-in nonce policy and the localized error page, in one production build. A temporary probe
+// page throws an error whose message must never reach the browser; it is removed afterwards.
+async function checkNonceModeAndErrorPages() {
+  const leakMarker = "probe-credential-0001";
+  const probe = "src/app/[locale]/probe-error";
+  write(
+    `${probe}/page.tsx`,
+    `import { connection } from "next/server";
+
+export default async function Page() {
+  await connection();
+  throw new Error("probe failure for ${leakMarker}");
+}
+`,
+  );
+  try {
+    const nonceEnv = { CSP_MODE: "nonce" };
+    const build = run("pnpm", ["run", "build"], { cwd: appDir, env: { ...baseEnv, ...nonceEnv } });
+    record(
+      "production build with CSP_MODE=nonce",
+      build.status === 0,
+      build.output.split("\n").slice(-25).join("\n"),
+    );
+    if (build.status !== 0) return;
+
+    await withProductionServer(nonceEnv, async (origin, getOutput) => {
+      const first = await fetch(`${origin}/en`, { headers: { "x-nonce": "client-chosen" } });
+      const html = await first.text();
+      const second = await fetch(`${origin}/en`);
+      const policy = first.headers.get("content-security-policy");
+      const scriptSrc = cspDirectives(policy)["script-src"] ?? [];
+      const nonce = scriptSrc.find((source) => source.startsWith("'nonce-"))?.slice(7, -1);
+      const scriptTags = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
+      record(
+        "nonce mode: a fresh nonce per request with 'strict-dynamic' and no inline allowance",
+        first.status === 200 &&
+          nonce !== undefined &&
+          nonce !== "client-chosen" &&
+          scriptSrc.includes("'strict-dynamic'") &&
+          !scriptSrc.includes("'unsafe-inline'") &&
+          !policy.includes("'unsafe-eval'") &&
+          second.headers.get("content-security-policy") !== policy,
+        `${policy}\n${second.headers.get("content-security-policy")}`,
+      );
+      record(
+        "nonce mode: every script in the page carries the request's nonce",
+        nonce !== undefined &&
+          scriptTags.length > 0 &&
+          scriptTags.every((tag) => tag.includes(`nonce="${nonce}"`)),
+        scriptTags.filter((tag) => !tag.includes(`nonce="${nonce}"`)).join("\n"),
+      );
+      const redirect = await fetch(`${origin}/`, { redirect: "manual" });
+      record(
+        "nonce mode: Proxy redirects carry the policy and the other security headers",
+        redirect.status === 307 &&
+          redirect.headers.get("content-security-policy")?.includes("'strict-dynamic'") === true &&
+          redirect.headers.get("x-content-type-options") === "nosniff",
+        `${redirect.status} ${redirect.headers.get("content-security-policy")}`,
+      );
+
+      const failing = await fetch(`${origin}/tr/probe-error`, { redirect: "manual" });
+      const failingHtml = await failing.text();
+      record(
+        "a failing page answers 500 with the localized error page and no error message",
+        failing.status === 500 &&
+          failingHtml.includes("Bir sorun oluştu") &&
+          !failingHtml.includes(leakMarker) &&
+          failing.headers.get("content-security-policy") !== null,
+        `status ${failing.status}\n${failingHtml.slice(0, 800)}`,
+      );
+      record(
+        "the server log keeps the original error for operators",
+        getOutput().includes(leakMarker),
+        getOutput().slice(-1500),
+      );
+    });
+  } finally {
+    rmSync(path.join(appDir, probe), { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -775,6 +942,17 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 
+  // The security and error handling tests, pointed at this copy (the playground checks skip themselves).
+  const securityTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^security-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused security & error handling tests pass against the standalone copy (${securityTests.length} files)`,
+    process.execPath,
+    ["--test", ...securityTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -828,6 +1006,7 @@ async function main() {
   await checkProductionServer();
   await checkNetworkingLayer();
   await checkIndexableProduction();
+  await checkNonceModeAndErrorPages();
 
   // ---------------------------------------------------------------- design system
   record(

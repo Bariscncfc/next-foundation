@@ -1,0 +1,19 @@
+# Secret scanning configuration for CI (`gitleaks git`, full history). The default gitleaks rules
+# apply unchanged; every exception below must name the files and the exact synthetic values, with a
+# reason. Never add real credentials here: rotate a leaked secret instead of allowlisting it.
+title = "next-foundation"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic AUTH_SECRET test values used only by the Node.js authentication tests and the standalone validation (never deployed)"
+condition = "AND"
+paths = [
+  '''^quality-fixtures/auth-(authorization-security|refresh-api|session-cookies)\.test\.mjs$''',
+  '''^scripts/validate-standalone-template\.mjs$''',
+]
+regexes = [
+  '''^(?:0123456789abcdef|abcdef0123456789|9876543210fedcba){3}$''',
+  '''^standalone-secret-key-at-least-32-characters-long$''',
+]

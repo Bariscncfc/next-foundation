@@ -5,7 +5,38 @@
     "reference": "Reference:"
   },
   "page": {
-    "description": "An unexpected error occurred while loading this page. Please try again."
+    "description": "An unexpected error occurred while loading this page. Please try again.",
+    "backHome": "Go to the home page"
+  },
+  "kinds": {
+    "network": {
+      "title": "Connection problem",
+      "description": "We could not reach the server. Check your connection and try again."
+    },
+    "timeout": {
+      "title": "This is taking too long",
+      "description": "The server did not respond in time. Please try again."
+    },
+    "unavailable": {
+      "title": "Service unavailable",
+      "description": "The service is temporarily unavailable. Please try again in a moment."
+    },
+    "rateLimited": {
+      "title": "Too many requests",
+      "description": "Please wait a moment before trying again."
+    },
+    "unauthenticated": {
+      "title": "Sign-in required",
+      "description": "Your session has ended. Sign in again to continue."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You do not have permission to view this content."
+    }
+  },
+  "global": {
+    "documentTitle": "Something went wrong",
+    "description": "The application failed to load. Please try again."
   },
   "notFound": {
     "eyebrow": "404",

@@ -88,10 +88,15 @@ Steps run in dependency order and stop at the first failure:
 3. `pnpm run format:check` (Prettier: workspace and template).
 4. `pnpm run lint` (ESLint: workspace and template, `--max-warnings 0`).
 5. `pnpm run check:architecture` (workspace dependency direction, template boundary fixtures, workspace import fixtures, Commitlint fixtures).
-6. `pnpm run typecheck`.
-7. `pnpm run build`.
-8. `pnpm run smoke:cli` (built CLIs: `--help`, `--version`, unknown option).
-9. On pull requests: the PR title is validated as a Conventional Commit.
+6. Focused suites as separate steps so failures are easy to spot: `test:api`, `test:state`, `test:auth`, `test:forms`, `test:data-table`, `test:i18n`, `test:seo`, `test:security`.
+7. `pnpm run typecheck`.
+8. `pnpm run build`.
+9. `pnpm run smoke:cli` (built CLIs: `--help`, `--version`, unknown option).
+10. On pull requests: the PR title is validated as a Conventional Commit.
+
+### Job `Security scans`
+
+Checks out the full history (`fetch-depth: 0`), then runs `pnpm audit --audit-level=high` (fails on high and critical advisories) and `gitleaks` over every commit with `.gitleaks.toml` (release archive pinned by version and SHA-256, findings redacted). Exceptions and their rules: [Security Standards](./security-standards.md#6-supply-chain--cli-security).
 
 ### Job `Standalone template`
 
@@ -102,6 +107,7 @@ Runs `node scripts/validate-standalone-template.mjs`: installs a copy of `templa
 Mark these status checks as **required** on `main` (names are the job names above):
 
 - `Quality gates`
+- `Security scans`
 - `Standalone template`
 
 Per the solo-maintainer policy, do not require an external approving review. Remote workflow execution has not been verified from a local environment; confirm the first run on GitHub before enabling the required checks.
