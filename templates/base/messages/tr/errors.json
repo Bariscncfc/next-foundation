@@ -5,7 +5,38 @@
     "reference": "Referans:"
   },
   "page": {
-    "description": "Bu sayfa yüklenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."
+    "description": "Bu sayfa yüklenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
+    "backHome": "Ana sayfaya git"
+  },
+  "kinds": {
+    "network": {
+      "title": "Bağlantı sorunu",
+      "description": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    },
+    "timeout": {
+      "title": "İşlem çok uzun sürdü",
+      "description": "Sunucu zamanında yanıt vermedi. Lütfen tekrar deneyin."
+    },
+    "unavailable": {
+      "title": "Hizmet kullanılamıyor",
+      "description": "Hizmet geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin."
+    },
+    "rateLimited": {
+      "title": "Çok fazla istek",
+      "description": "Tekrar denemeden önce lütfen biraz bekleyin."
+    },
+    "unauthenticated": {
+      "title": "Oturum açmanız gerekiyor",
+      "description": "Oturumunuz sona erdi. Devam etmek için tekrar oturum açın."
+    },
+    "forbidden": {
+      "title": "Erişim engellendi",
+      "description": "Bu içeriği görüntüleme izniniz yok."
+    }
+  },
+  "global": {
+    "documentTitle": "Bir sorun oluştu",
+    "description": "Uygulama yüklenemedi. Lütfen tekrar deneyin."
   },
   "notFound": {
     "eyebrow": "404",

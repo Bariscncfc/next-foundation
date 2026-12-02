@@ -59,6 +59,12 @@ const showcases = [
       "Locale routing, ICU formatting, localized validation, and metadata helpers (P10).",
   },
   {
+    href: "/showcase/errors",
+    title: "Error handling",
+    description:
+      "Route-level error boundary, localized messages, retry, and safe references (P11).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

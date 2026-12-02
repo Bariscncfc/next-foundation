@@ -17,6 +17,7 @@ type CommonTranslator = ReturnType<typeof useTranslations<"common">>;
 type AuthTranslator = ReturnType<typeof useTranslations<"auth">>;
 type FormsTranslator = ReturnType<typeof useTranslations<"forms">>;
 type DataTableTranslator = ReturnType<typeof useTranslations<"data-table">>;
+type ErrorsTranslator = ReturnType<typeof useTranslations<"errors">>;
 
 /** `labels` for `PublicLayout` and `DashboardLayout`. */
 export function layoutLabels(t: NavigationTranslator) {
@@ -65,6 +66,42 @@ export function authGuardLabels(t: AuthTranslator) {
 /** Props for `ForbiddenState`. */
 export function forbiddenStateLabels(t: AuthTranslator) {
   return { title: t("forbidden.title"), description: t("forbidden.description") };
+}
+
+/** `labels` for `RouteError`, plus the text of its link to the home page. */
+export function routeErrorLabels(t: ErrorsTranslator, tCommon: CommonTranslator) {
+  return {
+    title: t("generic.title"),
+    description: t("page.description"),
+    reference: t("generic.reference"),
+    retry: tCommon("actions.retry"),
+    backHome: t("page.backHome"),
+    kinds: {
+      network: { title: t("kinds.network.title"), description: t("kinds.network.description") },
+      timeout: { title: t("kinds.timeout.title"), description: t("kinds.timeout.description") },
+      unavailable: {
+        title: t("kinds.unavailable.title"),
+        description: t("kinds.unavailable.description"),
+      },
+      "rate-limited": {
+        title: t("kinds.rateLimited.title"),
+        description: t("kinds.rateLimited.description"),
+      },
+      unauthenticated: {
+        title: t("kinds.unauthenticated.title"),
+        description: t("kinds.unauthenticated.description"),
+      },
+      forbidden: {
+        title: t("kinds.forbidden.title"),
+        description: t("kinds.forbidden.description"),
+      },
+    },
+  };
+}
+
+/** `routeErrorLabels` for the current locale, inside an `error.tsx` boundary. */
+export function useRouteErrorLabels() {
+  return routeErrorLabels(useTranslations("errors"), useTranslations("common"));
 }
 
 /** Props for the form components, grouped by component. */

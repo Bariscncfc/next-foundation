@@ -27,7 +27,7 @@ function useThemeScriptProps(): ScriptProps {
  * choice (or the system preference) to <html> before first paint, persists changes in
  * localStorage, and keeps tabs in sync. Server Components passed as `children` stay on the server.
  */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?: string }) {
   const scriptProps = useThemeScriptProps();
 
   return (
@@ -36,6 +36,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      // Only set in `nonce` CSP mode: lets the theme script and style run under 'strict-dynamic'.
+      nonce={nonce}
       scriptProps={scriptProps}
     >
       {children}

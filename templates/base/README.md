@@ -54,21 +54,21 @@ src/
 │   │   ├── layout.tsx        # <html lang dir>, providers, static params for each locale
 │   │   ├── page.tsx          # Starter landing page — replace it
 │   │   ├── [...rest]/page.tsx  # Unknown localized paths render the localized 404
-│   │   ├── error.tsx         # Route error boundary (Client Component)
+│   │   ├── error.tsx         # Localized route error boundary (Client Component)
 │   │   ├── not-found.tsx     # Localized 404 page (Client Component)
 │   │   └── opengraph-image.tsx # Generated Open Graph image (no external fonts)
 │   ├── layout.tsx        # Pass-through root layout (the locale layout renders <html>)
 │   ├── not-found.tsx     # 404 for paths outside any locale
-│   ├── global-error.tsx  # Root error boundary with its own <html>/<body>
+│   ├── global-error.tsx  # Localized root error boundary with its own <html>/<body>, no providers
 │   ├── robots.ts, sitemap.ts  # robots.txt and sitemap.xml from the indexing policy
 │   └── icon.svg          # App icon (favicon)
-├── proxy.ts          # Locale negotiation, auth pre-check, X-Robots-Tag
+├── proxy.ts          # Locale negotiation, auth pre-check, X-Robots-Tag, nonce CSP (nonce mode)
 ├── components/
 │   ├── ui/               # shadcn/ui primitives (owned source; edit freely)
 │   ├── shared/
 │   │   ├── auth/         # AuthGuard, GuestGuard, PermissionGuard, RoleGuard (UX only)
 │   │   ├── content/      # PageContainer, PageHeader, SectionHeader, ContentCard
-│   │   ├── feedback/     # EmptyState, ErrorState, ForbiddenState, LoadingState, PageSkeleton
+│   │   ├── feedback/     # EmptyState, ErrorState, ForbiddenState, LoadingState, PageSkeleton, RouteError
 │   │   ├── navigation/   # Breadcrumbs, SkipToContent, UserMenu
 │   │   ├── confirm-dialog.tsx  # Controlled confirmation dialog (Client Component)
 │   │   ├── json-ld.tsx         # Escaped JSON-LD <script> for structured data
@@ -79,6 +79,7 @@ src/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
 │   ├── parse-env.ts      # Shared Zod validation helper
+│   ├── security.ts       # CSP mode, reporting, allowed origins, HSTS
 │   └── site.ts           # Site name and optional organization for metadata and JSON-LD
 ├── hooks/
 │   ├── use-auth.ts       # useAuth, useSession, usePermission, useRole (Client)
@@ -87,7 +88,9 @@ src/
 ├── lib/
 │   ├── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
 │   ├── auth/             # AuthAdapter contract, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/*
+│   ├── errors/           # Safe error normalization, redaction, errorResponse and runAction (`server.ts`)
 │   ├── query/            # createQueryClient, retry policy, getQueryClient, getServerQueryClient (`server-only`)
+│   ├── security/         # CSP and security header builders, nonce reader (`nonce.server.ts`)
 │   ├── seo/              # Trusted URLs, indexing policy, metadata builder, sitemap entries, structured data
 │   └── state/            # Zustand helpers: createStoreContext, createSafeJsonStorage
 ├── providers/
@@ -219,6 +222,16 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Structured data:** `<JsonLd>` renders escaped JSON-LD from typed builders (`buildLocalizedWebSiteJsonLd` and `buildLocalizedBreadcrumbJsonLd` in `@/i18n/seo.server`; `Organization` in `src/lib/seo/structured-data.ts`, rendered only when `siteConfig.organization` is filled in with real data).
 - **Sitemap:** list public, indexable routes in `src/app/sitemap.ts`; each entry includes its locale alternates.
 
+## Security and error handling
+
+- **Security headers** are sent on every response from `next.config.ts`: a Content Security Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that disables unused powerful features, `X-Frame-Options: DENY`, and `Cross-Origin-Opener-Policy: same-origin`. HSTS is added only for a production build whose `NEXT_PUBLIC_APP_URL` is `https`. Headers are resolved at build time: rebuild after changing them.
+- **Content Security Policy.** The default (`CSP_MODE=static`) keeps pages statically rendered and allows inline scripts, because prerendered HTML cannot carry a per-request nonce; `eval`, plugins, framing, and foreign origins stay blocked. `CSP_MODE=nonce` sends a fresh nonce per request with `'strict-dynamic'` and no inline scripts, and renders every page dynamically. Use the same value for `next build` and `next start`.
+- **Third-party origins** (images, scripts, APIs) go into `additionalSources` in `src/config/security.ts`, one exact origin per entry. Wildcards fail at startup. An absolute `NEXT_PUBLIC_API_BASE_URL` is allowed automatically.
+- **Rolling out a stricter policy:** set `CSP_REPORT_ONLY=true` and `CSP_REPORT_URI`, watch the reports, then enforce. Zod reports one harmless `script-src` violation (`eval`) per page load where it parses in the browser; filter it out.
+- **Errors.** Route Handlers return `errorResponse(error, { requestId: requestIdFrom(request) })` and Server Actions wrap their body in `runAction(...)` (`@/lib/errors/server`): clients get a safe kind, status, request id, and field errors, never the error message or stack; server failures are logged with credentials redacted. Both keep `redirect()` and `notFound()` working.
+- **Error pages.** `[locale]/error.tsx` shows a localized message for the error's kind, a retry button when retrying can succeed, and the request id or digest as a support reference. Add an `error.tsx` with `<RouteError as="h2" labels={useRouteErrorLabels()} … />` to a segment to keep its layout on screen. `global-error.tsx` covers failures of the locale layout without any provider.
+- **Lint rules** reject `eval`, `new Function`, `javascript:` URLs, raw HTML (`dangerouslySetInnerHTML`, `innerHTML`, `document.write`), and `NEXT_PUBLIC_*` variables named like secrets.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local overrides. Local env files are ignored by Git; only `.env.example` is committed.
@@ -237,6 +250,9 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | `AUTH_TRUSTED_ORIGINS` | Server | No | Comma-separated additional trusted origins for mutation CSRF checks |
 | `AUTH_TRUST_PROXY` | Server | No | `true` or `false`; opt-in trust for `X-Forwarded-Host` / `X-Forwarded-Proto` |
 | `SKIP_ENV_VALIDATION` | Server | No | `true` or `false`; skips conditional required checks during isolated CI/Docker asset builds |
+| `CSP_MODE` | Build and server | No | `static` (default: pages stay static) or `nonce` (per-request nonce, every page dynamic) |
+| `CSP_REPORT_ONLY` | Build and server | No | `true` sends the policy as `Content-Security-Policy-Report-Only` |
+| `CSP_REPORT_URI` | Build and server | No | Root-relative path or `https` URL that receives CSP violation reports |
 
 - Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`.
 - Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild.

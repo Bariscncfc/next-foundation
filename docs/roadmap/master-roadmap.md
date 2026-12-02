@@ -156,7 +156,7 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Open-redirect and XSS test vectors rejected; CSP does not break Next.js hydration or `next-themes`; error boundaries never leak server stack traces in production builds.
 - **Expected branch:** `feat/p11-security-errors`
 - **Explicit out-of-scope items:** WAF/Cloudflare infrastructure provisioning, penetration testing services.
-- **Status:** Planned
+- **Status:** Completed (verified locally on `feat/p11-security`; commit and merge pending). Rate limiting is represented in the error contract only; enforcement needs shared storage and belongs to the deployment or backend ([ADR-0021](../adr/0021-security-headers-csp-and-error-handling.md)).
 
 ### P12 — Performance & Caching
 - **Phase identifier:** `P12`

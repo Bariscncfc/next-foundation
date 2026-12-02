@@ -91,6 +91,12 @@ jobs:
       - name: SEO tests
         run: pnpm run test:seo
 
+      # Security contract: security headers and CSP (static and nonce), Proxy nonce plumbing, safe
+      # error normalization and Problem Details responses, redaction, XSS/open-redirect/CSRF
+      # regression vectors, and structural rules (server-only modules, error boundaries, CI tooling).
+      - name: Security tests
+        run: pnpm run test:security
+
       - name: Typecheck
         run: pnpm run typecheck
 
@@ -106,6 +112,51 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+
+  # Required status check: "Security scans". Dependency advisories and committed secrets.
+  security:
+    name: Security scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      # sha256 of gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz from the release's checksums file.
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - name: Checkout (full history for secret scanning)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable Corepack (pnpm version comes from package.json "packageManager")
+        run: corepack enable
+
+      # Fails on high and critical advisories in any workspace dependency (production and tooling:
+      # tooling runs in CI and on developer machines). Moderate and low advisories do not block;
+      # `pnpm audit` lists them and they are fixed in regular updates. Exceptions: see
+      # docs/guides/security-standards.md ("Dependency and secret scanning").
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+
+      - name: Install gitleaks (checksum-verified release binary)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+
+      # Scans every commit with the default rules and the narrow exceptions in .gitleaks.toml.
+      # Findings are redacted in the log.
+      - name: Secret scanning
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 --config .gitleaks.toml .
 
   # Required status check: "Standalone template". Proves templates/base works outside the monorepo.
   standalone-template:
