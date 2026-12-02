@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 
@@ -16,6 +16,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth, usePermission, useRole } from "@/hooks/use-auth";
+import { authGuardLabels } from "@/i18n/labels";
+import { Link, localizeHref } from "@/i18n/navigation";
 import { scopedQueryKey } from "@/lib/auth/client/query-isolation";
 
 import {
@@ -140,6 +142,8 @@ export function AuthShowcaseConsole() {
     refreshSession,
     revalidateSession,
   } = useAuth();
+  const locale = useLocale();
+  const tAuth = useTranslations("auth");
   const isAdmin = useRole("admin");
   const canWriteProjects = usePermission("projects:write");
   const queryClient = useQueryClient();
@@ -203,7 +207,7 @@ export function AuthShowcaseConsole() {
       const outcome = await login({
         identifier,
         secret: demoSecret,
-        returnTo: "/showcase/auth",
+        returnTo: localizeHref("/showcase/auth", locale),
       });
       if (outcome.status === "authenticated") {
         setStatusBanner(`Signed in as ${outcome.session.user.name ?? outcome.session.user.id}.`);
@@ -321,7 +325,9 @@ export function AuthShowcaseConsole() {
                   void (async () => {
                     setBusyLabel("Signing out…");
                     try {
-                      const out = await logout({ redirectTo: "/showcase/auth" });
+                      const out = await logout({
+                        redirectTo: localizeHref("/showcase/auth", locale),
+                      });
                       setStatusBanner(
                         `Signed out locally (remoteRevoked=${String(out.remoteRevoked)}, status=${out.revocationStatus}).`,
                       );
@@ -335,7 +341,12 @@ export function AuthShowcaseConsole() {
               </Button>
             ) : (
               <Button asChild size="sm" variant="outline">
-                <Link href="/showcase/auth/login?returnTo=%2Fshowcase%2Fauth%2Fprotected">
+                <Link
+                  href={{
+                    pathname: "/showcase/auth/login",
+                    query: { returnTo: localizeHref("/showcase/auth/protected", locale) },
+                  }}
+                >
                   Open dedicated sign-in screen
                 </Link>
               </Button>
@@ -498,6 +509,7 @@ export function AuthShowcaseConsole() {
             </GuestGuard>
             <div className="mt-2">
               <AuthGuard
+                labels={authGuardLabels(tAuth)}
                 fallback={
                   <p className="text-xs text-muted-foreground">
                     AuthGuard fallback: sign in to view authenticated member badge.

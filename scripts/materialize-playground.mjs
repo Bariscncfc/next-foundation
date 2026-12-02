@@ -47,6 +47,9 @@ const excludedFiles = new Set([
   // Written by `next dev` (Next.js `agentRules`) when it detects an AI coding agent.
   "AGENTS.md",
   ".DS_Store",
+  // The playground is a package of this workspace; a nested workspace file would make pnpm treat it
+  // as a separate root. The root pnpm-workspace.yaml carries the same `allowBuilds` entries.
+  "pnpm-workspace.yaml",
   "pnpm-lock.yaml",
   "package-lock.json",
   "yarn.lock",

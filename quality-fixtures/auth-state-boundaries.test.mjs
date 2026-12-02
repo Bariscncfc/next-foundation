@@ -233,9 +233,11 @@ describe("TanStack Query authentication cache isolation", () => {
 
 describe("template architectural invariants for authentication", () => {
   test("root layout stays a Server Component without AuthProvider, keeping public routes static", () => {
-    const rootLayout = readFileSync(path.join(templateRoot, "src/app/layout.tsx"), "utf8");
-    assert.doesNotMatch(rootLayout, /["']use client["']/);
-    assert.doesNotMatch(rootLayout, /AuthProvider|SessionProvider|cookies\(|headers\(/);
+    for (const layout of ["src/app/layout.tsx", "src/app/[locale]/layout.tsx"]) {
+      const source = readFileSync(path.join(templateRoot, layout), "utf8");
+      assert.doesNotMatch(source, /["']use client["']/, layout);
+      assert.doesNotMatch(source, /AuthProvider|SessionProvider|cookies\(|headers\(/, layout);
+    }
   });
 
   test("AuthProvider creates and disposes the query cache guard inside one effect, never during render", () => {
@@ -262,6 +264,7 @@ describe("template architectural invariants for authentication", () => {
 
   test("canonical template contains zero playground auth routes, zero fixture backends, and zero demo credentials", () => {
     assert.equal(existsSync(path.join(templateRoot, "src/app/showcase")), false);
+    assert.equal(existsSync(path.join(templateRoot, "src/app/[locale]/showcase")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/app/api")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/features")), false);
   });

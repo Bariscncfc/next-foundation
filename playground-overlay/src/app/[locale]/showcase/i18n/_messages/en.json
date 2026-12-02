@@ -1,0 +1,37 @@
+{
+  "title": "Internationalization & SEO",
+  "description": "Locale-prefixed routes, typed messages, ICU formatting, localized validation, and the metadata helpers (P10). Switch the language to compare.",
+  "locale": {
+    "title": "Request locale",
+    "description": "Resolved from the URL prefix; the document's lang and dir attributes follow it.",
+    "locale": "Locale",
+    "direction": "Direction",
+    "timeZone": "Time zone"
+  },
+  "formatting": {
+    "title": "Formatting",
+    "description": "Fixed sample values rendered on the server with next-intl's formatter, so the output is deterministic.",
+    "date": "Date (long)",
+    "dateTime": "Date and time",
+    "dateOnly": "Date-only value 2026-03-14",
+    "number": "Decimal",
+    "percent": "Percent",
+    "compact": "Compact",
+    "currency": "Currency ({currency})",
+    "relative": "Relative time",
+    "list": "List",
+    "plural": "Plural",
+    "files": "{count, plural, =0 {No files} one {# file} other {# files}}"
+  },
+  "validation": {
+    "title": "Localized validation",
+    "description": "A per-parse Zod error map and the localized P9 builders: no global Zod configuration.",
+    "codes": "Backend error codes mapped to display messages",
+    "code": "Code",
+    "message": "Message"
+  },
+  "seo": {
+    "title": "Metadata helper output",
+    "description": "buildLocalizedMetadata for a hypothetical public page /pricing. Canonical and hreflang URLs appear only when NEXT_PUBLIC_APP_URL is set, and robots says index only for an explicitly indexable production deployment."
+  }
+}

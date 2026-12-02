@@ -16,6 +16,13 @@
 //   - forms and data tables: the focused tests in quality-fixtures/forms-*.test.mjs and
 //     data-table-*.test.mjs run against the copy, and the projects showcase and its fixture API
 //     are not served;
+//   - internationalization and SEO: the focused tests in quality-fixtures/i18n-*.test.mjs and
+//     seo-*.test.mjs run against the copy; unprefixed URLs redirect to a locale (cookie,
+//     Accept-Language, default; query kept), /en and /tr are prerendered with `lang`, localized
+//     content, and localized not-found pages; without an indexing decision every page is noindex
+//     (meta tag and `X-Robots-Tag`) and robots.txt/sitemap.xml advertise nothing; a build with
+//     an explicit decision emits canonical, hreflang, x-default, JSON-LD, robots.txt, and the
+//     sitemap, and the same build started as staging is noindex at runtime;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -159,30 +166,121 @@ async function checkProductionServer() {
   server.stderr.on("data", (chunk) => (output += chunk));
 
   try {
-    let home;
-    for (let attempt = 0; attempt < 60 && !home; attempt += 1) {
+    let root;
+    for (let attempt = 0; attempt < 60 && !root; attempt += 1) {
       try {
-        home = await fetch(`${origin}/`);
+        root = await fetch(`${origin}/`, { redirect: "manual" });
       } catch {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
-    record("production server starts (next start)", Boolean(home), output);
-    if (!home) return;
+    record("production server starts (next start)", Boolean(root), output);
+    if (!root) return;
 
-    const html = await home.text();
+    const redirectOf = async (route, headers = {}) => {
+      const response = await fetch(`${origin}${route}`, { redirect: "manual", headers });
+      return `${response.status} ${response.headers.get("location")?.replace(origin, "") ?? ""}`;
+    };
+    const redirects = {
+      default: await redirectOf("/"),
+      acceptLanguage: await redirectOf("/", { "accept-language": "tr-TR,tr;q=0.9" }),
+      cookie: await redirectOf("/", { cookie: "NEXT_LOCALE=tr" }),
+      query: await redirectOf("/missing-page?page=2&sort=name"),
+    };
     record(
-      "home page renders (200, title, heading, theme switcher)",
-      home.status === 200 &&
-        html.includes("<title>Next Foundation</title>") &&
-        html.includes("A server-first foundation for Next.js applications.") &&
-        html.includes('aria-label="Change theme"'),
-      `status ${home.status}\n${html.slice(0, 500)}`,
+      "unprefixed URLs redirect to a locale (default, Accept-Language, cookie, query kept)",
+      redirects.default === "307 /en" &&
+        redirects.acceptLanguage === "307 /tr" &&
+        redirects.cookie === "307 /tr" &&
+        redirects.query === "307 /en/missing-page?page=2&sort=name",
+      JSON.stringify(redirects, null, 2),
+    );
+
+    for (const [locale, heading, themeLabel] of [
+      ["en", "A server-first foundation for Next.js applications.", "Change theme"],
+      ["tr", "Next.js uygulamaları için sunucu öncelikli bir temel.", "Temayı değiştir"],
+    ]) {
+      const home = await fetch(`${origin}/${locale}`, { redirect: "manual" });
+      const html = await home.text();
+      record(
+        `/${locale} home page renders (200, lang, title, localized heading and theme switcher)`,
+        home.status === 200 &&
+          html.includes(`<html lang="${locale}" dir="ltr"`) &&
+          html.includes("<title>Next Foundation</title>") &&
+          html.includes(heading) &&
+          html.includes(`aria-label="${themeLabel}"`),
+        `status ${home.status}\n${html.slice(0, 500)}`,
+      );
+      record(
+        `/${locale} is noindex without an explicit indexing decision (meta tag and X-Robots-Tag)`,
+        html.includes('<meta name="robots" content="noindex, nofollow"/>') &&
+          home.headers.get("x-robots-tag") === "noindex, nofollow" &&
+          !html.includes('rel="canonical"') &&
+          !html.includes("application/ld+json"),
+        `x-robots-tag: ${home.headers.get("x-robots-tag")}\n${html.slice(0, 800)}`,
+      );
+    }
+
+    // Next.js answers `notFound()` outside a Suspense boundary with a 404 error shell and renders the
+    // not-found UI in the browser from the inlined RSC payload, so the payload is what is checked.
+    const localizedMissing = await fetch(`${origin}/tr/does-not-exist`, { redirect: "manual" });
+    const localizedMissingHtml = await localizedMissing.text();
+    record(
+      "unknown localized paths render the localized not-found page (404, noindex)",
+      localizedMissing.status === 404 &&
+        localizedMissingHtml.includes('<meta name="robots" content="noindex"/>') &&
+        localizedMissing.headers.get("x-robots-tag") === "noindex, nofollow" &&
+        localizedMissingHtml.includes('\\"lang\\":\\"tr\\"') &&
+        localizedMissingHtml.includes("Sayfa bulunamadı"),
+      `status ${localizedMissing.status}\n${localizedMissingHtml.slice(0, 500)}`,
+    );
+    const unprefixedMissing = await fetch(`${origin}/de/products`, { redirect: "manual" });
+    record(
+      "unsupported locale prefixes are treated as paths of the detected locale (no loop)",
+      unprefixedMissing.status === 307 &&
+        unprefixedMissing.headers.get("location")?.endsWith("/en/de/products") === true,
+      `status ${unprefixedMissing.status} ${unprefixedMissing.headers.get("location")}`,
+    );
+    const fileMissing = await fetch(`${origin}/missing-file.txt`, { redirect: "manual" });
+    const fileMissingHtml = await fileMissing.text();
+    record(
+      "paths outside the Proxy render the root not-found page in the default locale (404)",
+      fileMissing.status === 404 &&
+        fileMissingHtml.includes('<meta name="robots" content="noindex"/>') &&
+        fileMissingHtml.includes('\\"lang\\":\\"en\\"') &&
+        fileMissingHtml.includes("Page not found"),
+      `status ${fileMissing.status}\n${fileMissingHtml.slice(0, 500)}`,
+    );
+
+    const robots = await fetch(`${origin}/robots.txt`);
+    const robotsText = await robots.text();
+    record(
+      "robots.txt allows crawling but advertises no sitemap when not indexable",
+      robots.status === 200 &&
+        /User-Agent: \*\nAllow: \//.test(robotsText) &&
+        !robotsText.includes("Sitemap:"),
+      robotsText,
+    );
+    const sitemap = await fetch(`${origin}/sitemap.xml`);
+    const sitemapText = await sitemap.text();
+    record(
+      "sitemap.xml lists no URLs when not indexable",
+      sitemap.status === 200 && !sitemapText.includes("<url>"),
+      sitemapText,
+    );
+    const apiResponse = await fetch(`${origin}/api/does-not-exist`, { redirect: "manual" });
+    record(
+      "API paths bypass locale routing (no redirect)",
+      apiResponse.status === 404 && apiResponse.headers.get("location") === null,
+      `status ${apiResponse.status} ${apiResponse.headers.get("location")}`,
     );
 
     for (const route of [
       "/design-system",
+      "/en/design-system",
       "/showcase",
+      "/en/showcase",
+      "/tr/showcase/i18n",
       "/showcase/dashboard",
       "/showcase/networking",
       "/showcase/state",
@@ -267,8 +365,8 @@ async function checkNetworkingLayer() {
   const publicMarker = "public-api-marker";
   const authSecretMarker = "standalone-secret-key-at-least-32-characters-long";
   const probes = [
-    "src/app/probe-server",
-    "src/app/probe-client",
+    "src/app/[locale]/probe-server",
+    "src/app/[locale]/probe-client",
     "src/app/probe-leak",
     "src/app/probe-auth-leak",
   ];
@@ -285,7 +383,7 @@ async function checkNetworkingLayer() {
 
   try {
     write(
-      "src/app/probe-server/page.tsx",
+      "src/app/[locale]/probe-server/page.tsx",
       `import { connection } from "next/server";
 
 import { isApiError } from "@/lib/api/errors";
@@ -303,7 +401,7 @@ export default async function Page() {
 `,
     );
     write(
-      "src/app/probe-client/page.tsx",
+      "src/app/[locale]/probe-client/page.tsx",
       `import { Probe } from "./probe";
 
 export default function Page() {
@@ -312,7 +410,7 @@ export default function Page() {
 `,
     );
     write(
-      "src/app/probe-client/probe.tsx",
+      "src/app/[locale]/probe-client/probe.tsx",
       `"use client";
 
 import { useEffect, useState } from "react";
@@ -364,21 +462,21 @@ export function Probe() {
     );
 
     await withProductionServer({}, async (origin, getOutput) => {
-      const page = await fetch(`${origin}/probe-server`);
+      const page = await fetch(`${origin}/en/probe-server`);
       const html = await page.text();
       record(
         "serverApi without API_BASE_URL fails clearly at first use (the app still starts)",
         page.status === 200 && html.includes("failed kind=invalid-request"),
         `${html.slice(0, 300)}\n${getOutput()}`,
       );
-      const clientPage = await fetch(`${origin}/probe-client`);
+      const clientPage = await fetch(`${origin}/en/probe-client`);
       record("a Client Component using clientApi renders", clientPage.status === 200);
     });
 
     await withProductionServer(
       { API_BASE_URL: `http://127.0.0.1:${backendPort}/api` },
       async (origin, getOutput) => {
-        const html = await (await fetch(`${origin}/probe-server`)).text();
+        const html = await (await fetch(`${origin}/en/probe-server`)).text();
         record(
           "serverApi reaches the configured backend and preserves the base path prefix",
           html.includes("ok greeting=hello-from-backend path=/api/ping"),
@@ -465,6 +563,93 @@ export function AuthLeak() {
     removeProbes();
     await new Promise((resolve) => backend.close(resolve));
   }
+}
+
+// SEO in a production build with an explicit indexing decision, then the same build started with
+// staging variables: the Proxy evaluates the policy per request and must add `X-Robots-Tag`.
+async function checkIndexableProduction() {
+  const siteUrl = "https://www.example.com";
+  const indexingEnv = {
+    NEXT_PUBLIC_APP_URL: siteUrl,
+    DEPLOYMENT_ENV: "production",
+    SITE_INDEXING: "index",
+  };
+  const build = run("pnpm", ["run", "build"], { cwd: appDir, env: { ...baseEnv, ...indexingEnv } });
+  record(
+    "production build with an explicit indexing decision",
+    build.status === 0,
+    build.output.split("\n").slice(-25).join("\n"),
+  );
+  if (build.status !== 0) return;
+
+  await withProductionServer(indexingEnv, async (origin, getOutput) => {
+    const page = await fetch(`${origin}/tr`, { redirect: "manual" });
+    const html = await page.text();
+    const link = (rel, hreflang, href) =>
+      new RegExp(
+        `<link rel="${rel}"${hreflang ? ` hreflang="${hreflang}"` : ""} href="${href}"/>`,
+        "i",
+      ).test(html);
+    record(
+      "indexable /tr: robots index, canonical, hreflang alternates, x-default, og:locale",
+      page.status === 200 &&
+        html.includes('<meta name="robots" content="index, follow"/>') &&
+        link("canonical", undefined, `${siteUrl}/tr`) &&
+        link("alternate", "en", `${siteUrl}/en`) &&
+        link("alternate", "tr", `${siteUrl}/tr`) &&
+        link("alternate", "x-default", siteUrl) &&
+        html.includes('<meta property="og:locale" content="tr_TR"/>') &&
+        html.includes('<meta property="og:locale:alternate" content="en_US"/>') &&
+        html.includes(`<meta property="og:url" content="${siteUrl}/tr"/>`) &&
+        html.includes(`<meta property="og:image" content="${siteUrl}/tr/opengraph-image`) &&
+        page.headers.get("x-robots-tag") === null,
+      `status ${page.status} x-robots-tag ${page.headers.get("x-robots-tag")}\n${html.slice(0, 2500)}\n${getOutput()}`,
+    );
+    const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(
+      (match) => JSON.parse(match[1]),
+    );
+    record(
+      "indexable /tr renders WebSite JSON-LD only (no invented Organization)",
+      jsonLd.length === 1 &&
+        jsonLd[0]["@type"] === "WebSite" &&
+        jsonLd[0].url === `${siteUrl}/tr` &&
+        jsonLd[0].inLanguage === "tr",
+      JSON.stringify(jsonLd),
+    );
+
+    const robots = await (await fetch(`${origin}/robots.txt`)).text();
+    record(
+      "indexable robots.txt disallows /api/ and advertises the sitemap",
+      robots.includes("Disallow: /api/") && robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`),
+      robots,
+    );
+    const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
+    record(
+      "indexable sitemap.xml lists every locale with hreflang alternates and nothing private",
+      sitemap.includes(`<loc>${siteUrl}/en</loc>`) &&
+        sitemap.includes(`<loc>${siteUrl}/tr</loc>`) &&
+        /hreflang="x-default"\s+href="https:\/\/www\.example\.com"/.test(sitemap) &&
+        !/showcase|design-system|\/api|login/.test(sitemap),
+      sitemap,
+    );
+    const image = await fetch(`${origin}/en/opengraph-image`);
+    record(
+      "the Open Graph image renders as PNG without network access",
+      image.status === 200 && image.headers.get("content-type") === "image/png",
+      `status ${image.status} ${image.headers.get("content-type")}\n${getOutput()}`,
+    );
+  });
+
+  await withProductionServer({ ...indexingEnv, DEPLOYMENT_ENV: "staging" }, async (origin) => {
+    const page = await fetch(`${origin}/en`, { redirect: "manual" });
+    const redirect = await fetch(`${origin}/`, { redirect: "manual" });
+    record(
+      "the same build started as staging is noindex at runtime (X-Robots-Tag on pages and redirects)",
+      page.headers.get("x-robots-tag") === "noindex, nofollow" &&
+        redirect.headers.get("x-robots-tag") === "noindex, nofollow",
+      `page ${page.headers.get("x-robots-tag")} redirect ${redirect.headers.get("x-robots-tag")}`,
+    );
+  });
 }
 
 async function main() {
@@ -579,6 +764,17 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 
+  // The i18n and SEO tests, pointed at this copy (the playground checks skip themselves).
+  const i18nSeoTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^(i18n|seo)-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused i18n & SEO tests pass against the standalone copy (${i18nSeoTests.length} files)`,
+    process.execPath,
+    ["--test", ...i18nSeoTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -614,8 +810,9 @@ async function main() {
 
   check("next build (build)", "pnpm", ["run", "build"], { cwd: appDir });
   record(
-    "public starter home page remains statically prerendered without auth configuration",
-    existsSync(path.join(appDir, ".next/server/app/index.html")),
+    "the localized home pages are statically prerendered without auth configuration",
+    existsSync(path.join(appDir, ".next/server/app/en.html")) &&
+      existsSync(path.join(appDir, ".next/server/app/tr.html")),
   );
   const clientChunks = listFilesRecursive(path.join(appDir, ".next/static")).filter((file) =>
     file.endsWith(".js"),
@@ -630,12 +827,15 @@ async function main() {
   );
   await checkProductionServer();
   await checkNetworkingLayer();
+  await checkIndexableProduction();
 
   // ---------------------------------------------------------------- design system
   record(
     "playground-only design system and layout showcases are absent",
     !existsSync(path.join(appDir, "src/app/design-system")) &&
       !existsSync(path.join(appDir, "src/app/showcase")) &&
+      !existsSync(path.join(appDir, "src/app/[locale]/design-system")) &&
+      !existsSync(path.join(appDir, "src/app/[locale]/showcase")) &&
       !existsSync(path.join(appDir, "src/app/api")) &&
       !existsSync(path.join(appDir, "playground-overlay")),
   );

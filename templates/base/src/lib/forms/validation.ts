@@ -17,7 +17,12 @@ import { z } from "zod";
 
 import { compareDateOnly, type DateOnly, isDateOnly } from "@/utils/dates";
 
-import { type FileConstraints, type FileLike, validateFiles } from "./files";
+import {
+  type FileConstraints,
+  type FileLike,
+  type FileValidationMessages,
+  validateFiles,
+} from "./files";
 
 // Plain decimal notation only: no exponent, no hex, no thousands separators, no leading "+".
 // Locale-specific decimal separators belong to the i18n layer.
@@ -165,25 +170,34 @@ export function optionalDateOnlyInput(options: DateOnlyInputOptions = {}) {
 
 const RANGE_ORDER_MESSAGE = "The end date must be on or after the start date.";
 
+export interface DateRangeInputOptions extends DateOnlyInputOptions {
+  readonly messages?: DateOnlyInputOptions["messages"] & {
+    /** Shown on `to` when it is before `from`. */
+    readonly rangeOrder?: string;
+  };
+}
+
 /**
  * An open date range: input `{ from: string; to: string }` ("" for an open end), output
  * `{ from: DateOnly | null; to: DateOnly | null }`. `to` before `from` is an error on `to`.
  */
-export function dateRangeInput(options: DateOnlyInputOptions = {}) {
+export function dateRangeInput(options: DateRangeInputOptions = {}) {
   const end = optionalDateOnlyInput(options);
+  const message = options.messages?.rangeOrder ?? RANGE_ORDER_MESSAGE;
   return z.object({ from: end, to: end }).superRefine((range, ctx) => {
     if (range.from !== null && range.to !== null && compareDateOnly(range.to, range.from) < 0) {
-      ctx.addIssue({ code: "custom", path: ["to"], message: RANGE_ORDER_MESSAGE });
+      ctx.addIssue({ code: "custom", path: ["to"], message });
     }
   });
 }
 
 /** A date range with both ends required: output `{ from: DateOnly; to: DateOnly }`. */
-export function requiredDateRangeInput(options: DateOnlyInputOptions = {}) {
+export function requiredDateRangeInput(options: DateRangeInputOptions = {}) {
   const end = dateOnlyInput(options);
+  const message = options.messages?.rangeOrder ?? RANGE_ORDER_MESSAGE;
   return z.object({ from: end, to: end }).superRefine((range, ctx) => {
     if (compareDateOnly(range.to, range.from) < 0) {
-      ctx.addIssue({ code: "custom", path: ["to"], message: RANGE_ORDER_MESSAGE });
+      ctx.addIssue({ code: "custom", path: ["to"], message });
     }
   });
 }
@@ -204,6 +218,11 @@ function isFileLike(value: unknown): value is FileLike {
 export interface FileListInputOptions extends FileConstraints {
   /** Fewest files required (default 0). */
   readonly minFiles?: number;
+  readonly messages?: FileValidationMessages & {
+    /** A list entry that is not a file. */
+    readonly invalid?: string;
+    readonly minFiles?: (minFiles: number) => string;
+  };
 }
 
 /**
@@ -212,17 +231,21 @@ export interface FileListInputOptions extends FileConstraints {
  */
 export function fileListInput<TFile extends FileLike = File>(options: FileListInputOptions = {}) {
   return z
-    .array(z.custom<TFile>(isFileLike, { message: "Select a valid file." }))
+    .array(
+      z.custom<TFile>(isFileLike, { message: options.messages?.invalid ?? "Select a valid file." }),
+    )
     .superRefine((files, ctx) => {
       const minFiles = options.minFiles ?? 0;
       if (files.length < minFiles) {
         ctx.addIssue({
           code: "custom",
-          message: minFiles === 1 ? "Select a file." : `Select at least ${minFiles} files.`,
+          message:
+            options.messages?.minFiles?.(minFiles) ??
+            (minFiles === 1 ? "Select a file." : `Select at least ${minFiles} files.`),
         });
         return;
       }
-      const { rejected } = validateFiles(files, options);
+      const { rejected } = validateFiles(files, options, [], options.messages);
       const first = rejected[0];
       if (first !== undefined) ctx.addIssue({ code: "custom", message: first.message });
     });

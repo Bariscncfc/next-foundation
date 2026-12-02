@@ -515,6 +515,40 @@ export default defineConfig([
     },
   },
 
+  // SEO: pure, locale-agnostic helpers. src/i18n/ composes them with translations and locale
+  // routing; only `*.server.ts` files may read server configuration.
+  {
+    files: ["src/lib/seo/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    ignores: ["src/lib/seo/**/*.server.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [cnPackageRestriction],
+          patterns: [
+            {
+              group: [
+                "server-only",
+                "next/headers",
+                "next/server",
+                "@/config/env.server",
+                "./*.server",
+                "./*.server.*",
+              ],
+              message:
+                "Only src/lib/seo/*.server.ts may read server configuration. The other SEO helpers must stay pure and importable anywhere.",
+            },
+            {
+              group: ["next-intl", "next-intl/*", "use-intl", "use-intl/*"],
+              message:
+                "SEO helpers are locale-agnostic. Compose localized metadata in src/i18n/seo.server.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Forms and data tables: domain-independent infrastructure that features feed. They never fetch,
   // read the session, or depend on each other; queries, mutations, and permission checks stay in
   // the feature that renders them.

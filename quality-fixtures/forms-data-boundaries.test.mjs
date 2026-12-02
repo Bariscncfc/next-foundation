@@ -159,7 +159,12 @@ describe("form and table components", () => {
 
 describe("the template ships no example feature", () => {
   test("no features, showcase route, or fixture endpoints in the template", () => {
-    for (const relative of ["src/features", "src/app/showcase", "src/app/api/playground"]) {
+    for (const relative of [
+      "src/features",
+      "src/app/showcase",
+      "src/app/[locale]/showcase",
+      "src/app/api/playground",
+    ]) {
       assert.ok(!existsSync(path.join(templateRoot, relative)), relative);
     }
     for (const file of templateSources) {
@@ -227,7 +232,7 @@ describe("example feature (playground)", { skip: !hasOverlay }, () => {
   });
 
   test("the page is a Server Component that requires a session", () => {
-    const page = read(path.join(overlayRoot, "src/app/showcase/data-management/page.tsx"));
+    const page = read(path.join(overlayRoot, "src/app/[locale]/showcase/data-management/page.tsx"));
     assert.doesNotMatch(page, /^["']use client["']/m);
     assert.match(page, /requireSession\(/);
   });

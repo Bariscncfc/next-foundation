@@ -29,11 +29,23 @@ function normalizePathOnly(pathname: string): string {
   return clean === "" ? "/" : clean;
 }
 
+// A leading segment shaped like a locale (`en`, `tr`, `pt-BR`). Locale-prefixed routing puts auth
+// routes at `/tr/logout`, so disallowed paths are also matched without such a segment. Blocking a
+// non-locale path of the same shape only falls back to the safe default.
+const LOCALE_SEGMENT = /^\/[a-z]{2,3}(?:-[a-z0-9]{2,8})*(?=\/|$)/i;
+
+function withoutLocaleSegment(pathname: string): string {
+  return normalizePathOnly(pathname.replace(LOCALE_SEGMENT, ""));
+}
+
 function matchesDisallowedPath(pathname: string, disallowed: string): boolean {
-  const target = normalizePathOnly(pathname);
   const blocked = normalizePathOnly(disallowed);
   if (blocked === "/") return false;
-  return target === blocked || target.startsWith(`${blocked}/`);
+  const blockedForms = [blocked, withoutLocaleSegment(blocked)].filter((form) => form !== "/");
+  const target = normalizePathOnly(pathname);
+  return [target, withoutLocaleSegment(target)].some((candidate) =>
+    blockedForms.some((form) => candidate === form || candidate.startsWith(`${form}/`)),
+  );
 }
 
 function fullyDecodeSafely(value: string): string | undefined {

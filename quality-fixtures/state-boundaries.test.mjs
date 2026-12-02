@@ -115,7 +115,7 @@ describe("provider and layout", () => {
   });
 
   test("the root layout stays a Server Component and renders each provider once", () => {
-    const layout = readTemplate("src/app/layout.tsx");
+    const layout = readTemplate("src/app/[locale]/layout.tsx");
     assert.doesNotMatch(layout, /^["']use client["']/m);
     for (const tag of ["ThemeProvider", "QueryProvider", "TooltipProvider", "Toaster"]) {
       assert.equal(layout.match(new RegExp(`<${tag}\\b`, "g"))?.length, 1, `<${tag}> count`);
@@ -233,6 +233,7 @@ describe("shared building blocks stay generic", () => {
     assert.ok(!existsSync(path.join(templateRoot, "src/stores/density.store.ts")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/api/playground/people")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/showcase/state")));
+    assert.ok(!existsSync(path.join(templateRoot, "src/app/[locale]/showcase/state")));
     for (const file of templateSources) {
       assert.doesNotMatch(readFileSync(file, "utf8"), /features\/people/, rel(file));
     }
@@ -276,7 +277,7 @@ describe("example feature wiring", { skip: !hasOverlay }, () => {
     for (const file of sourcesIn(path.join(feature, "components"))) {
       assert.match(readFileSync(file, "utf8"), /^["']use client["']/, rel(file));
     }
-    const page = read(overlayRoot, "src/app/showcase/state/page.tsx");
+    const page = read(overlayRoot, "src/app/[locale]/showcase/state/page.tsx");
     assert.doesNotMatch(page, /^["']use client["']/m);
     assert.match(page, /getServerQueryClient\(\)/);
     assert.match(page, /<HydrationBoundary state=\{dehydrate\(queryClient\)\}>/);

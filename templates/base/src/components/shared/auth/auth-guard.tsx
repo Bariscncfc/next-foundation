@@ -14,6 +14,13 @@ export interface AuthGuardProps {
   readonly loadingFallback?: ReactNode;
   /** Rendered on a temporary session retrieval outage (`"error"`). */
   readonly errorFallback?: ReactNode;
+  /** Text of the default loading and error states. */
+  readonly labels?: {
+    readonly loading?: string;
+    readonly errorTitle?: string;
+    readonly errorDescription?: string;
+    readonly retry?: string;
+  };
 }
 
 /**
@@ -27,12 +34,13 @@ export function AuthGuard({
   fallback = null,
   loadingFallback,
   errorFallback,
+  labels = {},
 }: AuthGuardProps) {
   const { status, error, revalidateSession } = useAuth();
 
   if (status === "loading") {
     return loadingFallback === undefined ? (
-      <LoadingState label="Checking session…" />
+      <LoadingState label={labels.loading ?? "Checking session…"} />
     ) : (
       <>{loadingFallback}</>
     );
@@ -41,8 +49,13 @@ export function AuthGuard({
   if (status === "error") {
     return errorFallback === undefined ? (
       <ErrorState
-        title="Unable to verify session"
-        description={error ?? "The authentication service is temporarily unavailable."}
+        title={labels.errorTitle ?? "Unable to verify session"}
+        description={
+          error ??
+          labels.errorDescription ??
+          "The authentication service is temporarily unavailable."
+        }
+        retryLabel={labels.retry}
         onRetry={() => void revalidateSession()}
       />
     ) : (

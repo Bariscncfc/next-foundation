@@ -1,7 +1,26 @@
 "use client";
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-import type { ReactNode } from "react";
+import { ThemeProvider as NextThemesProvider, type ThemeProviderProps } from "next-themes";
+import { type ReactNode, useSyncExternalStore } from "react";
+
+type ScriptProps = ThemeProviderProps["scriptProps"];
+
+const browserMountScriptProps: ScriptProps = { type: "text/plain" };
+const subscribeToNothing = () => () => {};
+
+/**
+ * The theme script only runs from server-rendered HTML. When this provider mounts in the browser
+ * instead (a locale switch remounts the locale layout; not-found pages render on the client), React
+ * would warn about the inert script, so it is rendered as a data block there. Server rendering and
+ * hydration use the server snapshot and keep the executable script.
+ */
+function useThemeScriptProps(): ScriptProps {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => browserMountScriptProps,
+    () => undefined,
+  );
+}
 
 /**
  * Light, dark, and system themes. next-themes injects a blocking script that applies the stored
@@ -9,12 +28,15 @@ import type { ReactNode } from "react";
  * localStorage, and keeps tabs in sync. Server Components passed as `children` stay on the server.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const scriptProps = useThemeScriptProps();
+
   return (
     <NextThemesProvider
       attribute="class"
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      scriptProps={scriptProps}
     >
       {children}
     </NextThemesProvider>

@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "back": "Geri",
+    "cancel": "İptal",
+    "clear": "Temizle",
+    "close": "Kapat",
+    "confirm": "Onayla",
+    "retry": "Tekrar dene"
+  },
+  "status": {
+    "loading": "Yükleniyor…"
+  },
+  "languageSwitcher": {
+    "label": "Dili değiştir",
+    "current": "Dil: {language}",
+    "switching": "Dil değiştiriliyor…"
+  },
+  "theme": {
+    "label": "Temayı değiştir",
+    "title": "Tema",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Sistem"
+  }
+}

@@ -6,7 +6,12 @@ packages:
 # validates the platform binary, which is already delivered through its
 # optional platform packages. Husky is intentionally not listed: it is
 # initialized by the root `prepare` lifecycle script, not a dependency script.
+# @swc/core and @parcel/watcher arrive through next-intl (its optional message
+# extractor); both ship prebuilt platform binaries, so their scripts are not
+# needed. Keep this list in sync with templates/base/pnpm-workspace.yaml.
 allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
   esbuild: false
 
 # Single source of truth for dev-tooling versions shared by workspace packages.

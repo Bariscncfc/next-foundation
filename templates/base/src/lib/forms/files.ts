@@ -37,6 +37,14 @@ export interface FileValidationResult<TFile extends FileLike = FileLike> {
   readonly rejected: FileRejection<TFile>[];
 }
 
+/** Display messages for rejections, for example localized ones. The `code` never changes. */
+export interface FileValidationMessages {
+  readonly type?: (file: FileLike) => string;
+  readonly empty?: (file: FileLike) => string;
+  readonly tooLarge?: (file: FileLike, maxSizeBytes: number) => string;
+  readonly tooMany?: (maxFiles: number) => string;
+}
+
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");
   return dot <= 0 ? "" : name.slice(dot).toLowerCase();
@@ -56,8 +64,12 @@ export function matchesAccept(file: FileLike, accept: readonly string[] | undefi
   });
 }
 
-/** Human-readable size with binary units (`1.5 MB` means 1.5 × 1024² bytes). */
-export function formatFileSize(bytes: number): string {
+/**
+ * Human-readable size with binary units (`1.5 MB` means 1.5 × 1024² bytes). With a `locale`, the
+ * number uses that locale's decimal separator (`1,5 MB` in Turkish); without one it is always
+ * `1.5 MB`, never the runtime's default locale, so server and browser output match.
+ */
+export function formatFileSize(bytes: number, locale?: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
   let value = bytes;
@@ -67,7 +79,11 @@ export function formatFileSize(bytes: number): string {
     unit += 1;
   }
   const rounded = unit === 0 || value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
-  return `${rounded} ${units[unit]}`;
+  const number =
+    locale === undefined
+      ? String(rounded)
+      : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(rounded);
+  return `${number} ${units[unit]}`;
 }
 
 /** Identity of a selected file for lists and duplicate detection (name, size, modification time). */
@@ -83,6 +99,7 @@ export function validateFiles<TFile extends FileLike>(
   files: readonly TFile[],
   constraints: FileConstraints,
   existing: readonly FileLike[] = [],
+  messages: FileValidationMessages = {},
 ): FileValidationResult<TFile> {
   const accepted: TFile[] = [];
   const rejected: FileRejection<TFile>[] = [];
@@ -92,14 +109,24 @@ export function validateFiles<TFile extends FileLike>(
     const key = fileKey(file);
     if (seen.has(key)) continue;
     if (!matchesAccept(file, constraints.accept)) {
-      rejected.push({ file, code: "file-type", message: `${file.name} is not an accepted type.` });
+      rejected.push({
+        file,
+        code: "file-type",
+        message: messages.type?.(file) ?? `${file.name} is not an accepted type.`,
+      });
     } else if (file.size === 0) {
-      rejected.push({ file, code: "empty-file", message: `${file.name} is empty.` });
+      rejected.push({
+        file,
+        code: "empty-file",
+        message: messages.empty?.(file) ?? `${file.name} is empty.`,
+      });
     } else if (constraints.maxSizeBytes !== undefined && file.size > constraints.maxSizeBytes) {
       rejected.push({
         file,
         code: "file-too-large",
-        message: `${file.name} is larger than ${formatFileSize(constraints.maxSizeBytes)}.`,
+        message:
+          messages.tooLarge?.(file, constraints.maxSizeBytes) ??
+          `${file.name} is larger than ${formatFileSize(constraints.maxSizeBytes)}.`,
       });
     } else if (
       constraints.maxFiles !== undefined &&
@@ -108,7 +135,9 @@ export function validateFiles<TFile extends FileLike>(
       rejected.push({
         file,
         code: "too-many-files",
-        message: `Select at most ${constraints.maxFiles} ${constraints.maxFiles === 1 ? "file" : "files"}.`,
+        message:
+          messages.tooMany?.(constraints.maxFiles) ??
+          `Select at most ${constraints.maxFiles} ${constraints.maxFiles === 1 ? "file" : "files"}.`,
       });
     } else {
       accepted.push(file);

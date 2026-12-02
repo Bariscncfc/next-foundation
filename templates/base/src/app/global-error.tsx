@@ -9,6 +9,8 @@ type GlobalErrorProps = {
   retry: () => void;
 };
 
+// Replaces the whole document when the locale layout itself fails, so no locale, messages, or
+// providers are available. It deliberately renders static default-locale text.
 export default function GlobalError({ error, retry }: GlobalErrorProps) {
   return (
     <html lang="en">

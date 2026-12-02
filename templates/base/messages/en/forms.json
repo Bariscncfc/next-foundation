@@ -1,0 +1,43 @@
+{
+  "actions": {
+    "submit": "Save",
+    "submitting": "Saving…"
+  },
+  "errorSummary": "Please review the highlighted fields.",
+  "select": {
+    "placeholder": "Select an option",
+    "loading": "Loading options…",
+    "empty": "No options available",
+    "clear": "Clear selection"
+  },
+  "multiSelect": {
+    "placeholder": "Select options",
+    "search": "Filter options"
+  },
+  "combobox": {
+    "search": "Search options",
+    "searchPlaceholder": "Search…",
+    "empty": "No results"
+  },
+  "datePicker": {
+    "placeholder": "Pick a date",
+    "clear": "Clear date"
+  },
+  "dateRangePicker": {
+    "placeholder": "Pick a date range",
+    "clear": "Clear dates"
+  },
+  "fileUpload": {
+    "browse": "Choose files",
+    "drop": "or drag and drop them here",
+    "uploading": "Uploading…",
+    "selectedFiles": "Selected files",
+    "remove": "Remove {name}"
+  },
+  "unsavedChanges": {
+    "title": "Discard unsaved changes?",
+    "description": "Your changes will be lost if you leave this page.",
+    "confirm": "Discard changes",
+    "cancel": "Keep editing"
+  }
+}
