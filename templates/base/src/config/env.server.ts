@@ -48,6 +48,10 @@ const serverEnvSchema = z.object({
     .optional(),
   // Opt-in to trust X-Forwarded-Host / X-Forwarded-Proto from a reverse proxy you control.
   AUTH_TRUST_PROXY: z.enum(["true", "false"]).optional(),
+  // Where this build runs. Search engine indexing is possible only in "production".
+  DEPLOYMENT_ENV: z.enum(["development", "preview", "staging", "production"]).optional(),
+  // Explicit indexing decision; "index" takes effect only together with DEPLOYMENT_ENV=production.
+  SITE_INDEXING: z.enum(["index", "noindex"]).optional(),
   // Escape hatch strictly for isolated Docker/CI asset build steps; runtime auth operations still validate required fields.
   SKIP_ENV_VALIDATION: z.enum(["true", "false"]).optional(),
 });
@@ -63,6 +67,8 @@ function parseServerEnv(): ServerEnv {
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_TRUSTED_ORIGINS: process.env.AUTH_TRUSTED_ORIGINS,
     AUTH_TRUST_PROXY: process.env.AUTH_TRUST_PROXY,
+    DEPLOYMENT_ENV: process.env.DEPLOYMENT_ENV,
+    SITE_INDEXING: process.env.SITE_INDEXING,
     SKIP_ENV_VALIDATION: process.env.SKIP_ENV_VALIDATION,
   };
 

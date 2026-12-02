@@ -1,0 +1,32 @@
+{
+  "title": "A server-first foundation for Next.js applications.",
+  "description": "This starter page is a React Server Component. Replace it with your application and keep the conventions that help it grow.",
+  "capabilitiesHeading": "Foundation capabilities",
+  "capabilities": {
+    "appRouter": {
+      "title": "Next.js App Router",
+      "description": "Routes, layouts, and boundaries use native App Router conventions."
+    },
+    "serverComponents": {
+      "title": "Server Components first",
+      "description": "Pages render on the server by default and ship no client JavaScript unless needed."
+    },
+    "typescript": {
+      "title": "Strict TypeScript",
+      "description": "Strict compiler checks, indexed access safety, and the @/* path alias."
+    },
+    "designSystem": {
+      "title": "Design system",
+      "description": "shadcn/ui primitives on semantic Tailwind CSS v4 tokens, in light and dark."
+    },
+    "environment": {
+      "title": "Validated environment",
+      "description": "Zod contracts keep server-only and public variables separate."
+    },
+    "i18n": {
+      "title": "Internationalization",
+      "description": "Locale-prefixed routes, typed messages, and localized formatting with next-intl."
+    }
+  },
+  "renderedIn": "Rendered on the server in <code>{mode}</code> mode. Edit <code>{file}</code> to get started."
+}

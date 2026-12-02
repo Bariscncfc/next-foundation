@@ -82,6 +82,11 @@ export interface FieldErrorMappingOptions<TFieldValues extends FieldValues> {
   readonly unknownFields?: "form" | "ignore";
   /** Used when a backend message is empty. */
   readonly fallbackMessage?: string;
+  /**
+   * Display message for a stable backend error `code` (`"too_short"`), for example a localized one.
+   * Return `undefined` to keep the backend message. Codes are machine-readable and never shown.
+   */
+  readonly messageForCode?: (code: string, error: FieldError) => string | undefined;
 }
 
 export interface MappedFieldError<TFieldValues extends FieldValues> {
@@ -116,7 +121,11 @@ export function mapFieldErrors<TFieldValues extends FieldValues>(
   };
 
   for (const error of errors) {
-    const message = error.message.trim() === "" ? fallback : error.message;
+    const byCode =
+      error.code === undefined || error.code === ""
+        ? undefined
+        : options.messageForCode?.(error.code, error);
+    const message = byCode ?? (error.message.trim() === "" ? fallback : error.message);
     const segments = parseFieldPath(error.field);
 
     if (segments !== undefined && segments.length === 0) {
@@ -196,6 +205,8 @@ export interface HandleSubmitErrorOptions<TFieldValues extends FieldValues>
   extends FieldErrorMappingOptions<TFieldValues>, ApplyFieldErrorsOptions {
   /** HTTP statuses whose `fieldErrors` are validation results. Default 400, 409, and 422. */
   readonly validationStatuses?: readonly number[];
+  /** Message for failures that are not API errors. Default `DEFAULT_SUBMIT_ERROR_MESSAGE`. */
+  readonly submitErrorMessage?: string;
 }
 
 /**
@@ -222,7 +233,9 @@ export function handleSubmitError<TFieldValues extends FieldValues>(
   }
   return {
     kind: "failure",
-    message: isApiError(error) ? error.message : DEFAULT_SUBMIT_ERROR_MESSAGE,
+    message: isApiError(error)
+      ? error.message
+      : (options.submitErrorMessage ?? DEFAULT_SUBMIT_ERROR_MESSAGE),
     reference: isApiError(error) ? error.requestId : undefined,
     status: isApiError(error) ? error.status : undefined,
     retryable: isApiError(error) ? error.retryable : false,

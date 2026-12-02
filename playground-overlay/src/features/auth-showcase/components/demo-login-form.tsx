@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useLocale } from "next-intl";
 import { type FormEvent, useState } from "react";
 
 import { ContentCard } from "@/components/shared/content/content-card";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { Link, localizeHref } from "@/i18n/navigation";
 
 import { DEMO_IDENTITY_CARDS } from "../schemas/auth-showcase.schema";
 
@@ -21,6 +22,7 @@ export function DemoLoginForm({
   readonly sanitizedReturnTo: string;
 }) {
   const { login } = useAuth();
+  const locale = useLocale();
   const [identifier, setIdentifier] = useState("ada@demo.example");
   const [secret, setSecret] = useState("demo-admin-pass");
   const [pending, setPending] = useState(false);
@@ -35,7 +37,7 @@ export function DemoLoginForm({
       const result = await login({
         identifier: nextIdentifier,
         secret: nextSecret,
-        returnTo: returnTo ?? "/showcase/auth",
+        returnTo: returnTo ?? localizeHref("/showcase/auth", locale),
       });
       if (result.status === "failed") {
         setErrorMessage(result.error.message);

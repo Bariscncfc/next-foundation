@@ -16,6 +16,8 @@ type ErrorStateProps = Omit<EmptyStateProps, "title"> & {
    */
   onRetry?: () => void;
   retryLabel?: string;
+  /** Text before the reference. */
+  referenceLabel?: string;
 };
 
 /** Generic, safe error message announced to assistive technology (`role="alert"`). */
@@ -25,6 +27,7 @@ export function ErrorState({
   reference,
   onRetry,
   retryLabel = "Try again",
+  referenceLabel = "Reference:",
   action,
   icon = <CircleAlertIcon className="text-destructive" />,
   ...props
@@ -39,7 +42,7 @@ export function ErrorState({
           {description}
           {reference ? (
             <span className="mt-2 block text-xs">
-              Reference: <code className="font-mono">{reference}</code>
+              {referenceLabel} <code className="font-mono">{reference}</code>
             </span>
           ) : null}
         </>

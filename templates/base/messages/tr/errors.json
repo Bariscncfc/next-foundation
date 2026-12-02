@@ -1,0 +1,17 @@
+{
+  "generic": {
+    "title": "Bir sorun oluştu",
+    "description": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
+    "reference": "Referans:"
+  },
+  "page": {
+    "description": "Bu sayfa yüklenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Sayfa bulunamadı",
+    "description": "Aradığınız sayfa mevcut değil veya taşınmış.",
+    "backHome": "Ana sayfaya dön"
+  },
+  "submit": "Bir sorun oluştu. Lütfen tekrar deneyin."
+}

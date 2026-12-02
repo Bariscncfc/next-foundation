@@ -24,11 +24,42 @@ import { cn } from "@/utils/cn";
 
 export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 
+export interface DataTablePaginationLabels {
+  /** Accessible name of the pagination landmark. */
+  readonly label: string;
+  readonly noRows: string;
+  readonly range: (from: number, to: number) => string;
+  readonly rangeOfTotal: (from: number, to: number, total: number) => string;
+  readonly rowsPerPage: string;
+  readonly page: (page: number) => string;
+  readonly pageOfTotal: (page: number, pageCount: number) => string;
+  readonly first: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly last: string;
+}
+
+export const DEFAULT_PAGINATION_LABELS: DataTablePaginationLabels = {
+  label: "Pagination",
+  noRows: "No rows",
+  range: (from, to) => `Showing ${from}–${to}`,
+  rangeOfTotal: (from, to, total) => `Showing ${from}–${to} of ${total}`,
+  rowsPerPage: "Rows per page",
+  page: (page) => `Page ${page}`,
+  pageOfTotal: (page, pageCount) => `Page ${page} of ${pageCount}`,
+  first: "First page",
+  previous: "Previous page",
+  next: "Next page",
+  last: "Last page",
+};
+
 export interface DataTablePaginationProps<TData extends RowData> {
   readonly table: Table<TData>;
   /** Server mode: what the backend reported. Omit in client mode (the table counts its rows). */
   readonly serverPagination?: ServerPaginationInfo;
   readonly pageSizeOptions?: readonly number[];
+  /** Overrides for the default English text, for example localized labels. */
+  readonly labels?: Partial<DataTablePaginationLabels>;
   readonly className?: string;
 }
 
@@ -38,9 +69,11 @@ export function DataTablePagination<TData extends RowData>({
   table,
   serverPagination,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  labels,
   className,
 }: DataTablePaginationProps<TData>) {
   const pageSizeId = useId();
+  const text = { ...DEFAULT_PAGINATION_LABELS, ...labels };
   const { pageIndex, pageSize } = table.getState().pagination;
   const totalRows =
     serverPagination === undefined
@@ -56,13 +89,13 @@ export function DataTablePagination<TData extends RowData>({
     : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
 
   let summary: string;
-  if (range === undefined) summary = "No rows";
-  else if (totalKnown) summary = `Showing ${range.from}–${range.to} of ${totalRows}`;
-  else summary = `Showing ${range.from}–${range.to}`;
+  if (range === undefined) summary = text.noRows;
+  else if (totalKnown) summary = text.rangeOfTotal(range.from, range.to, totalRows);
+  else summary = text.range(range.from, range.to);
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={text.label}
       className={cn("flex flex-wrap items-center justify-between gap-3 text-sm", className)}
     >
       <p aria-live="polite" className="text-muted-foreground">
@@ -71,7 +104,7 @@ export function DataTablePagination<TData extends RowData>({
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <span id={pageSizeId} className="text-muted-foreground">
-            Rows per page
+            {text.rowsPerPage}
           </span>
           <Select
             value={String(pageSize)}
@@ -94,8 +127,8 @@ export function DataTablePagination<TData extends RowData>({
         </div>
         <span className="text-muted-foreground">
           {totalKnown
-            ? `Page ${pageCount === 0 ? 0 : pageIndex + 1} of ${pageCount}`
-            : `Page ${pageIndex + 1}`}
+            ? text.pageOfTotal(pageCount === 0 ? 0 : pageIndex + 1, pageCount)
+            : text.page(pageIndex + 1)}
         </span>
         <div className="flex items-center gap-1">
           {totalKnown ? (
@@ -103,7 +136,7 @@ export function DataTablePagination<TData extends RowData>({
               type="button"
               variant="outline"
               size="icon-sm"
-              aria-label="First page"
+              aria-label={text.first}
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.firstPage()}
             >
@@ -114,7 +147,7 @@ export function DataTablePagination<TData extends RowData>({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Previous page"
+            aria-label={text.previous}
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
           >
@@ -124,7 +157,7 @@ export function DataTablePagination<TData extends RowData>({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Next page"
+            aria-label={text.next}
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
           >
@@ -135,7 +168,7 @@ export function DataTablePagination<TData extends RowData>({
               type="button"
               variant="outline"
               size="icon-sm"
-              aria-label="Last page"
+              aria-label={text.last}
               disabled={!table.getCanNextPage()}
               onClick={() => table.lastPage()}
             >

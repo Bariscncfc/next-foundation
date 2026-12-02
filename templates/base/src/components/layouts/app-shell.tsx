@@ -11,6 +11,8 @@ type AppShellProps = {
   footer?: ReactNode;
   /** Render a skip link as the first focusable element. Disable it when a parent renders one. */
   skipLink?: boolean;
+  /** Text of the skip link. */
+  skipLinkLabel?: string;
   /** Id of the main landmark, targeted by the skip link. */
   mainId?: string;
   className?: string;
@@ -26,13 +28,14 @@ export function AppShell({
   header,
   footer,
   skipLink = true,
+  skipLinkLabel,
   mainId = MAIN_CONTENT_ID,
   className,
   mainClassName,
 }: AppShellProps) {
   return (
     <div data-slot="app-shell" className={cn("flex min-h-dvh min-w-0 flex-col", className)}>
-      {skipLink ? <SkipToContent targetId={mainId} /> : null}
+      {skipLink ? <SkipToContent targetId={mainId}>{skipLinkLabel}</SkipToContent> : null}
       {header}
       {/* tabIndex lets the skip link move focus here; focus is programmatic only, so no outline. */}
       <main id={mainId} tabIndex={-1} className={cn("min-w-0 flex-1 outline-none", mainClassName)}>

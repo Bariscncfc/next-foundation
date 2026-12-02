@@ -33,6 +33,8 @@ type NavContext = {
   pathname: string;
   activeHref: string | undefined;
   onNavigate: () => void;
+  externalLinkLabel: string;
+  submenuLabel: string;
 };
 
 function ariaCurrent(link: NavLink, { pathname, activeHref }: NavContext) {
@@ -68,7 +70,7 @@ function NavAnchor({ link, context, children, onClick, ...props }: NavAnchorProp
       <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onClick} {...props}>
         {label}
         <ExternalLinkIcon aria-hidden="true" className="ml-auto opacity-60" />
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> {context.externalLinkLabel}</span>
       </a>
     );
   }
@@ -160,7 +162,7 @@ function CollapsibleNavItem({
             </SidebarMenuButton>
             <CollapsibleTrigger asChild>
               <SidebarMenuAction
-                aria-label={`${item.title} pages`}
+                aria-label={context.submenuLabel.replaceAll("{title}", item.title)}
                 className="transition-transform group-data-[state=open]/collapsible:rotate-90"
               >
                 <ChevronRightIcon aria-hidden="true" />
@@ -242,13 +244,22 @@ type SidebarNavProps = {
   groups: readonly NavGroup[];
   /** Accessible name of the navigation landmark. */
   label?: string;
+  /** Screen reader suffix of external links. */
+  externalLinkLabel?: string;
+  /** Accessible name of a section's expand button; `{title}` is replaced by the section title. */
+  submenuLabel?: string;
 };
 
 /**
  * Renders navigation groups inside a `Sidebar`. Exactly one link (the most specific match for the
  * current pathname) is marked active; following a link closes the mobile drawer.
  */
-export function SidebarNav({ groups, label = "Main" }: SidebarNavProps) {
+export function SidebarNav({
+  groups,
+  label = "Main",
+  externalLinkLabel = "(opens in a new tab)",
+  submenuLabel = "{title} pages",
+}: SidebarNavProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const context: NavContext = {
@@ -257,6 +268,8 @@ export function SidebarNav({ groups, label = "Main" }: SidebarNavProps) {
     onNavigate: () => {
       if (isMobile) setOpenMobile(false);
     },
+    externalLinkLabel,
+    submenuLabel,
   };
 
   return (

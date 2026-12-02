@@ -23,7 +23,7 @@ How the application shells and shared compositions in `templates/base` (P5) are 
 | `src/utils/navigation.ts` | `isPathActive`, `getActiveHref`, `isActiveLink`, `containsActiveLink`, `filterNavGroups`, `normalizePathname`, `isExternalHref` | Both (pure) |
 | `src/components/ui/` | New primitives: `sidebar`, `collapsible`, `breadcrumb` (29 in total) | Mixed |
 
-The route boundaries from P2 (`error.tsx`, `global-error.tsx`, `loading.tsx`) now render `ErrorState` and `LoadingState`. **No new dependencies** were added: the new primitives use `radix-ui` and `lucide-react`, which P4 already installed.
+The route boundaries from P2 (`error.tsx`, `global-error.tsx`, `loading.tsx`) now render `ErrorState` and `LoadingState`. P10 removed the root `loading.tsx` so `notFound()` and redirects keep their status codes ([Internationalization Guide §8](./i18n.md#8-not-found-pages-and-status-codes)); segments add their own. **No new dependencies** were added: the new primitives use `radix-ui` and `lucide-react`, which P4 already installed.
 
 The template has no dashboard, login, or marketing routes. Its home page is unchanged; generated apps add routes and wrap them in a layout. Demonstrations live in the playground only (section 12).
 

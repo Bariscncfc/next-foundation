@@ -1,0 +1,45 @@
+{
+  "required": "This field is required.",
+  "invalid": "This value is not valid.",
+  "text": {
+    "tooShort": "{minimum, plural, one {Enter at least # character.} other {Enter at least # characters.}}",
+    "tooLong": "{maximum, plural, one {Enter at most # character.} other {Enter at most # characters.}}",
+    "email": "Enter a valid email address.",
+    "url": "Enter a valid URL."
+  },
+  "number": {
+    "required": "Enter a number.",
+    "invalid": "Enter a valid number.",
+    "integer": "Enter a whole number.",
+    "min": "Enter {min, number} or more.",
+    "max": "Enter {max, number} or less."
+  },
+  "date": {
+    "required": "Select a date.",
+    "invalid": "Enter a valid date.",
+    "min": "Select {min} or later.",
+    "max": "Select {max} or earlier.",
+    "rangeOrder": "The end date must be on or after the start date."
+  },
+  "file": {
+    "invalid": "Select a valid file.",
+    "minFiles": "{count, plural, one {Select a file.} other {Select at least # files.}}",
+    "type": "{name} is not an accepted type.",
+    "empty": "{name} is empty.",
+    "tooLarge": "{name} is larger than {size}.",
+    "tooMany": "{max, plural, one {Select at most # file.} other {Select at most # files.}}"
+  },
+  "selection": {
+    "required": "Select an option.",
+    "tooFew": "{minimum, plural, one {Select at least # option.} other {Select at least # options.}}",
+    "tooMany": "{maximum, plural, one {Select at most # option.} other {Select at most # options.}}"
+  },
+  "codes": {
+    "required": "This field is required.",
+    "invalid": "This value is not valid.",
+    "tooShort": "This value is too short.",
+    "tooLong": "This value is too long.",
+    "outOfRange": "This value is out of range.",
+    "alreadyExists": "This value is already in use."
+  }
+}

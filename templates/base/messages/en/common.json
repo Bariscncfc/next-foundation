@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "confirm": "Confirm",
+    "retry": "Try again"
+  },
+  "status": {
+    "loading": "Loading…"
+  },
+  "languageSwitcher": {
+    "label": "Change language",
+    "current": "Language: {language}",
+    "switching": "Switching language…"
+  },
+  "theme": {
+    "label": "Change theme",
+    "title": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  }
+}

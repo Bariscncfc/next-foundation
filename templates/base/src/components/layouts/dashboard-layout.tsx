@@ -19,12 +19,28 @@ import {
 } from "@/components/ui/sidebar";
 import type { NavGroup } from "@/types/navigation";
 
+/** Text of the layout's chrome. Omitted entries keep their English defaults. */
+export type DashboardLayoutLabels = {
+  /** Accessible name of the sidebar navigation landmark. */
+  navigation?: string;
+  toggleSidebar?: string;
+  /** Screen reader title and description of the mobile sidebar drawer. */
+  sidebarTitle?: string;
+  sidebarDescription?: string;
+  closeSidebar?: string;
+  externalLink?: string;
+  /** Accessible name of a section's expand button; `{title}` is replaced by the section title. */
+  submenu?: string;
+  skipToContent?: string;
+};
+
 type DashboardLayoutProps = {
   /** Route content. Server Components passed here stay on the server. */
   children: ReactNode;
   navigation: readonly NavGroup[];
   /** Accessible name of the sidebar navigation landmark. */
   navigationLabel?: string;
+  labels?: DashboardLayoutLabels;
   /** Sidebar header, usually a `DashboardBrand`. */
   brand?: ReactNode;
   /** Sidebar footer, for example a secondary link or a workspace switcher. */
@@ -49,7 +65,8 @@ type DashboardLayoutProps = {
 export function DashboardLayout({
   children,
   navigation,
-  navigationLabel = "Main",
+  navigationLabel,
+  labels = {},
   brand,
   sidebarFooter,
   breadcrumbs,
@@ -61,21 +78,33 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   return (
     <SidebarProvider defaultOpen={defaultSidebarOpen}>
-      <SkipToContent />
-      <Sidebar collapsible="icon">
+      <SkipToContent>{labels.skipToContent}</SkipToContent>
+      <Sidebar
+        collapsible="icon"
+        mobileLabels={{
+          title: labels.sidebarTitle,
+          description: labels.sidebarDescription,
+          close: labels.closeSidebar,
+        }}
+      >
         {brand ? <SidebarHeader>{brand}</SidebarHeader> : null}
         <SidebarContent>
-          <SidebarNav groups={navigation} label={navigationLabel} />
+          <SidebarNav
+            groups={navigation}
+            label={navigationLabel ?? labels.navigation}
+            externalLinkLabel={labels.externalLink}
+            submenuLabel={labels.submenu}
+          />
         </SidebarContent>
         {sidebarFooter ? <SidebarFooter>{sidebarFooter}</SidebarFooter> : null}
-        <SidebarRail />
+        <SidebarRail label={labels.toggleSidebar} />
       </Sidebar>
       <AppShell
         skipLink={false}
         className="min-h-svh flex-1"
         header={
           <AppHeader
-            sidebarToggle={<SidebarTrigger className="-ml-1" />}
+            sidebarToggle={<SidebarTrigger className="-ml-1" label={labels.toggleSidebar} />}
             breadcrumbs={breadcrumbs}
             actions={headerActions}
             themeSwitcher={themeSwitcher}

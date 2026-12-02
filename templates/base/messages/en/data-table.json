@@ -1,0 +1,39 @@
+{
+  "search": {
+    "label": "Search",
+    "placeholder": "Search…"
+  },
+  "resetFilters": "Reset filters",
+  "empty": "No results.",
+  "error": "The data could not be loaded.",
+  "loadingRows": "Loading rows",
+  "loadingTable": "Loading table",
+  "columns": {
+    "label": "Columns",
+    "title": "Toggle columns"
+  },
+  "filters": {
+    "clear": "Clear filter",
+    "clearDates": "Clear dates"
+  },
+  "selection": {
+    "selectPage": "Select all rows on this page",
+    "selectRow": "Select {name}",
+    "summary": "{count, plural, one {# row selected on this page} other {# rows selected on this page}}",
+    "clear": "Clear selection"
+  },
+  "rowActions": "Actions for {name}",
+  "pagination": {
+    "label": "Pagination",
+    "noRows": "No rows",
+    "range": "Showing {from, number}–{to, number}",
+    "rangeOfTotal": "Showing {from, number}–{to, number} of {total, number}",
+    "rowsPerPage": "Rows per page",
+    "page": "Page {page, number}",
+    "pageOfTotal": "Page {page, number} of {pageCount, number}",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
+  }
+}

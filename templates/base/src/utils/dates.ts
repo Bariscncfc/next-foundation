@@ -60,6 +60,20 @@ export function fromDateOnly(value: DateOnly): Date {
   return date;
 }
 
+/**
+ * UTC midnight of a date-only value, for `Intl` formatters pinned to `timeZone: "UTC"` (the
+ * `dateOnly` format of next-intl). With the formatter in UTC, the same calendar day prints on the
+ * server and in every browser, whatever their time zones. Never format it in a local time zone.
+ */
+export function dateOnlyToUtcDate(value: DateOnly): Date {
+  const parts = readParts(value);
+  if (parts === undefined) throw new RangeError("Expected a YYYY-MM-DD calendar date.");
+  const [year, month, day] = parts;
+  const date = new Date(Date.UTC(2000, month - 1, day));
+  date.setUTCFullYear(year);
+  return date;
+}
+
 /** Negative, zero, or positive like `Array.prototype.sort` comparators. */
 export function compareDateOnly(a: DateOnly, b: DateOnly): number {
   return a < b ? -1 : a > b ? 1 : 0;

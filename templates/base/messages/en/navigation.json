@@ -1,0 +1,17 @@
+{
+  "main": "Main",
+  "menu": "Menu",
+  "openMenu": "Open menu",
+  "siteNavigation": "Site navigation",
+  "breadcrumb": "Breadcrumb",
+  "home": "Home",
+  "opensInNewTab": "(opens in a new tab)",
+  "accountMenu": "Account menu",
+  "signOut": "Sign out",
+  "closeMenu": "Close menu",
+  "toggleSidebar": "Toggle sidebar",
+  "sidebarTitle": "Sidebar",
+  "sidebarDescription": "Application navigation",
+  "submenu": "{title} pages",
+  "skipToContent": "Skip to main content"
+}

@@ -1,0 +1,17 @@
+{
+  "main": "Ana gezinme",
+  "menu": "Menü",
+  "openMenu": "Menüyü aç",
+  "siteNavigation": "Site gezinmesi",
+  "breadcrumb": "Sayfa yolu",
+  "home": "Ana sayfa",
+  "opensInNewTab": "(yeni sekmede açılır)",
+  "accountMenu": "Hesap menüsü",
+  "signOut": "Oturumu kapat",
+  "closeMenu": "Menüyü kapat",
+  "toggleSidebar": "Kenar çubuğunu aç/kapat",
+  "sidebarTitle": "Kenar çubuğu",
+  "sidebarDescription": "Uygulama gezinmesi",
+  "submenu": "{title} sayfaları",
+  "skipToContent": "Ana içeriğe geç"
+}

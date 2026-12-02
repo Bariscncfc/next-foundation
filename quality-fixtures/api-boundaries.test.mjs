@@ -126,5 +126,6 @@ describe("demonstration routes", () => {
   test("the canonical template has no API routes or playground demos", () => {
     assert.ok(!existsSync(path.join(templateRoot, "src/app/api")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/showcase")));
+    assert.ok(!existsSync(path.join(templateRoot, "src/app/[locale]/showcase")));
   });
 });

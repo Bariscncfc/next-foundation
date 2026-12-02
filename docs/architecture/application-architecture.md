@@ -32,7 +32,7 @@ src/
 
 | Directory | Included When | Responsibility |
 | :--- | :--- | :--- |
-| `src/app/` | Always (`base`) | Next.js App Router segments (`layout.tsx`, `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, Route Handlers). Thin routing and composition layer only. |
+| `src/app/` | Always (`base`) | Next.js App Router segments (`layout.tsx`, `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, Route Handlers, metadata routes). Pages live under `src/app/[locale]/` (P10). Thin routing and composition layer only. |
 | `src/features/` | On first feature or domain module (`auth`, `generate feature`) | Encapsulated vertical business domains (see Section 2). |
 | `src/components/ui/` | `ui` module (all profiles) | Low-level, domain-agnostic design system primitives (`Button`, `Input`, `Dialog` via `shadcn/ui`). |
 | `src/components/shared/` | `layouts` or multi-feature UI | Reusable composite UI patterns (`PageHeader`, `EmptyState`, `ErrorState`, `Breadcrumbs`, `ConfirmDialog`) with zero single-feature coupling. |
@@ -45,34 +45,38 @@ src/
 | `src/config/` | Always (`base`) | Validated environment contracts (`env.server.ts`, `env.client.ts`, shared `parse-env.ts`), site metadata constants, navigation definitions, feature flags. |
 | `src/types/` | When the first shared type exists (e.g. `navigation.ts` with the `layouts` module) | Global ambient types, shared contracts (`NavGroup`, `PaginatedResponse<T>`, `ApiError`), utility types. |
 | `src/utils/` | When the first shared helper exists (e.g. `cn` with the `ui` module) | Pure, stateless, framework-independent helper functions (`cn`, date/currency formatters, string helpers). |
-| `src/i18n/` | `i18n` module | Locale routing config, request-scoped message loader, and translation dictionaries. |
+| `src/i18n/` | `i18n` module | Locale config, routing, localized navigation, request config, message loading, formats, localized validation and SEO helpers. Message catalogs live in `messages/<locale>/<namespace>.json` at the project root. |
 | `src/styles/` | Always (`base`) | `globals.css`, Tailwind CSS v4 `@theme` design tokens, CSS custom properties. |
 
-### Base Template Contents (Implemented through P8)
+### Base Template Contents (Implemented through P10)
 
 `templates/base` currently contains only what the minimal foundation uses. `src/lib/`, `src/types/`, and other empty folders are **not** created; they appear with their first real file.
 
 ```text
 templates/base/
 ├── src/
-│   ├── app/          # layout.tsx, page.tsx, loading.tsx, error.tsx, global-error.tsx, not-found.tsx, icon.svg
+│   ├── app/          # [locale]/{layout, page, [...rest]/page, error, not-found, opengraph-image} (P10); pass-through layout.tsx, not-found.tsx, global-error.tsx, robots.ts, sitemap.ts, icon.svg
 │   ├── components/
 │   │   ├── ui/       # 32 shadcn/ui primitives (P4; sidebar, collapsible, breadcrumb in P5; calendar, field, table in P9)
-│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5); auth/ (P8); forms/, data-table/ (P9)
+│   │   ├── shared/   # theme-switcher.tsx (P4); content/, feedback/, navigation/, confirm-dialog.tsx (P5); auth/ (P8); forms/, data-table/ (P9); language-switcher.tsx, json-ld.tsx (P10)
 │   │   └── layouts/  # app-shell, app-header, dashboard, public, and auth layouts (P5)
-│   ├── config/       # env.server.ts, env.client.ts, parse-env.ts
+│   ├── config/       # env.server.ts, env.client.ts, parse-env.ts; site.ts (P10)
 │   ├── hooks/        # use-search-param-updates.ts (P7), use-auth.ts (P8), use-unsaved-changes.ts (P9)
+│   ├── i18n/         # config, routing, navigation, request, messages, formats, labels, validation, proxy, server, seo.server (P10)
 │   ├── lib/
 │   │   ├── api/      # Native fetch HTTP client: http-client, server, client, errors, types, url, timeout, retry, response (P6)
 │   │   ├── auth/     # AuthAdapter contracts, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/* (P8)
 │   │   ├── data-table/ # Table mode options, page/sort/selection helpers, URL search-param builders (P9)
 │   │   ├── forms/    # Zod value builders, backend field-error mapping, file checks, submission guards (P9)
 │   │   ├── query/    # createQueryClient, retry, getQueryClient, getServerQueryClient, errors (P7)
+│   │   ├── seo/      # Trusted URLs, indexing policy, metadata builder, sitemap entries, structured data (P10)
 │   │   └── state/    # createStoreContext, createSafeJsonStorage (P7)
-│   ├── providers/    # theme-provider.tsx (P4), query-provider.tsx & query-devtools.tsx (P7), auth-provider.tsx (P8)
+│   ├── providers/    # theme-provider.tsx (P4), query-provider.tsx & query-devtools.tsx (P7), auth-provider.tsx (P8), client-messages-provider.tsx (P10)
+│   ├── proxy.ts      # Locale negotiation, auth pre-check, X-Robots-Tag (P10)
 │   ├── styles/       # globals.css (design tokens, P4; sidebar tokens, P5)
 │   ├── types/        # navigation.ts (P5, access rules in P8), pagination.ts (P6)
 │   └── utils/        # cn.ts (P4), navigation.ts (P5), search-params.ts (P7), dates.ts (P9)
+├── messages/         # en/, tr/: one JSON catalog per namespace (P10)
 ├── components.json   # shadcn/ui configuration (P4)
 ├── .env.example, .gitignore, README.md
 ├── next.config.ts, postcss.config.mjs, tsconfig.json, package.json
@@ -91,7 +95,8 @@ templates/base/
 - **Layouts and shared components (P5).** Slot-based Server Component shells (`AppShell`, `AppHeader`, `DashboardLayout`, `PublicLayout`, `AuthLayout`) with small client leaves (sidebar navigation, mobile drawers, user menu, confirm dialog), a typed navigation contract with a tested matcher, and shared content and feedback components. The template adds no routes that use them; the P2 error and loading boundaries reuse `ErrorState` and `LoadingState`. Layouts never import the theme module. Details: [Layouts Guide](../guides/layouts.md), [ADR-0015](../adr/0015-layout-shells-and-shared-components.md).
 - **API and networking (P6).** A dependency-free HTTP client over native `fetch` in `src/lib/api/`: `serverApi` (server-only entry point, private `API_BASE_URL`) and `clientApi` (browser, public `NEXT_PUBLIC_API_BASE_URL`), schema-inferred typing with Zod, a normalized `ApiError`, an operation-wide timeout, opt-in safe retries, per-client hooks, and an authenticated-cache guard. The core imports no React, Next.js, or environment module, and the server entry point cannot be imported from Client Components (build and lint enforced). Details: [API & Networking Guide](../guides/api-networking.md), [ADR-0016](../adr/0016-native-fetch-http-client.md).
 - **State management (P7).** TanStack Query v5 (`src/lib/query/`, `QueryProvider` + dev-only Devtools), SSR-safe Zustand store factories (`src/lib/state/`), and URL search-parameter helpers (`src/utils/search-params.ts`, `src/hooks/use-search-param-updates.ts`). Details: [State Management Guide](../guides/state-management.md), [ADR-0017](../adr/0017-tanstack-query-and-zustand-state-architecture.md).
-- **Authentication and authorization (P8).** Backend-independent `AuthAdapter` + reference REST adapter (`src/lib/auth/`), server-only `AES-256-GCM` / `HMAC-SHA256` `HttpOnly` cookie sessions, single-flight refresh coordinator, CSRF/Origin verification, deny-by-default RBAC, scoped client `AuthProvider` + hooks + UX guards, and user/tenant-isolated TanStack Query cache guarding. Root `src/app/layout.tsx` remains free of `AuthProvider` so `/` stays statically prerendered. Details: [Authentication & Authorization Guide](../guides/authentication.md), [ADR-0018](../adr/0018-authentication-session-and-rbac-architecture.md).
+- **Authentication and authorization (P8).** Backend-independent `AuthAdapter` + reference REST adapter (`src/lib/auth/`), server-only `AES-256-GCM` / `HMAC-SHA256` `HttpOnly` cookie sessions, single-flight refresh coordinator, CSRF/Origin verification, deny-by-default RBAC, scoped client `AuthProvider` + hooks + UX guards, and user/tenant-isolated TanStack Query cache guarding. The root layout (since P10, `src/app/[locale]/layout.tsx`) remains free of `AuthProvider` so the home page stays statically prerendered. Details: [Authentication & Authorization Guide](../guides/authentication.md), [ADR-0018](../adr/0018-authentication-session-and-rbac-architecture.md).
+- **Internationalization and SEO (P10).** next-intl with `en` and `tr` (default `en`, `localePrefix: "always"`): every page lives under `src/app/[locale]/` and calls `resolveRequestLocale(params)` so it stays statically rendered; route props use the explicit `LocaleParams` type. `src/proxy.ts` negotiates the locale, runs the P8 cookie pre-check with localized login redirects, and adds `X-Robots-Tag`. Namespaced, typed message catalogs in `messages/`, a scoped client message payload, ICU formats with an explicit time zone, and request-scoped localized Zod messages. SEO uses a trusted site URL (`NEXT_PUBLIC_APP_URL`, never the `Host` header), an explicit indexing policy (`noindex` unless production and `SITE_INDEXING=index`), localized metadata with canonical and `hreflang` URLs, `robots.ts`, `sitemap.ts`, a generated Open Graph image, and escaped JSON-LD. Details: [Internationalization Guide](../guides/i18n.md), [SEO Guide](../guides/seo.md), [ADR-0020](../adr/0020-internationalization-and-seo-architecture.md).
 
 ### Environment Contracts
 

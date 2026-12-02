@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { useLocale } from "next-intl";
 
 import { UserMenu } from "@/components/shared/navigation/user-menu";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { Link, localizeHref } from "@/i18n/navigation";
 
 import { getNoteSelectionStore } from "../stores/note-selection.store";
 
@@ -14,6 +15,7 @@ export function clearAuthShowcaseStores(): void {
 
 export function AuthHeaderAccountSlot() {
   const { isAuthenticated, user, logout } = useAuth();
+  const locale = useLocale();
 
   if (!isAuthenticated || user === null) {
     return (
@@ -31,11 +33,11 @@ export function AuthHeaderAccountSlot() {
         imageUrl: user.imageUrl,
       }}
       items={[
-        { label: "Auth overview", href: "/showcase/auth" },
-        { label: "Protected workspace", href: "/showcase/auth/protected" },
+        { label: "Auth overview", href: localizeHref("/showcase/auth", locale) },
+        { label: "Protected workspace", href: localizeHref("/showcase/auth/protected", locale) },
       ]}
       onSignOut={async () => {
-        await logout({ redirectTo: "/showcase/auth" });
+        await logout({ redirectTo: localizeHref("/showcase/auth", locale) });
       }}
     />
   );

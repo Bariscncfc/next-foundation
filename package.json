@@ -24,6 +24,8 @@
     "test:auth": "node --test \"quality-fixtures/auth-*.test.mjs\"",
     "test:forms": "node --test \"quality-fixtures/forms-*.test.mjs\"",
     "test:data-table": "node --test \"quality-fixtures/data-table-*.test.mjs\"",
+    "test:i18n": "node --test \"quality-fixtures/i18n-*.test.mjs\"",
+    "test:seo": "node --test \"quality-fixtures/seo-*.test.mjs\"",
     "smoke:cli": "node scripts/smoke-cli.mjs",
     "validate:standalone": "node scripts/validate-standalone-template.mjs",
     "check": "pnpm run format:check && pnpm run lint && pnpm run check:architecture && pnpm run typecheck && pnpm run build && pnpm run smoke:cli",

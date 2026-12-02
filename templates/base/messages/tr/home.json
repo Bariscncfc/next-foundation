@@ -1,0 +1,32 @@
+{
+  "title": "Next.js uygulamaları için sunucu öncelikli bir temel.",
+  "description": "Bu başlangıç sayfası bir React Server Component'tir. Onu kendi uygulamanızla değiştirin ve uygulamanızın büyümesine yardımcı olan kuralları koruyun.",
+  "capabilitiesHeading": "Temel yetenekler",
+  "capabilities": {
+    "appRouter": {
+      "title": "Next.js App Router",
+      "description": "Rotalar, yerleşimler ve sınırlar yerel App Router kurallarını kullanır."
+    },
+    "serverComponents": {
+      "title": "Önce Server Components",
+      "description": "Sayfalar varsayılan olarak sunucuda işlenir ve gerekmedikçe tarayıcıya JavaScript göndermez."
+    },
+    "typescript": {
+      "title": "Katı TypeScript",
+      "description": "Katı derleyici denetimleri, dizin erişimi güvenliği ve @/* yol takma adı."
+    },
+    "designSystem": {
+      "title": "Tasarım sistemi",
+      "description": "Anlamsal Tailwind CSS v4 belirteçleri üzerinde, açık ve koyu temada shadcn/ui bileşenleri."
+    },
+    "environment": {
+      "title": "Doğrulanmış ortam",
+      "description": "Zod sözleşmeleri yalnızca sunucuya ait değişkenleri herkese açık olanlardan ayrı tutar."
+    },
+    "i18n": {
+      "title": "Uluslararasılaştırma",
+      "description": "next-intl ile dil önekli rotalar, türü denetlenen mesajlar ve yerelleştirilmiş biçimlendirme."
+    }
+  },
+  "renderedIn": "Sunucuda <code>{mode}</code> modunda işlendi. Başlamak için <code>{file}</code> dosyasını düzenleyin."
+}

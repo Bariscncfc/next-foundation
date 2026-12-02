@@ -17,6 +17,8 @@ import {
 export interface DataTableColumnVisibilityProps<TData extends RowData> {
   readonly table: Table<TData>;
   readonly label?: string;
+  /** Heading inside the menu. */
+  readonly title?: string;
 }
 
 // Lists hideable columns by `meta.label` (falling back to the column id). Visibility lives in table
@@ -25,6 +27,7 @@ export interface DataTableColumnVisibilityProps<TData extends RowData> {
 export function DataTableColumnVisibility<TData extends RowData>({
   table,
   label = "Columns",
+  title = "Toggle columns",
 }: DataTableColumnVisibilityProps<TData>) {
   const columns = table.getAllLeafColumns().filter((column) => column.getCanHide());
   if (columns.length === 0) return null;
@@ -38,7 +41,7 @@ export function DataTableColumnVisibility<TData extends RowData>({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+        <DropdownMenuLabel>{title}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {columns.map((column) => (
           <DropdownMenuCheckboxItem

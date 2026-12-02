@@ -14,6 +14,7 @@ import {
   type FileConstraints,
   fileKey,
   type FileRejection,
+  type FileValidationMessages,
   formatFileSize,
   validateFiles,
 } from "@/lib/forms/files";
@@ -32,6 +33,14 @@ export interface FormFileUploadProps<
   readonly pendingLabel?: string;
   readonly browseLabel?: string;
   readonly dropLabel?: string;
+  /** Accessible name of the selected-file list. */
+  readonly selectedFilesLabel?: string;
+  /** Accessible name of a file's remove button; `{name}` is replaced by the file name. */
+  readonly removeLabel?: string;
+  /** Rejection messages, for example localized ones. */
+  readonly messages?: FileValidationMessages;
+  /** Formats file sizes in the list. Defaults to `formatFileSize` (`1.5 MB`). */
+  readonly formatSize?: (bytes: number) => string;
 }
 
 // Holds the *selected* `File` objects in form state until submit; they are not uploaded yet and must
@@ -97,6 +106,14 @@ interface FileUploadControlProps extends FileConstraints {
   readonly pendingLabel?: string;
   readonly browseLabel?: string;
   readonly dropLabel?: string;
+  /** Accessible name of the selected-file list. */
+  readonly selectedFilesLabel?: string;
+  /** Accessible name of a file's remove button; `{name}` is replaced by the file name. */
+  readonly removeLabel?: string;
+  /** Rejection messages, for example localized ones. */
+  readonly messages?: FileValidationMessages;
+  /** Formats file sizes in the list. Defaults to `formatFileSize` (`1.5 MB`). */
+  readonly formatSize?: (bytes: number) => string;
 }
 
 function FileUploadControl({
@@ -115,6 +132,10 @@ function FileUploadControl({
   pendingLabel = "Uploading…",
   browseLabel = "Choose files",
   dropLabel = "or drag and drop them here",
+  selectedFilesLabel = "Selected files",
+  removeLabel = "Remove {name}",
+  messages,
+  formatSize = formatFileSize,
 }: FileUploadControlProps) {
   const [rejections, setRejections] = useState<FileRejection<File>[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -124,7 +145,7 @@ function FileUploadControl({
   const addFiles = (incoming: readonly File[]) => {
     if (locked || incoming.length === 0) return;
     const existing = single ? [] : files;
-    const result = validateFiles(incoming, { accept, maxSizeBytes, maxFiles }, existing);
+    const result = validateFiles(incoming, { accept, maxSizeBytes, maxFiles }, existing, messages);
     setRejections(result.rejected);
     if (result.accepted.length > 0) onFilesChange([...existing, ...result.accepted]);
     onBlur();
@@ -197,7 +218,7 @@ function FileUploadControl({
       ) : null}
 
       {files.length > 0 ? (
-        <ul aria-label="Selected files" className="flex flex-col gap-2">
+        <ul aria-label={selectedFilesLabel} className="flex flex-col gap-2">
           {files.map((file) => (
             <li
               key={fileKey(file)}
@@ -210,13 +231,13 @@ function FileUploadControl({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{file.name}</span>
-                <span className="text-xs text-muted-foreground">{formatFileSize(file.size)}</span>
+                <span className="text-xs text-muted-foreground">{formatSize(file.size)}</span>
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove ${file.name}`}
+                aria-label={removeLabel.replaceAll("{name}", file.name)}
                 disabled={locked}
                 onClick={() => {
                   onFilesChange(files.filter((candidate) => candidate !== file));

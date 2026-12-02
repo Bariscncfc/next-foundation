@@ -12,9 +12,29 @@ function isApiBaseUrl(value: string): boolean {
   }
 }
 
+/** An http(s) origin such as `https://example.com`: no path, query, fragment, or credentials. */
+function isOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      /^https?:$/.test(url.protocol) &&
+      url.username === "" &&
+      url.password === "" &&
+      `${url.origin}/` === url.href.replace(/\/?$/, "/")
+    );
+  } catch {
+    return false;
+  }
+}
+
 const clientEnvSchema = z.object({
+  // Canonical origin of the deployed application: absolute metadata, canonical, hreflang, sitemap,
+  // and structured data URLs are built from it (never from the request's Host header).
   NEXT_PUBLIC_APP_URL: z
-    .url({ protocol: /^https?$/, error: "Must be an absolute http(s) URL" })
+    .string()
+    .refine(isOrigin, {
+      error: "Must be an http(s) origin without a path, for example https://example.com",
+    })
     .optional(),
   // Public backend URL used by `clientApi`. Optional: the format is validated here, its presence when `clientApi` is first used.
   NEXT_PUBLIC_API_BASE_URL: z

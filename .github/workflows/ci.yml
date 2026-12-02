@@ -80,6 +80,17 @@ jobs:
       - name: Data table tests
         run: pnpm run test:data-table
 
+      # Internationalization contract: en/tr catalog parity and ICU syntax, locale prefixes, Proxy
+      # locale routing and auth composition, localized returnTo safety, ICU formatting with an
+      # explicit time zone, localized validation without global state, and structural rules.
+      - name: Internationalization tests
+        run: pnpm run test:i18n
+
+      # SEO contract: trusted absolute and canonical URLs, the indexing policy, metadata with
+      # hreflang and x-default, JSON-LD escaping, sitemap filtering, and structural rules.
+      - name: SEO tests
+        run: pnpm run test:seo
+
       - name: Typecheck
         run: pnpm run typecheck
 

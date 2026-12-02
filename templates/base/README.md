@@ -19,6 +19,8 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | Zod (environment and response validation) | `^4.6.7` |
 | TanStack Query / Devtools (server state in the browser) | `^5.108.4` |
 | Zustand (client state, opt-in per feature) | `^5.1.0` |
+| next-intl (locale routing, messages, formatting) | `^4.16.2` |
+| schema-dts (JSON-LD types, development only) | `^2.1.0` |
 | Node.js | `>=24.11.0` |
 
 ## Getting started
@@ -28,7 +30,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Other package managers work too (`npm install`, `npm run dev`).
+Open [http://localhost:3000](http://localhost:3000); it redirects to your preferred locale (`/en` or `/tr`). Other package managers work too (`npm install`, `npm run dev`).
 
 ## Scripts
 
@@ -48,13 +50,19 @@ Open [http://localhost:3000](http://localhost:3000). Other package managers work
 ```text
 src/
 ├── app/            # App Router routes, layouts, and route-level boundaries
-│   ├── layout.tsx        # Root layout (Server Component)
-│   ├── page.tsx          # Starter landing page — replace it
-│   ├── loading.tsx       # Route loading UI
-│   ├── error.tsx         # Route error boundary (Client Component)
+│   ├── [locale]/         # Every page lives under the locale segment (`/en`, `/tr`)
+│   │   ├── layout.tsx        # <html lang dir>, providers, static params for each locale
+│   │   ├── page.tsx          # Starter landing page — replace it
+│   │   ├── [...rest]/page.tsx  # Unknown localized paths render the localized 404
+│   │   ├── error.tsx         # Route error boundary (Client Component)
+│   │   ├── not-found.tsx     # Localized 404 page (Client Component)
+│   │   └── opengraph-image.tsx # Generated Open Graph image (no external fonts)
+│   ├── layout.tsx        # Pass-through root layout (the locale layout renders <html>)
+│   ├── not-found.tsx     # 404 for paths outside any locale
 │   ├── global-error.tsx  # Root error boundary with its own <html>/<body>
-│   ├── not-found.tsx     # 404 page
+│   ├── robots.ts, sitemap.ts  # robots.txt and sitemap.xml from the indexing policy
 │   └── icon.svg          # App icon (favicon)
+├── proxy.ts          # Locale negotiation, auth pre-check, X-Robots-Tag
 ├── components/
 │   ├── ui/               # shadcn/ui primitives (owned source; edit freely)
 │   ├── shared/
@@ -63,22 +71,28 @@ src/
 │   │   ├── feedback/     # EmptyState, ErrorState, ForbiddenState, LoadingState, PageSkeleton
 │   │   ├── navigation/   # Breadcrumbs, SkipToContent, UserMenu
 │   │   ├── confirm-dialog.tsx  # Controlled confirmation dialog (Client Component)
+│   │   ├── json-ld.tsx         # Escaped JSON-LD <script> for structured data
+│   │   ├── language-switcher.tsx  # Accessible locale menu (Client Component)
 │   │   └── theme-switcher.tsx  # Light / Dark / System menu (Client Component)
 │   └── layouts/          # AppShell, AppHeader, DashboardLayout, PublicLayout, AuthLayout
 ├── config/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract
-│   └── parse-env.ts      # Shared Zod validation helper
+│   ├── parse-env.ts      # Shared Zod validation helper
+│   └── site.ts           # Site name and optional organization for metadata and JSON-LD
 ├── hooks/
 │   ├── use-auth.ts       # useAuth, useSession, usePermission, useRole (Client)
 │   └── use-search-param-updates.ts  # Change some URL search parameters, keep the others (Client)
+├── i18n/             # Locale config, routing, navigation, request config, message loading, formats, validation messages
 ├── lib/
 │   ├── api/              # HTTP client: http-client, server (`serverApi`), client (`clientApi`), errors, types
 │   ├── auth/             # AuthAdapter contract, RBAC predicates, redirects, nav filtering, REST adapter, server/*, client/*
 │   ├── query/            # createQueryClient, retry policy, getQueryClient, getServerQueryClient (`server-only`)
+│   ├── seo/              # Trusted URLs, indexing policy, metadata builder, sitemap entries, structured data
 │   └── state/            # Zustand helpers: createStoreContext, createSafeJsonStorage
 ├── providers/
 │   ├── auth-provider.tsx   # Scoped client session provider (`PublicSession` only)
+│   ├── client-messages-provider.tsx  # Adds message namespaces for one client subtree
 │   ├── theme-provider.tsx  # next-themes provider (Client Component)
 │   ├── query-provider.tsx  # TanStack Query provider, development-only Devtools (Client Component)
 │   └── query-devtools.tsx  # Lazy-loaded Devtools (development only)
@@ -91,6 +105,8 @@ src/
     ├── cn.ts             # cn(): clsx + tailwind-merge
     ├── navigation.ts     # Active-link matching and navigation filtering
     └── search-params.ts  # Pure URL search-parameter helpers
+messages/
+├── en/, tr/              # One JSON catalog per namespace (common, navigation, forms, validation, ...)
 components.json           # shadcn/ui configuration
 ```
 
@@ -183,6 +199,26 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Single-flight refresh & cache isolation:** `createRefreshCoordinator` coalesces concurrent refreshes per session on the server; `scopedQueryKey`, `clearPrivateQueryCache`, and `createAuthCacheGuard` isolate TanStack Query caches across logout and user/tenant switches while preserving `meta: { authScope: "public" }`.
 - An interactive showcase exists in the Next Foundation playground at `/showcase/auth`; it is not part of this template.
 
+## Internationalization
+
+[next-intl](https://next-intl.dev) provides locale routing, messages, and formatting. Locales are `en` (default) and `tr`, and every URL starts with one (`/en/...`, `/tr/...`).
+
+- **Locales** are listed in `src/i18n/config.ts`. To add one, add it to `locales` and `localeDefinitions` (names, text direction, Open Graph locale) there and to `dateFnsLocales` in `src/i18n/date-locale.ts`, then add `messages/<locale>/` with every namespace; the catalog tests fail until all keys match.
+- **Every localized `layout.tsx` and `page.tsx`** starts with `await resolveRequestLocale(params)` (`@/i18n/server`). It rejects unknown locales and keeps the route statically rendered. Type route props explicitly with `LocaleParams` instead of the generated `PageProps` / `LayoutProps` globals.
+- **Links and redirects** use `Link`, `redirect`, `useRouter`, and `usePathname` from `@/i18n/navigation`, which add the locale prefix. Use `localizeHref(path, locale)` for plain strings such as auth `returnTo` targets.
+- **Messages** are split into namespaces (`messages/<locale>/<namespace>.json`) and typed: unknown keys fail the type check. Server Components use `getTranslations`. Client Components receive only the `common` and `errors` namespaces by default; wrap a client subtree in `ClientMessagesProvider` to add more. A missing message throws outside production; in production it falls back to the English text and is logged.
+- **Formatting** (dates, numbers, relative time) uses the shared formats in `src/i18n/formats.ts` with an explicit time zone, so the server and the browser render the same text.
+- **Validation messages** come from translated Zod error maps (`src/i18n/validation.ts`) created per request, never from a global locale. Backend error codes map to messages; unknown codes use a generic message.
+- **Not translated:** log messages, error codes, and other technical identifiers.
+
+## SEO
+
+- **Site URL:** canonical URLs, `hreflang` alternates, the sitemap, Open Graph, and JSON-LD use `NEXT_PUBLIC_APP_URL`, never the request's `Host` header. Without it, pages have no canonical URL and are never indexable.
+- **Indexing is off unless you turn it on.** A site is indexable only with `SITE_INDEXING=index`, `DEPLOYMENT_ENV=production`, a production build, and an `https` `NEXT_PUBLIC_APP_URL`. Otherwise every page is `noindex`, the sitemap is empty, and the Proxy adds `X-Robots-Tag: noindex, nofollow`. `robots.txt` still allows crawling so crawlers can see the `noindex`.
+- **Page metadata:** build it with `buildLocalizedMetadata` (`@/i18n/seo.server`) in `generateMetadata`. It sets the title, description, canonical URL, `hreflang` with `x-default`, robots, Open Graph, and Twitter card. Pages that must never be indexed pass `noindex: true`.
+- **Structured data:** `<JsonLd>` renders escaped JSON-LD from typed builders (`buildLocalizedWebSiteJsonLd` and `buildLocalizedBreadcrumbJsonLd` in `@/i18n/seo.server`; `Organization` in `src/lib/seo/structured-data.ts`, rendered only when `siteConfig.organization` is filled in with real data).
+- **Sitemap:** list public, indexable routes in `src/app/sitemap.ts`; each entry includes its locale alternates.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for local overrides. Local env files are ignored by Git; only `.env.example` is committed.
@@ -190,7 +226,9 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | Variable | Scope | Required | Description |
 | :--- | :--- | :---: | :--- |
 | `NODE_ENV` | Server | No | Set by Next.js; validated as `development`, `test`, or `production` |
-| `NEXT_PUBLIC_APP_URL` | Public | No | Absolute `http(s)` URL of the deployed app, used as the metadata base |
+| `NEXT_PUBLIC_APP_URL` | Public | No | Canonical origin of the deployed app (`https://example.com`): metadata base, canonical and `hreflang` URLs, sitemap, Open Graph, JSON-LD |
+| `DEPLOYMENT_ENV` | Server | No | `development`, `preview`, `staging`, or `production`; only `production` can be indexed |
+| `SITE_INDEXING` | Server | No | `index` or `noindex` (default); `index` takes effect only together with the other indexing conditions |
 | `API_BASE_URL` | Server | No | Absolute `http(s)` base URL of the backend for `serverApi`. Required only when `serverApi` is used |
 | `NEXT_PUBLIC_API_BASE_URL` | Public | No | Backend base URL for `clientApi`: an absolute `http(s)` URL or a same-origin path such as `/api`. Required only when `clientApi` is used |
 | `AUTH_API_BASE_URL` | Server | No | Upstream auth API base URL (falls back to `API_BASE_URL` when unset) |

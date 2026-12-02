@@ -1,0 +1,39 @@
+{
+  "search": {
+    "label": "Ara",
+    "placeholder": "Ara…"
+  },
+  "resetFilters": "Filtreleri sıfırla",
+  "empty": "Sonuç yok.",
+  "error": "Veriler yüklenemedi.",
+  "loadingRows": "Satırlar yükleniyor",
+  "loadingTable": "Tablo yükleniyor",
+  "columns": {
+    "label": "Sütunlar",
+    "title": "Sütunları göster veya gizle"
+  },
+  "filters": {
+    "clear": "Filtreyi temizle",
+    "clearDates": "Tarihleri temizle"
+  },
+  "selection": {
+    "selectPage": "Bu sayfadaki tüm satırları seç",
+    "selectRow": "{name} satırını seç",
+    "summary": "{count, plural, other {Bu sayfada # satır seçildi}}",
+    "clear": "Seçimi temizle"
+  },
+  "rowActions": "{name} için işlemler",
+  "pagination": {
+    "label": "Sayfalama",
+    "noRows": "Satır yok",
+    "range": "{from, number}–{to, number} arası gösteriliyor",
+    "rangeOfTotal": "{total, number} kayıttan {from, number}–{to, number} arası gösteriliyor",
+    "rowsPerPage": "Sayfa başına satır",
+    "page": "Sayfa {page, number}",
+    "pageOfTotal": "Sayfa {page, number} / {pageCount, number}",
+    "first": "İlk sayfa",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa",
+    "last": "Son sayfa"
+  }
+}

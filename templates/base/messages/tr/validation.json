@@ -1,0 +1,45 @@
+{
+  "required": "Bu alan zorunludur.",
+  "invalid": "Bu değer geçerli değil.",
+  "text": {
+    "tooShort": "{minimum, plural, other {En az # karakter girin.}}",
+    "tooLong": "{maximum, plural, other {En fazla # karakter girin.}}",
+    "email": "Geçerli bir e-posta adresi girin.",
+    "url": "Geçerli bir URL girin."
+  },
+  "number": {
+    "required": "Bir sayı girin.",
+    "invalid": "Geçerli bir sayı girin.",
+    "integer": "Bir tam sayı girin.",
+    "min": "{min, number} veya daha büyük bir değer girin.",
+    "max": "{max, number} veya daha küçük bir değer girin."
+  },
+  "date": {
+    "required": "Bir tarih seçin.",
+    "invalid": "Geçerli bir tarih girin.",
+    "min": "{min} veya sonrasını seçin.",
+    "max": "{max} veya öncesini seçin.",
+    "rangeOrder": "Bitiş tarihi, başlangıç tarihiyle aynı gün veya daha sonra olmalıdır."
+  },
+  "file": {
+    "invalid": "Geçerli bir dosya seçin.",
+    "minFiles": "{count, plural, one {Bir dosya seçin.} other {En az # dosya seçin.}}",
+    "type": "{name} kabul edilen bir dosya türü değil.",
+    "empty": "{name} boş.",
+    "tooLarge": "{name}, {size} sınırından büyük.",
+    "tooMany": "{max, plural, other {En fazla # dosya seçin.}}"
+  },
+  "selection": {
+    "required": "Bir seçenek seçin.",
+    "tooFew": "{minimum, plural, other {En az # seçenek seçin.}}",
+    "tooMany": "{maximum, plural, other {En fazla # seçenek seçin.}}"
+  },
+  "codes": {
+    "required": "Bu alan zorunludur.",
+    "invalid": "Bu değer geçerli değil.",
+    "tooShort": "Bu değer çok kısa.",
+    "tooLong": "Bu değer çok uzun.",
+    "outOfRange": "Bu değer izin verilen aralığın dışında.",
+    "alreadyExists": "Bu değer zaten kullanılıyor."
+  }
+}
