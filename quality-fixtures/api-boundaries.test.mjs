@@ -23,7 +23,9 @@ function importsOf(source) {
   }));
 }
 
-const sourceFiles = readdirSync(apiSourceDir).filter((name) => name.endsWith(".ts"));
+const sourceFiles = readdirSync(apiSourceDir).filter(
+  (name) => name.endsWith(".ts") && !/\.(test|spec)\.ts$/.test(name),
+);
 const coreFiles = sourceFiles.filter((name) => name !== "client.ts" && name !== "server.ts");
 
 describe("HTTP core", () => {

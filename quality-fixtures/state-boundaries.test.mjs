@@ -20,7 +20,15 @@ function sourcesIn(directory) {
   if (!existsSync(directory)) return [];
   return readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(ts|tsx)$/.test(entry.name))
-    .map((entry) => path.join(entry.parentPath, entry.name));
+    .map((entry) => path.join(entry.parentPath, entry.name))
+    .filter((file) => {
+      const relative = path.relative(directory, file);
+      // Application specs and the Vitest harness may wrap providers; production code may not.
+      return (
+        !/(^|[\\/])test([\\/]|$)/.test(relative) &&
+        !/\.(test|spec)\.(ts|tsx)$/.test(path.basename(file))
+      );
+    });
 }
 
 function importsOf(source) {
