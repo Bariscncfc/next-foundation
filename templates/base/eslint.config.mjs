@@ -239,7 +239,16 @@ const noServerImportsInClient = {
 };
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    "blob-report/**",
+    "next-env.d.ts",
+  ]),
 
   // 1. Next.js, React, React Hooks, jsx-a11y (subset), and Core Web Vitals.
   ...nextVitals,
@@ -642,6 +651,15 @@ export default defineConfig([
   {
     files: ["src/components/shared/json-ld.tsx"],
     rules: { "react/no-danger": "off" },
+  },
+
+  // Test harness and specs may reach across layers; production boundaries still apply elsewhere.
+  {
+    files: ["**/*.{test,spec}.{ts,tsx}", "src/test/**/*.{ts,tsx}", "e2e/**/*.{ts,tsx}"],
+    rules: {
+      "boundaries/dependencies": "off",
+      "local/no-server-imports-in-client": "off",
+    },
   },
 
   // 4. Import ordering. Side-effect imports first (their order is preserved), then Node.js built-ins,

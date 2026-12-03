@@ -3,6 +3,10 @@
 # pnpm denies dependency build scripts unless they are reviewed. @swc/core and
 # @parcel/watcher are installed by next-intl for its optional message extractor;
 # both ship prebuilt platform binaries, so their install scripts are not needed.
+# MSW's postinstall only offers the optional browser worker; Node tests use `msw/node`.
+# esbuild arrives through Vitest and already ships platform binaries.
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+  esbuild: false
+  msw: false

@@ -178,7 +178,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Unit, component, MSW integration, Playwright E2E, and Storybook build all pass cleanly in CI without flaky network dependencies.
 - **Expected branch:** `test/p13-testing-infrastructure`
 - **Explicit out-of-scope items:** Paid cloud visual-regression SaaS subscriptions (Chromatic/Percy).
-- **Status:** Planned
+- **Status:** **Completed** (verified locally; commit and merge pending)
+- **Delivery notes:** Delivered Vitest 5 + Vite 7 + Testing Library + user-event + MSW 2 + Playwright (Chromium) in `templates/base` with `src/test/` harness (`renderWithProviders`, fixtures, MSW handlers), coverage reporting without percentage gates, representative unit/component/integration specs (auth/RBAC, forms, CRUD, query caching, locale paths, errors), Strict Mode AuthProvider subscription-leak / private-cache isolation regression, lean E2E for locale routing and home/error smoke, CI Vitest + E2E jobs, and standalone `pnpm test` ([ADR-0023](../adr/0023-application-testing-harness.md), [guide](../guides/testing-strategy.md)). **Accepted deviations:** branch `feat/p13-testing` per the P13 task; Storybook + a11y deferred to P16 modularization (not installed in generated apps); Playwright is Chromium-only; existing `quality-fixtures` Node suites are preserved rather than migrated.
 
 ### P14 — Observability & Monitoring
 - **Phase identifier:** `P14`
@@ -190,7 +191,7 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Expected branch:** `feat/p14-observability-monitoring`
 - **Explicit out-of-scope items:** Vendor-specific Datadog/NewRelic Terraform infrastructure.
 - **Status:** Completed (verified locally on `feat/p14-observability`; commit/merge pending)
-- **Delivery notes:** Delivered `src/config/monitoring.ts`, `src/lib/monitoring/*` (structured logger, correlation, ALS context, API hooks, Web Vitals helpers, OTel register helper, optional Sentry adapter, deduped `reportServerError`), `src/instrumentation.ts` (`register` + `onRequestError`), Proxy `x-request-id`, P6/auth client hooks, gated `WebVitalsGate` + `/api/monitoring/vitals`, env contract, ADR-0023, observability guide; 27 `pnpm test:monitoring` tests. Sentry remains install-optional; OTel peers are present but registration is env-gated.
+- **Delivery notes:** Delivered `src/config/monitoring.ts`, `src/lib/monitoring/*` (structured logger, correlation, ALS context, API hooks, Web Vitals helpers, OTel register helper, optional Sentry adapter, deduped `reportServerError`), `src/instrumentation.ts` (`register` + `onRequestError`), Proxy `x-request-id`, P6/auth client hooks, gated `WebVitalsGate`, env contract, ADR-0024 (renumbered after P13 took ADR-0023), observability guide; 28 `pnpm test:monitoring` tests. Sentry remains install-optional; OTel peers are present but registration is env-gated.
 
 ### P15 — DevOps & Deployment
 - **Phase identifier:** `P15`

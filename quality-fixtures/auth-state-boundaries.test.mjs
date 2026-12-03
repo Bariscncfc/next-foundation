@@ -254,7 +254,9 @@ describe("template architectural invariants for authentication", () => {
     assert.equal(existsSync(path.join(templateRoot, "src/lib/auth/server/index.ts")), false);
 
     const guardDir = path.join(templateRoot, "src/components/shared/auth");
-    const guardFiles = readdirSync(guardDir).filter((name) => name.endsWith(".tsx"));
+    const guardFiles = readdirSync(guardDir).filter(
+      (name) => name.endsWith(".tsx") && !/\.(test|spec)\.tsx$/.test(name),
+    );
     assert.equal(guardFiles.length, 4);
     for (const file of guardFiles) {
       const source = readFileSync(path.join(guardDir, file), "utf8");

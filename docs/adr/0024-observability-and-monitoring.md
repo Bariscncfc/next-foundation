@@ -1,4 +1,4 @@
-# ADR-0023: Observability, Structured Logging, and Optional Exporters
+# ADR-0024: Observability, Structured Logging, and Optional Exporters
 
 ## Status
 
