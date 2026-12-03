@@ -4,7 +4,7 @@
 //   - server-only modules are guarded, and client code never imports them;
 //   - error boundaries never render `error.message` or stacks, global-error needs no providers, and
 //     error pages are localized from the catalogs;
-//   - no new dependencies (no sanitizer, monitoring SDK, or security wrapper packages);
+//   - no sanitizer or security-wrapper packages; Sentry stays optional (not a dependency; OTel is P14);
 //   - CI runs the dependency audit and secret scanning with narrow, documented exceptions.
 // ESLint fixtures (cases/template/src/**/security-*) cover the prohibited code patterns.
 import assert from "node:assert/strict";
@@ -183,7 +183,7 @@ describe("error boundaries", () => {
 });
 
 describe("dependencies", () => {
-  test("no sanitizer, monitoring SDK, or security wrapper was added", () => {
+  test("no sanitizer, Sentry, or security wrapper was added as a hard dependency", () => {
     const pkg = JSON.parse(read(path.join(templateRoot, "package.json")));
     const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     for (const name of names) {

@@ -1,6 +1,9 @@
 import "server-only";
 
 import { serverEnv } from "@/config/env.server";
+import { monitoringConfig } from "@/config/monitoring";
+import { createApiMonitoringHooks } from "@/lib/monitoring/api-hooks";
+import { serverLogger } from "@/lib/monitoring/logger.server";
 
 import { invalidRequest } from "./errors.ts";
 import { createHttpClient } from "./http-client.ts";
@@ -24,4 +27,9 @@ export const serverApi = createHttpClient({
     }
     return baseUrl;
   },
+  hooks: createApiMonitoringHooks({
+    getLogger: () => serverLogger,
+    isEnabled: () => monitoringConfig.apiMetrics,
+    redactUrls: true,
+  }),
 });

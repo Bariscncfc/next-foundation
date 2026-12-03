@@ -3,11 +3,11 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 
 import { readRequestId } from "../api/errors.ts";
+import { REQUEST_ID_HEADER } from "../monitoring/correlation.ts";
+import { reportServerError } from "../monitoring/report-error.ts";
 import { type SafeError, toSafeError } from "./normalize.ts";
-import { redact } from "./redaction.ts";
 
-/** Incoming correlation header, also echoed on error responses. Matches the HTTP client default. */
-export const REQUEST_ID_HEADER = "x-request-id";
+export { REQUEST_ID_HEADER };
 
 export interface ErrorContext {
   /** Correlation id of the incoming request, when the caller has one. */
@@ -22,18 +22,15 @@ export function requestIdFrom(request: { readonly headers: Headers }): string | 
 }
 
 /**
- * Logs a server-side failure with credentials, tokens, and sensitive keys redacted. Stack traces
- * stay in the server log; responses only ever carry `toSafeError` fields. P14 replaces the console
- * sink with structured logging.
+ * Logs a server-side failure with credentials, tokens, and sensitive keys redacted. Uses the P14
+ * structured logger and optional Sentry adapter (deduped with `instrumentation.onRequestError`).
+ * Stack traces stay in the server log; responses only ever carry `toSafeError` fields.
  */
 export function logServerError(error: unknown, context: ErrorContext = {}): void {
   const safe = toSafeError(error);
-  console.error("[error]", {
-    ...context,
-    kind: safe.kind,
-    status: safe.status,
-    ...(safe.requestId === undefined ? {} : { upstreamRequestId: safe.requestId }),
-    error: redact(error),
+  reportServerError(error, {
+    requestId: context.requestId ?? safe.requestId,
+    operation: context.operation,
   });
 }
 

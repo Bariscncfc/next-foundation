@@ -37,6 +37,9 @@
 //     and dynamic responses keep the security headers;
 //   - testing infrastructure: the focused tests in quality-fixtures/testing-*.test.mjs run against
 //     the copy, and `pnpm test` (Vitest unit/component/MSW suites) passes in the standalone app;
+//   - observability: the focused tests in quality-fixtures/monitoring-*.test.mjs run against the
+//     copy; responses carry `x-request-id`; instrumentation is present; the playground monitoring
+//     showcase and vitals intake are absent; OpenTelemetry stays off without an endpoint;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -362,6 +365,12 @@ async function checkProductionServer() {
           ?.includes("upgrade-insecure-requests"),
       String(securityResponses.page.headers.get("content-security-policy")),
     );
+    const pageRequestId = securityResponses.page.headers.get("x-request-id");
+    record(
+      "localized pages carry a validated x-request-id correlation header",
+      typeof pageRequestId === "string" && /^[A-Za-z0-9_.:-]{1,128}$/.test(pageRequestId),
+      String(pageRequestId),
+    );
 
     for (const route of [
       "/design-system",
@@ -378,6 +387,8 @@ async function checkProductionServer() {
       "/showcase/auth/admin",
       "/showcase/data-management",
       "/showcase/performance",
+      "/showcase/monitoring",
+      "/api/monitoring/vitals",
       "/api/playground/catalog",
       "/api/playground/items",
       "/api/playground/people",
@@ -733,6 +744,9 @@ export function POST(request: Request) {
 `,
     );
 
+    // A clean `.next` avoids a reproducible Turbopack panic on incremental rebuilds when the first
+    // App Router API route is introduced (`GenerateSourceMap was canceled`).
+    rmSync(path.join(appDir, ".next"), { recursive: true, force: true });
     const build = run("pnpm", ["run", "build"], { cwd: appDir });
     record(
       "production build with cache and ISR probe routes",
@@ -1146,6 +1160,17 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
   check("vitest (test)", "pnpm", ["run", "test"], { cwd: appDir });
+
+  // Observability and monitoring tests, pointed at this copy.
+  const monitoringTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^monitoring-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused monitoring tests pass against the standalone copy (${monitoringTests.length} files)`,
+    process.execPath,
+    ["--test", ...monitoringTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
 
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(

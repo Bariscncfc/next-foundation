@@ -43,6 +43,24 @@ const clientEnvSchema = z.object({
       error: "Must be an absolute http(s) URL or a root-relative path such as /api",
     })
     .optional(),
+  // When "true", the locale layout mounts the Web Vitals reporter.
+  NEXT_PUBLIC_WEB_VITALS: z.enum(["true", "false"]).optional(),
+  // Optional vitals intake: root-relative path or https URL. Empty → client logger only.
+  NEXT_PUBLIC_WEB_VITALS_ENDPOINT: z
+    .string()
+    .refine(
+      (value) => {
+        if (value.startsWith("/")) return !value.startsWith("//") && !/[\\?#]/.test(value);
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" && url.username === "" && url.password === "";
+        } catch {
+          return false;
+        }
+      },
+      { error: "Must be a root-relative path or an absolute https URL without credentials" },
+    )
+    .optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -54,6 +72,8 @@ export const clientEnv: ClientEnv = parseEnv(
   {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+    NEXT_PUBLIC_WEB_VITALS: process.env.NEXT_PUBLIC_WEB_VITALS,
+    NEXT_PUBLIC_WEB_VITALS_ENDPOINT: process.env.NEXT_PUBLIC_WEB_VITALS_ENDPOINT,
   },
   "client",
 );

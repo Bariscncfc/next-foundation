@@ -22,6 +22,7 @@ const { toSafeError, errorReference, kindForStatus } =
   await importSource("lib/errors/normalize.ts");
 const redaction = await importSource("lib/errors/redaction.ts");
 const server = await importSource("lib/errors/server.ts");
+const { resetErrorReportDedupeForTests } = await importSource("lib/monitoring/report-error.ts");
 const { serializeJsonLd } = await importSource("lib/seo/structured-data.ts");
 const { sanitizeRedirectPath } = await importSource("lib/auth/redirects.ts");
 const { verifyCsrfRequest } = await importSource("lib/auth/server/csrf.ts");
@@ -40,6 +41,7 @@ const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnbmF0dXJlLXZhbHVl";
 let logged;
 let originalConsoleError;
 beforeEach(() => {
+  resetErrorReportDedupeForTests();
   logged = [];
   originalConsoleError = console.error;
   console.error = (...args) => logged.push(args);

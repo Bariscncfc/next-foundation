@@ -54,6 +54,24 @@ const serverEnvSchema = z.object({
   SITE_INDEXING: z.enum(["index", "noindex"]).optional(),
   // Escape hatch strictly for isolated Docker/CI asset build steps; runtime auth operations still validate required fields.
   SKIP_ENV_VALIDATION: z.enum(["true", "false"]).optional(),
+  // Optional Sentry DSN for the P14 error reporter. Monitoring works without it (structured logs only).
+  // Accepts a normal https URL (including userinfo-style DSNs such as https://key@host/1).
+  SENTRY_DSN: z
+    .string()
+    .refine(
+      (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { error: "Must be an https Sentry DSN URL" },
+    )
+    .optional(),
+  // Optional Sentry environment tag; falls back to DEPLOYMENT_ENV then NODE_ENV.
+  SENTRY_ENVIRONMENT: z.string().min(1).max(64).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -70,6 +88,8 @@ function parseServerEnv(): ServerEnv {
     DEPLOYMENT_ENV: process.env.DEPLOYMENT_ENV,
     SITE_INDEXING: process.env.SITE_INDEXING,
     SKIP_ENV_VALIDATION: process.env.SKIP_ENV_VALIDATION,
+    SENTRY_DSN: process.env.SENTRY_DSN,
+    SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
   };
 
   if (process.env.SKIP_ENV_VALIDATION === "true") {
@@ -77,6 +97,8 @@ function parseServerEnv(): ServerEnv {
       NODE_ENV:
         raw.NODE_ENV === "production" || raw.NODE_ENV === "test" ? raw.NODE_ENV : "development",
       SKIP_ENV_VALIDATION: "true",
+      SENTRY_DSN: undefined,
+      SENTRY_ENVIRONMENT: undefined,
     };
   }
 

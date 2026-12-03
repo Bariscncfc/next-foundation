@@ -128,4 +128,4 @@ Application features (`src/features/*`) consume **only** the normalized `Session
    - Nested segments that should keep their layout on screen add their own `error.tsx` with `<RouteError as="h2" … />`.
    - `src/app/global-error.tsx` handles failures of the locale layout itself. It has no providers: its strings are bundled per locale in `src/i18n/global-error-messages.ts`, and the locale comes from the URL.
    - Not-found pages: `src/app/[locale]/not-found.tsx` (localized) and `src/app/not-found.tsx` (outside any locale), both `noindex` (P10).
-6. **Logging.** `logServerError` and `redact` (`src/lib/errors/redaction.ts`) remove authorization headers, cookies, tokens, passwords, JWTs, URL user info, and sensitive query parameters before writing to `console.error`. P14 replaces the console sink with structured logging and correlation.
+6. **Logging.** `logServerError` delegates to `reportServerError` (P14): structured JSON via `serverLogger`, credentials redacted with `redact` (`src/lib/errors/redaction.ts`), optional Sentry through a dynamic adapter, and dedupe with `instrumentation.onRequestError`. See the [Observability Guide](./observability.md).

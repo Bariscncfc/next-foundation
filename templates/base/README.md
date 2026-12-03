@@ -235,7 +235,7 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Content Security Policy.** The default (`CSP_MODE=static`) keeps pages statically rendered and allows inline scripts, because prerendered HTML cannot carry a per-request nonce; `eval`, plugins, framing, and foreign origins stay blocked. `CSP_MODE=nonce` sends a fresh nonce per request with `'strict-dynamic'` and no inline scripts, and renders every page dynamically. Use the same value for `next build` and `next start`.
 - **Third-party origins** (images, scripts, APIs) go into `additionalSources` in `src/config/security.ts`, one exact origin per entry. Wildcards fail at startup. An absolute `NEXT_PUBLIC_API_BASE_URL` is allowed automatically.
 - **Rolling out a stricter policy:** set `CSP_REPORT_ONLY=true` and `CSP_REPORT_URI`, watch the reports, then enforce. Zod reports one harmless `script-src` violation (`eval`) per page load where it parses in the browser; filter it out.
-- **Errors.** Route Handlers return `errorResponse(error, { requestId: requestIdFrom(request) })` and Server Actions wrap their body in `runAction(...)` (`@/lib/errors/server`): clients get a safe kind, status, request id, and field errors, never the error message or stack; server failures are logged with credentials redacted. Both keep `redirect()` and `notFound()` working.
+- **Errors.** Route Handlers return `errorResponse(error, { requestId: requestIdFrom(request) })` and Server Actions wrap their body in `runAction(...)` (`@/lib/errors/server`): clients get a safe kind, status, request id, and field errors, never the error message or stack; server failures are structured-logged with credentials redacted (optional Sentry). Both keep `redirect()` and `notFound()` working.
 - **Error pages.** `[locale]/error.tsx` shows a localized message for the error's kind, a retry button when retrying can succeed, and the request id or digest as a support reference. Add an `error.tsx` with `<RouteError as="h2" labels={useRouteErrorLabels()} … />` to a segment to keep its layout on screen. `global-error.tsx` covers failures of the locale layout without any provider.
 - **Lint rules** reject `eval`, `new Function`, `javascript:` URLs, raw HTML (`dangerouslySetInnerHTML`, `innerHTML`, `document.write`), and `NEXT_PUBLIC_*` variables named like secrets.
 
@@ -248,7 +248,16 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Code splitting.** Heavy client widgets that are not visible on first paint load on demand: date fields and filters use `LazyCalendar` (`@/components/ui/calendar-lazy`), which downloads the calendar when a popover opens. Use `next/dynamic` or `React.lazy` with a fallback of the final size for similar cases; keep `"use client"` on the smallest component that needs it.
 - **Fonts and images.** The theme uses the system font stack (no font download, no font-swap layout shift). Add a brand font with `next/font/local` and a file in the repository; `next/font/google` is blocked by lint because it downloads fonts during the build. Use `next/image` with `width`/`height` (or `fill` with `sizes`) for every image, and `preload` only for the image that is the largest element on first paint. Remote images need `images.remotePatterns` and the origin in `additionalSources` (`src/config/security.ts`).
 - **Budgets.** `performance-budgets.json` limits the gzip size of the JavaScript each page loads before hydration, the shared JavaScript, and total CSS, measured from the build output. Baseline of this template (Next.js 16.4, default CSP mode): shared 151.9 KiB, `/[locale]` 240.1 KiB, CSS 17.7 KiB. Raise a budget only with a reason; run `npm run analyze` to see which modules a route pulls in. `check:performance --report` prints the numbers without failing.
-- **Core Web Vitals targets:** LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, measured on production builds. Budgets and lab runs catch regressions; only field data from real users shows the actual values.
+- **Core Web Vitals targets:** LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, measured on production builds. Budgets and lab runs catch regressions; field data uses the opt-in Web Vitals reporter (below).
+
+## Observability and monitoring
+
+- **Structured logs.** `serverLogger` / `clientLogger` emit one JSON line per event. Server logs always run through `redact`. Set `LOG_LEVEL` (`debug` \| `info` \| `warn` \| `error`).
+- **Correlation.** The Proxy ensures `x-request-id` on matched requests and responses. Use `runWithRequestContext` in Route Handlers when nesting async work.
+- **OpenTelemetry.** `src/instrumentation.ts` registers `@vercel/otel` only when `OTEL_ENABLED=true` or `OTEL_EXPORTER_OTLP_ENDPOINT` is set. No collector required for local or CI runs.
+- **API metrics.** P6 clients log latency, failures, and timeouts through hooks (disable with `MONITORING_API_METRICS=false`).
+- **Web Vitals.** Set `NEXT_PUBLIC_WEB_VITALS=true` to mount the reporter (async chunk). Optional `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` posts metrics; otherwise the client logger records them. The base template has no `/api` intake route.
+- **Sentry.** Optional: install `@sentry/nextjs` and set `SENTRY_DSN`. The adapter is a dynamic import; without them, reporting is logs only.
 
 ## Environment variables
 
@@ -271,8 +280,18 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | `CSP_MODE` | Build and server | No | `static` (default: pages stay static) or `nonce` (per-request nonce, every page dynamic) |
 | `CSP_REPORT_ONLY` | Build and server | No | `true` sends the policy as `Content-Security-Policy-Report-Only` |
 | `CSP_REPORT_URI` | Build and server | No | Root-relative path or `https` URL that receives CSP violation reports |
+| `LOG_LEVEL` | Server | No | `debug` \| `info` \| `warn` \| `error` (defaults by `NODE_ENV`) |
+| `OTEL_SERVICE_NAME` | Server | No | OpenTelemetry service name (default `next-foundation-app`) |
+| `OTEL_ENABLED` | Server | No | `true` / `false`; when unset, enables only if `OTEL_EXPORTER_OTLP_ENDPOINT` is set |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server | No | OTLP collector URL; leave empty for no tracing |
+| `OTEL_TRACES_SAMPLER_ARG` | Server | No | Trace sample rate in `[0, 1]` |
+| `MONITORING_API_METRICS` | Server | No | `false` disables HTTP client metric logs (default on) |
+| `SENTRY_DSN` | Server | No | Optional https Sentry DSN; requires installing `@sentry/nextjs` |
+| `SENTRY_ENVIRONMENT` | Server | No | Optional Sentry environment tag |
+| `NEXT_PUBLIC_WEB_VITALS` | Public | No | `true` mounts the Core Web Vitals reporter |
+| `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` | Public | No | Optional root-relative or https intake URL for vitals |
 
-- Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`.
+- Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`. Monitoring flags also resolve in `src/config/monitoring.ts`.
 - Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild.
 - Each public variable must be referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it.
 - Validation runs when an env module is first evaluated: during `next build` for prerendered routes, and when the server renders a route at runtime. Invalid values fail with a message that lists variable names and reasons, never the values.

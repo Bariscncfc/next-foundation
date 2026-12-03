@@ -40,6 +40,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0021](./0021-security-headers-csp-and-error-handling.md) | Security Headers, Content Security Policy, and Error Handling | Accepted (Verified in P11) |
 | [ADR-0022](./0022-rendering-caching-and-performance-budgets.md) | Rendering, Caching, and Performance Budgets | Accepted (Verified in P12) |
 | [ADR-0023](./0023-application-testing-harness.md) | Application Testing Harness (Vitest, RTL, MSW, Playwright) | Accepted (Verified in P13) |
+| [ADR-0024](./0024-observability-and-monitoring.md) | Observability, Structured Logging, and Optional Exporters | Accepted (Verified in P14) |
 
 ---
 

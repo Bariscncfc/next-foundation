@@ -43,6 +43,7 @@ Architecture, security, and quality details are **not** duplicated here—follow
 | Query / Zustand / URL state (`P7`+) | `docs/guides/state-management.md` |
 | Auth / RBAC (`P8`+); headers / CSP / env (`P11`) | `docs/guides/authentication.md`, `docs/guides/security-standards.md` |
 | Cache / budgets / vitals (`P12`+) | `docs/guides/performance-caching.md` |
+| Logging / OTel / Sentry / RUM (`P14`+) | `docs/guides/observability.md` |
 | Forms / uploads / tables (`P9`+) | `docs/guides/forms-data-management.md` |
 | Locales / messages (`P10`+) | `docs/guides/i18n.md` |
 | Metadata / SEO (`P10`+) | `docs/guides/seo.md` |
