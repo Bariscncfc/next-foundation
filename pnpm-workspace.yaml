@@ -4,15 +4,19 @@ packages:
 
 # Dependency build scripts are denied by default. esbuild's postinstall only
 # validates the platform binary, which is already delivered through its
-# optional platform packages. Husky is intentionally not listed: it is
-# initialized by the root `prepare` lifecycle script, not a dependency script.
-# @swc/core and @parcel/watcher arrive through next-intl (its optional message
-# extractor); both ship prebuilt platform binaries, so their scripts are not
-# needed. Keep this list in sync with templates/base/pnpm-workspace.yaml.
+# optional platform packages (Vitest pulls esbuild into generated apps too).
+# Husky is intentionally not listed: it is initialized by the root `prepare`
+# lifecycle script, not a dependency script. @swc/core and @parcel/watcher
+# arrive through next-intl (its optional message extractor); both ship
+# prebuilt platform binaries, so their scripts are not needed. MSW's
+# postinstall only offers the optional browser worker. Keep this list in sync
+# with templates/base/pnpm-workspace.yaml.
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   esbuild: false
+  # MSW's postinstall only offers the optional browser worker; Node tests use `msw/node`.
+  msw: false
 
 # Single source of truth for dev-tooling versions shared by workspace packages.
 # Packages reference these with the `catalog:` protocol.

@@ -21,6 +21,7 @@ A minimal, server-first [Next.js](https://nextjs.org) App Router application cre
 | Zustand (client state, opt-in per feature) | `^5.1.0` |
 | next-intl (locale routing, messages, formatting) | `^4.16.2` |
 | schema-dts (JSON-LD types, development only) | `^2.1.0` |
+| Vitest / Testing Library / MSW / Playwright | `5.1.2` / `^16.3` / `^2.12` / `^1.55` |
 | Node.js | `>=24.11.0` |
 
 ## Getting started
@@ -44,7 +45,10 @@ Open [http://localhost:3000](http://localhost:3000); it redirects to your prefer
 | `format` / `format:check` | `prettier --write .` / `prettier --check .` | Format or verify formatting |
 | `analyze` | `next analyze` | Interactive bundle analyzer for the Turbopack production build |
 | `check:performance` | `node scripts/check-performance-budgets.mjs` | Checks the last build against `performance-budgets.json` (JavaScript and CSS sizes, static routes) |
-| `check` | format:check → lint → typecheck → build → check:performance | Every quality gate, stopping at the first failure |
+| `test` / `test:watch` | `vitest run` / `vitest` | Unit, component, and MSW integration tests |
+| `test:coverage` | `vitest run --coverage` | Same suite with V8 coverage reports under `coverage/` |
+| `test:e2e` | `playwright test` | Critical Chromium journeys against `next start` (run `pnpm build` first; install browsers with `pnpm exec playwright install chromium`) |
+| `check` | format:check → lint → typecheck → test → build → check:performance | Every quality gate, stopping at the first failure |
 | `prepare` | `node scripts/prepare-hooks.mjs` | Installs Git hooks on install; never fails the install |
 
 ## Project structure
@@ -77,6 +81,7 @@ src/
 │   │   ├── language-switcher.tsx  # Accessible locale menu (Client Component)
 │   │   └── theme-switcher.tsx  # Light / Dark / System menu (Client Component)
 │   └── layouts/          # AppShell, AppHeader, DashboardLayout, PublicLayout, AuthLayout
+├── test/             # Vitest setup, renderWithProviders, fixtures, MSW handlers
 ├── config/
 │   ├── env.server.ts     # Server-only environment contract (`server-only`)
 │   ├── env.client.ts     # Public NEXT_PUBLIC_* environment contract

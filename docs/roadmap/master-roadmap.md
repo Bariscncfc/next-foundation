@@ -178,7 +178,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Unit, component, MSW integration, Playwright E2E, and Storybook build all pass cleanly in CI without flaky network dependencies.
 - **Expected branch:** `test/p13-testing-infrastructure`
 - **Explicit out-of-scope items:** Paid cloud visual-regression SaaS subscriptions (Chromatic/Percy).
-- **Status:** Planned
+- **Status:** **Completed** (verified locally; commit and merge pending)
+- **Delivery notes:** Delivered Vitest 5 + Vite 7 + Testing Library + user-event + MSW 2 + Playwright (Chromium) in `templates/base` with `src/test/` harness (`renderWithProviders`, fixtures, MSW handlers), coverage reporting without percentage gates, representative unit/component/integration specs (auth/RBAC, forms, CRUD, query caching, locale paths, errors), Strict Mode AuthProvider subscription-leak / private-cache isolation regression, lean E2E for locale routing and home/error smoke, CI Vitest + E2E jobs, and standalone `pnpm test` ([ADR-0023](../adr/0023-application-testing-harness.md), [guide](../guides/testing-strategy.md)). **Accepted deviations:** branch `feat/p13-testing` per the P13 task; Storybook + a11y deferred to P16 modularization (not installed in generated apps); Playwright is Chromium-only; existing `quality-fixtures` Node suites are preserved rather than migrated.
 
 ### P14 — Observability & Monitoring
 - **Phase identifier:** `P14`
