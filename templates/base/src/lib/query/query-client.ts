@@ -2,9 +2,9 @@
 //
 //   - `createQueryClient()` always returns a new, isolated client (use it for tests, one-off
 //     hydration boundaries, and anything that must not share a cache).
-//   - `getQueryClient()` is for the provider: a new client for every server render (never a module
-//     singleton, so nothing leaks between requests or users) and one stable client in the browser
-//     (so a Suspense re-render cannot throw the cache away).
+//   - `getQueryClient(partition)` is for the provider: a new client for every server render (never
+//     a module singleton, so nothing leaks between requests or users) and one stable client per
+//     partition (the locale) in the browser (so a Suspense re-render cannot throw the cache away).
 //   - `getServerQueryClient()` in `./server.ts` is the request-scoped variant for Server Components.
 //
 // The defaults are a starting point, not a universal requirement: override any of them with
@@ -88,9 +88,19 @@ export function createQueryClient(config: QueryClientConfig = {}): QueryClient {
 }
 
 let browserQueryClient: QueryClient | undefined;
+let browserPartition: string | undefined;
 
-export function getQueryClient(): QueryClient {
+/**
+ * `partition` separates caches that must never be mixed; the provider passes the locale. The
+ * browser client survives client-side navigation, so without it a query whose key lacks the locale
+ * would show data fetched for the previous locale after a language switch. When the partition
+ * changes, a new client replaces the old one (whose entries are then garbage-collected).
+ */
+export function getQueryClient(partition?: string): QueryClient {
   if (environmentManager.isServer()) return createQueryClient();
-  browserQueryClient ??= createQueryClient();
+  if (browserQueryClient === undefined || browserPartition !== partition) {
+    browserQueryClient = createQueryClient();
+    browserPartition = partition;
+  }
   return browserQueryClient;
 }

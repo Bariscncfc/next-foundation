@@ -5,7 +5,7 @@ import { CalendarIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { LazyCalendar, preloadCalendar } from "@/components/ui/calendar-lazy";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { type DateOnly, formatDateOnly, fromDateOnly, toDateOnly } from "@/utils/dates";
@@ -44,7 +44,14 @@ export function DataTableDateRangeFilter({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="border-dashed">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="border-dashed"
+          onPointerEnter={preloadCalendar}
+          onFocus={preloadCalendar}
+        >
           <CalendarIcon aria-hidden="true" />
           {title}
           {hasValue ? (
@@ -58,7 +65,7 @@ export function DataTableDateRangeFilter({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-0">
-        <Calendar
+        <LazyCalendar
           mode="range"
           numberOfMonths={2}
           selected={from ? { from, to } : undefined}

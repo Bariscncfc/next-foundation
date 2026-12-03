@@ -1,0 +1,14 @@
+---
+description: Server-first App Router boundaries, imports, and independence invariant
+globs: templates/base/src/**/*,modules/**/*,playground-overlay/**/*,apps/**/*,quality-fixtures/cases/template/**/*
+alwaysApply: false
+---
+
+# Application Architecture Guardrails
+
+Load details only as needed: `docs/architecture/application-architecture.md`, `docs/guides/engineering-standards.md`.
+
+- **Independence:** Standard Next.js 16 App Router only; zero runtime dependency on Next Foundation CLIs/generators; no meta-framework wrappers.
+- **Server-first:** RSC by default; `"use client"` only on leaf interactive nodes; `import "server-only"` on modules with secrets or server-only APIs.
+- **Imports:** Unidirectional `app` → `features` → shared/core. No cross-feature imports. No internal subdirectory barrel `index.ts` files.
+- **Quality:** No `any` / `@ts-ignore` to silence failures; validate trust-boundary inputs with Zod; never pass secrets across RSC → client boundaries.

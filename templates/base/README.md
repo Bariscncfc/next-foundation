@@ -42,7 +42,9 @@ Open [http://localhost:3000](http://localhost:3000); it redirects to your prefer
 | `typecheck` | `next typegen && tsc --noEmit` | Generate Next.js route types, then type-check without building |
 | `lint` / `lint:fix` | `eslint . --max-warnings 0` / `eslint . --fix` | Lint (architecture boundaries, type-aware rules, imports); warnings fail |
 | `format` / `format:check` | `prettier --write .` / `prettier --check .` | Format or verify formatting |
-| `check` | format:check → lint → typecheck → build | Every quality gate, stopping at the first failure |
+| `analyze` | `next analyze` | Interactive bundle analyzer for the Turbopack production build |
+| `check:performance` | `node scripts/check-performance-budgets.mjs` | Checks the last build against `performance-budgets.json` (JavaScript and CSS sizes, static routes) |
+| `check` | format:check → lint → typecheck → build → check:performance | Every quality gate, stopping at the first failure |
 | `prepare` | `node scripts/prepare-hooks.mjs` | Installs Git hooks on install; never fails the install |
 
 ## Project structure
@@ -177,7 +179,7 @@ try {
 - **Retries are off by default.** `retry: true` retries `GET`/`HEAD` up to twice with exponential backoff and jitter on network errors and `408`, `429`, `502`, `503`, `504`; `Retry-After` is honored. `401`/`403`, cancellations, and unsafe methods are never retried (`POST`/`PATCH` only with an `Idempotency-Key`).
 - **Endpoints are paths** inside the configured base URL. Absolute and protocol-relative URLs are rejected, so user input cannot redirect a request to another host. This is a path guard, not SSRF protection.
 - **Authentication and token refresh** live in `src/lib/auth/server/api.ts` (`serverAuthenticatedApi` / `mutableAuthenticatedApi`), keeping `src/lib/api/` itself auth-free.
-- **Caching:** `cache` and `next: { revalidate, tags }` are passed to `fetch`. Cached requests that carry `Authorization` or `Cookie` headers are refused unless `allowAuthenticatedCache` is set.
+- **Caching:** `cache` and `next: { revalidate, tags }` are passed to `fetch`; set them with a cache policy (see [Performance and caching](#performance-and-caching)). Cached requests that carry `Authorization` or `Cookie` headers are refused unless `allowAuthenticatedCache` is set.
 - **Tests:** inject a fake `fetch` through `createHttpClient({ baseUrl, fetch })`.
 
 ## State management
@@ -185,7 +187,7 @@ try {
 Each piece of state has one owner: Server Components for data the server renders, TanStack Query for server data the browser keeps or mutates, the URL for shareable view state, Zustand for client state shared across components, and `useState` for the rest. Never copy server data into a Zustand store.
 
 - **`createQueryClient()`** (`src/lib/query/`) sets the defaults (60 s `staleTime`, no refetch on window focus, one retry for transient failures only, no mutation retries). TanStack Query is the only retry layer: leave `retry` off on the HTTP clients.
-- **Server:** `getServerQueryClient()` (`server-only`) returns one client per request. Prefetch with it, then render `<HydrationBoundary state={dehydrate(queryClient)}>`. **Browser:** `QueryProvider` (already in the root layout) uses a stable singleton. The Devtools load in development only.
+- **Server:** `getServerQueryClient()` (`server-only`) returns one client per request. Prefetch with it, then render `<HydrationBoundary state={dehydrate(queryClient)}>`. **Browser:** `QueryProvider` (already in the root layout) keeps one stable client per locale, so a language switch never shows data cached for the previous locale. The Devtools load in development only.
 - **Per feature:** a key factory, `queryOptions` created from an API object (`clientApi` in the browser, `serverApi` on the server), and mutation options in `features/<name>/api/`. Forward the `signal`; invalidate the smallest set of keys; keep toasts and redirects in the component that calls `mutate`.
 - **Zustand:** create stores with `createStore` factories (never a module-level `create()`), scope them with `createStoreContext`, select single fields (or use `useShallow`), and read `localStorage` through `createSafeJsonStorage` with `skipHydration` so the first render matches the server.
 - **URL state:** parse `searchParams` with a Zod schema that uses `.catch(default)`, and change parameters with `applySearchParamUpdates` so unrelated ones survive.
@@ -231,6 +233,17 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Errors.** Route Handlers return `errorResponse(error, { requestId: requestIdFrom(request) })` and Server Actions wrap their body in `runAction(...)` (`@/lib/errors/server`): clients get a safe kind, status, request id, and field errors, never the error message or stack; server failures are logged with credentials redacted. Both keep `redirect()` and `notFound()` working.
 - **Error pages.** `[locale]/error.tsx` shows a localized message for the error's kind, a retry button when retrying can succeed, and the request id or digest as a support reference. Add an `error.tsx` with `<RouteError as="h2" labels={useRouteErrorLabels()} … />` to a segment to keep its layout on screen. `global-error.tsx` covers failures of the locale layout without any provider.
 - **Lint rules** reject `eval`, `new Function`, `javascript:` URLs, raw HTML (`dangerouslySetInnerHTML`, `innerHTML`, `document.write`), and `NEXT_PUBLIC_*` variables named like secrets.
+
+## Performance and caching
+
+- **Rendering.** Pages are static by default; keep them that way unless they need request data. Use `export const revalidate = <seconds>` for public pages that may be slightly old (ISR), and request data (`cookies()`, `headers()`, `connection()`, `searchParams`) only where the page is personal. Wrap slow, independent parts of a dynamic page in `<Suspense>` with a fallback of the same size, so the page shell streams first without layout shift. `check:performance` fails when a route listed in `staticRoutes` stops being prerendered.
+- **Server data cache.** Every server read chooses a policy from `@/lib/cache/policies`: `cachePolicy.public({ revalidate: "hours", tags })` for responses that are identical for everyone who sends the same request, or `cachePolicy.noStore()` for anything personal. The Data Cache is shared by all users: put tenant and locale into the URL (the cache key), never rely on tags for separation, and never cache a response that depends on a session. Lifetimes (`minutes`, `hours`, `days`, …) match Next.js `cacheLife` profiles.
+- **Revalidation.** Name tags with `defineCacheTags("products")` (`all()`, `detail(id, scope)`, `scoped({ tenant, locale })`) and refresh them with `revalidateCacheTags` (stale-while-revalidate, or `{ immediate: true }`) from Route Handlers and Server Actions, or `expireCacheTagsForAction` in a Server Action that must show its own change. Refresh pages with `revalidateRoutePath`, or `revalidateLocalizedPath` (`@/i18n/cache.server`) for every locale at once.
+- **Cache Components (`"use cache"`) are not enabled.** With Next.js 16.4 they require every runtime data access to sit inside `<Suspense>` and conflict with the nonce CSP mode; the fetch-level policies above cover the same needs.
+- **Code splitting.** Heavy client widgets that are not visible on first paint load on demand: date fields and filters use `LazyCalendar` (`@/components/ui/calendar-lazy`), which downloads the calendar when a popover opens. Use `next/dynamic` or `React.lazy` with a fallback of the final size for similar cases; keep `"use client"` on the smallest component that needs it.
+- **Fonts and images.** The theme uses the system font stack (no font download, no font-swap layout shift). Add a brand font with `next/font/local` and a file in the repository; `next/font/google` is blocked by lint because it downloads fonts during the build. Use `next/image` with `width`/`height` (or `fill` with `sizes`) for every image, and `preload` only for the image that is the largest element on first paint. Remote images need `images.remotePatterns` and the origin in `additionalSources` (`src/config/security.ts`).
+- **Budgets.** `performance-budgets.json` limits the gzip size of the JavaScript each page loads before hydration, the shared JavaScript, and total CSS, measured from the build output. Baseline of this template (Next.js 16.4, default CSP mode): shared 151.9 KiB, `/[locale]` 240.1 KiB, CSS 17.7 KiB. Raise a budget only with a reason; run `npm run analyze` to see which modules a route pulls in. `check:performance --report` prints the numbers without failing.
+- **Core Web Vitals targets:** LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, measured on production builds. Budgets and lab runs catch regressions; only field data from real users shows the actual values.
 
 ## Environment variables
 

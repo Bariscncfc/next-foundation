@@ -62,7 +62,11 @@ Materialize with plain `node` **before** the first install: running a `pnpm` scr
 | `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
 | `pnpm check:architecture` | Workspace dependency direction plus the architecture, import, and Commitlint fixture suites |
 | `pnpm smoke:cli` | Runs the built CLIs' `--help`, `--version`, and unknown-option paths (run `pnpm build` first) |
-| `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `smoke:cli`; fails at the first failing gate |
+| `pnpm test:performance` | Cache policy, tag, revalidation, QueryClient, budget checker, and performance structure tests |
+| `pnpm check:performance` | Checks the last playground build against `performance-budgets.playground.json` (initial JS per route, CSS, static routes) |
+| `pnpm analyze` | Opens `next analyze` (Turbopack bundle analyzer) for the playground |
+| `pnpm measure:vitals` | Lab Core Web Vitals (Lighthouse via `pnpm dlx`, Chrome required) against a production build; see [Performance & Caching](./docs/guides/performance-caching.md#7-core-web-vitals) |
+| `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `check:performance` → `smoke:cli`; fails at the first failing gate |
 | `pnpm validate:standalone` | Installs a copy of the template outside the repo and runs every gate and Git hook scenario (needs network) |
 | `pnpm playground:materialize` | Re-generates `apps/playground` from `templates/base` (refuses to overwrite local edits; add `--force` to discard them) |
 | `pnpm clean` | Removes each package's `dist/` output |
@@ -188,6 +192,7 @@ npx next-foundation-cli doctor
 - [Design System & Theme Guide](./docs/guides/design-system.md)
 - [API & Networking Guide](./docs/guides/api-networking.md)
 - [Security & Authentication Standards](./docs/guides/security-standards.md)
+- [Performance & Caching](./docs/guides/performance-caching.md)
 - [Testing Strategy](./docs/guides/testing-strategy.md)
 - [Git Workflow](./docs/guides/git-workflow.md)
 - [Release Strategy](./docs/guides/release-strategy.md)

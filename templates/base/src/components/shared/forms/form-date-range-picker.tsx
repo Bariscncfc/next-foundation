@@ -12,7 +12,7 @@ import {
 } from "@/components/shared/forms/form-date-picker";
 import { FormField, type FormFieldBaseProps } from "@/components/shared/forms/form-field";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { LazyCalendar, preloadCalendar } from "@/components/ui/calendar-lazy";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/utils/cn";
 import { type DateOnly, formatDateOnly, fromDateOnly, isDateOnly, toDateOnly } from "@/utils/dates";
@@ -180,6 +180,8 @@ function DateRangeControl({
             aria-describedby={describedBy}
             aria-labelledby={`${labelId} ${valueId}`}
             disabled={disabled}
+            onPointerEnter={preloadCalendar}
+            onFocus={preloadCalendar}
             className="w-full justify-start font-normal"
           >
             <CalendarIcon aria-hidden="true" className="text-muted-foreground" />
@@ -189,7 +191,7 @@ function DateRangeControl({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-0">
-          <Calendar
+          <LazyCalendar
             mode="range"
             selected={from ? { from, to } : undefined}
             defaultMonth={from ?? (min ? fromDateOnly(min) : undefined)}

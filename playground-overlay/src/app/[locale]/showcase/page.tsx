@@ -65,6 +65,12 @@ const showcases = [
       "Route-level error boundary, localized messages, retry, and safe references (P11).",
   },
   {
+    href: "/showcase/performance",
+    title: "Performance & caching",
+    description:
+      "Rendering strategies, Data Cache policies, revalidation, streaming, and code splitting (P12).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

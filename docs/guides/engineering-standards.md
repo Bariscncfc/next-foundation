@@ -99,13 +99,14 @@ Classify every piece of state into exactly one owner ([ADR-0006](../adr/0006-ser
 
 1. **Server-First Zero-Bundle Default:** Keep data transformations, markdown/formatting libraries, and heavy validation schemas on the server whenever client interactivity does not need them.
 2. **Image & Font Optimization:**
-   - The base template uses the system font stack (no font downloads). When a custom typeface is adopted, load it via `next/font` (prefer `next/font/local` for reproducible offline builds) with `display: "swap"` and zero layout shift.
-   - Render content images with `next/image`, explicit dimensions/aspect ratios, and `priority` (or `preload`) reserved strictly for above-the-fold LCP assets.
-3. **Justified Lazy Loading:** Use `next/dynamic` for heavy below-the-fold or interaction-gated client chunks (rich text editors, complex charts, command palettes)—not indiscriminately on small components.
+   - The base template uses the system font stack (no font downloads). When a custom typeface is adopted, load it via `next/font/local` (reproducible offline builds) with `display: "swap"` and zero layout shift. `next/font/google` is a lint error.
+   - Render content images with `next/image`, explicit dimensions/aspect ratios, and `preload` (Next.js 16; replaces `priority`) reserved strictly for the above-the-fold LCP image.
+3. **Justified Lazy Loading:** Use `next/dynamic` or `React.lazy` for heavy below-the-fold or interaction-gated client chunks (calendars, rich text editors, complex charts, command palettes)—not indiscriminately on small components. Date fields use `LazyCalendar`.
 4. **Bundle Analysis & Budgets:**
-   - Configure `@next/bundle-analyzer` script support so engineers can inspect server and client chunk graphs.
-   - Establish baseline client JS budgets during P12 to catch accidental barrel-import bloat (e.g., importing entire icon packs or locale bundles).
-5. **Core Web Vitals Targets:** Architect templates and layouts to meet healthy CWV thresholds out of the box: **LCP < 2.5s**, **INP < 200ms**, **CLS < 0.1**.
+   - `npm run analyze` runs `next analyze` (Turbopack's analyzer; `@next/bundle-analyzer` supports webpack only).
+   - `npm run check:performance` (part of `check`) enforces `performance-budgets.json`: initial JavaScript per route, shared JavaScript, CSS, and routes that must stay static ([ADR-0022](../adr/0022-rendering-caching-and-performance-budgets.md)).
+5. **Server Caching:** every server read chooses `cachePolicy.public` or `cachePolicy.noStore`; tenant and locale belong in the request, never only in tags; nothing personal enters the shared Data Cache. See the [Performance & Caching Guide](./performance-caching.md).
+6. **Core Web Vitals Targets:** Architect templates and layouts to meet healthy CWV thresholds out of the box: **LCP ≤ 2.5s**, **INP ≤ 200ms**, **CLS ≤ 0.1**, verified with lab runs for regressions and field data (P14) for real values.
 
 ---
 

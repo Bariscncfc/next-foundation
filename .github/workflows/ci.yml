@@ -97,11 +97,20 @@ jobs:
       - name: Security tests
         run: pnpm run test:security
 
+      # Caching contract: cache policies and tags through the HTTP client, revalidation helpers,
+      # QueryClient deduplication, hydration and locale partitions, and the budget checker.
+      - name: Performance & caching tests
+        run: pnpm run test:performance
+
       - name: Typecheck
         run: pnpm run typecheck
 
       - name: Build
         run: pnpm run build
+
+      # Initial JavaScript and CSS budgets plus routes that must stay statically prerendered.
+      - name: Performance budgets
+        run: pnpm run check:performance
 
       - name: CLI smoke tests
         run: pnpm run smoke:cli

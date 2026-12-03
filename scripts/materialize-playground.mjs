@@ -120,6 +120,9 @@ function renderFile(relativePath, sourceDir = templateDir) {
   const manifest = JSON.parse(content.toString("utf8"));
   manifest.name = playgroundPackageName;
   manifest.private = true;
+  if (manifest.scripts?.["check:performance"]) {
+    manifest.scripts["check:performance"] += " --budgets performance-budgets.playground.json";
+  }
   return Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
 }
 

@@ -38,6 +38,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0019](./0019-forms-and-data-table-architecture.md) | Forms and Data Table Architecture | Accepted (Verified in P9) |
 | [ADR-0020](./0020-internationalization-and-seo-architecture.md) | Internationalization and SEO Architecture | Accepted (Verified in P10) |
 | [ADR-0021](./0021-security-headers-csp-and-error-handling.md) | Security Headers, Content Security Policy, and Error Handling | Accepted (Verified in P11) |
+| [ADR-0022](./0022-rendering-caching-and-performance-budgets.md) | Rendering, Caching, and Performance Budgets | Accepted (Verified in P12) |
 
 ---
 
