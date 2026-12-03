@@ -125,9 +125,9 @@ next-foundation/
 
 - **`.github/`** — GitHub Actions CI/release workflows and `.github/pull_request_template.md`.
 - **`.changeset/`** — Changesets configuration and pending release notes ([Release Strategy](../guides/release-strategy.md)).
-- **`.cursor/`** — Cursor IDE rules (`.cursor/rules/project.mdc`) pointing to `AGENTS.md`.
-- **`AGENTS.md`** — Canonical instructions and safety guardrails for all AI coding agents.
-- **`CLAUDE.md`** — Concise Claude Code entrypoint referencing `AGENTS.md`.
+- **`.cursor/`** — Cursor IDE rules: always-on `project.mdc` points at `AGENTS.md`; scoped rules (e.g. `application-architecture.mdc`, `security.mdc`) load by path glob.
+- **`AGENTS.md`** — Canonical instructions, safety guardrails, and selective documentation loading index for all AI coding agents.
+- **`CLAUDE.md`** — Thin Claude Code entrypoint referencing `AGENTS.md`.
 - **`pnpm-workspace.yaml`** — Declares workspace globs (`apps/*`, `packages/*`), the shared dev-tooling `catalog:` (`typescript` pinned exactly, `tsup`, ESLint, typescript-eslint, Prettier, Husky, lint-staged, Commitlint, ...), and the dependency build-script policy (`allowBuilds`).
 - **`package.json`** — Private monorepo root manifest with pinned `packageManager`, `engines`, and workspace scripts: `build`, `typecheck`, `clean`, `changeset` (P1), `dev` and `playground:materialize` (P2), and the P3 quality scripts (`lint`, `lint:fix`, `format`, `format:check`, `check:architecture`, `smoke:cli`, `validate:standalone`, `check`). `test` is added with the testing infrastructure, not as a placeholder.
 - **`eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `lint-staged.config.mjs`, `commitlint.config.mjs`, `.husky/`, `.vscode/`** — Monorepo quality tooling (P3). It does not lint or format `templates/base`, `playground-overlay`, or `apps/playground`; those use the template's own tooling (see [Engineering Standards](../guides/engineering-standards.md#7-code-quality-tooling)).

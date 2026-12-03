@@ -158,6 +158,13 @@ const cnPackageRestriction = {
     'Import cn from "@/utils/cn" (clsx + tailwind-merge). Rewrite the import after `shadcn add` and do not add the "cn" package.',
 };
 
+/** Google Fonts are downloaded during `next build`, which then fails without network access. */
+const googleFontsRestriction = {
+  name: "next/font/google",
+  message:
+    "Builds must work offline. Add the font files to the project and load them with next/font/local (see README.md, Performance).",
+};
+
 /** Shared form and data table code receives data and permissions from features; it never fetches. */
 const dataInfrastructureRestrictions = (layer) => [
   {
@@ -331,10 +338,11 @@ export default defineConfig([
   },
 
   // Design system: one class-name utility, and UI primitives that work without the theme module.
+  // Fonts: offline-reproducible builds (no font downloads at build time).
   {
     files: ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     rules: {
-      "no-restricted-imports": ["error", { paths: [cnPackageRestriction] }],
+      "no-restricted-imports": ["error", { paths: [cnPackageRestriction, googleFontsRestriction] }],
     },
   },
   {

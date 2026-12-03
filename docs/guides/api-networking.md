@@ -216,16 +216,20 @@ Because cached responses can be shared between users, the client **refuses** a r
 
 ## 9. Next.js Caching
 
-`cache`, `next.revalidate`, and `next.tags` are forwarded to the global `fetch` untouched, so Next.js request memoization, the Data Cache, and tag revalidation work as documented:
+`cache`, `next.revalidate`, and `next.tags` are forwarded to the global `fetch` untouched, so Next.js request memoization, the Data Cache, and tag revalidation work as documented. Set them with a cache policy (P12) instead of writing them by hand:
 
 ```ts
+import { cachePolicy } from "@/lib/cache/policies";
+
 const products = await serverApi.get("/products", {
+  query: { locale },
   schema: productsSchema,
-  next: { revalidate: 300, tags: ["products"] },
+  ...cachePolicy.public({ revalidate: "hours", tags: [productTags.all()] }),
 });
+const orders = await serverApi.get("/me/orders", { headers, schema, ...cachePolicy.noStore() });
 ```
 
-Nothing is cached implicitly, and the layer adds no cache abstraction (see P12 for tag conventions). Browsers ignore `next`.
+Nothing is cached implicitly, and the client itself adds no cache abstraction: policies are plain option objects. Browsers ignore `next`. Tag naming, isolation rules, and revalidation helpers: [Performance & Caching Guide](./performance-caching.md).
 
 ---
 
@@ -266,7 +270,7 @@ The generated playground (never a standalone app) has `/showcase/networking`: su
 | `query` (P7, delivered) | Query functions call `clientApi`/`serverApi` through feature API objects; `ApiError.retryable` drives TanStack Query's retry policy (`src/lib/query/retry.ts`), and the HTTP clients keep retries off so the layers never multiply. The layer imports nothing from it (ESLint-enforced). See the [State Management Guide](./state-management.md). |
 | `auth` (P8, delivered) | Wraps `HttpClient` on the server (`src/lib/auth/server/api.ts`, `src/lib/auth/adapters/rest-adapter.ts`) to attach server-only credentials, coordinate single-flight token refresh, and replay safe `GET`/`HEAD` requests at most once without enabling P6 retries. `src/lib/api/*` itself imports nothing from auth. See the [Authentication & Authorization Guide](./authentication.md). |
 | Forms (P9) | Maps `ApiError.fieldErrors` to form errors. |
-| Caching (P12) | Standardizes `next.tags` names on top of the pass-through options. |
+| Caching (P12, delivered) | `cachePolicy.public`/`noStore` (`src/lib/cache/policies.ts`) produce the pass-through `cache`/`next` options, `defineCacheTags` standardizes tag names, and `src/lib/cache/revalidate.server.ts` wraps `revalidateTag`/`updateTag`/`revalidatePath`. The credential guard above still refuses cached credentialed requests. See the [Performance & Caching Guide](./performance-caching.md). |
 | Observability (P14) | Uses `beforeRetry`/`onError` hooks and `requestId`. |
 | OpenAPI (`openapi` module) | Generated types become the generic argument or a schema source; not implemented in P6. |
 

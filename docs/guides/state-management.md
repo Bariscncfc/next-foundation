@@ -51,7 +51,7 @@ Pass `{ defaultOptions, retry }` to override a section; every section merges wit
 ### Lifecycle
 
 - **Server:** `getServerQueryClient()` (`src/lib/query/server.ts`, `import "server-only"`) is `cache(() => createQueryClient())`: one client per request, no module-level instance, no sharing between users. It has `retry: false` (a failed prefetch must not delay the response) and `gcTime: Infinity` (it is garbage with the request).
-- **Browser:** `getQueryClient()` returns a singleton created on first use. Creating it lazily (not in a `useState` initializer) keeps it stable if React suspends before the first commit.
+- **Browser:** `getQueryClient(partition)` returns one client per partition, created on first use. Creating it lazily (not in a `useState` initializer) keeps it stable if React suspends before the first commit. The root layout passes the locale (`<QueryProvider cachePartition={locale}>`): the client survives client-side navigation, so without a partition a language switch would show data cached for the previous locale. A new partition replaces the client (P12, [Performance & Caching Guide](./performance-caching.md)).
 - `getQueryClient()` on the server returns a fresh client for every call, so it can never leak data even if it is called by mistake.
 
 ### Provider

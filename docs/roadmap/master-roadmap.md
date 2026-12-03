@@ -167,7 +167,7 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Zero unintended dynamic route bailouts on static pages; client bundle stays within defined budget; `lucide-react` and UI primitives tree-shake cleanly.
 - **Expected branch:** `perf/p12-performance-caching`
 - **Explicit out-of-scope items:** Redis/external distributed cache server provisioning.
-- **Status:** Planned
+- **Status:** Completed (verified locally on `feat/p12-performance`; commit and merge pending)
 
 ### P13 — Testing Infrastructure
 - **Phase identifier:** `P13`

@@ -57,7 +57,7 @@ describe("no module-level mutable state on the server", () => {
   test("the browser QueryClient is a singleton only outside the server", () => {
     const source = readTemplate("src/lib/query/query-client.ts");
     assert.match(source, /environmentManager\.isServer\(\)/);
-    assert.match(source, /browserQueryClient \?\?= createQueryClient\(/);
+    assert.match(source, /browserQueryClient = createQueryClient\(/);
     const serverBranch = source.slice(source.indexOf("export function getQueryClient"));
     assert.ok(
       serverBranch.indexOf("isServer()") < serverBranch.indexOf("browserQueryClient"),

@@ -1,0 +1,29 @@
+{
+  "$comment": "Playground budgets (showcase routes on top of the template). Checked by the root `pnpm check:performance` after the playground build. Measured baseline plus about 5% headroom; see docs/guides/performance-caching.md.",
+  "sharedJsGzipKiB": 165,
+  "totalCssGzipKiB": 38,
+  "defaultRoute": { "initialJsGzipKiB": 285 },
+  "routes": {
+    "/_not-found": { "initialJsGzipKiB": 165 },
+    "/[locale]": { "initialJsGzipKiB": 260 },
+    "/[locale]/[...rest]": { "initialJsGzipKiB": 240 },
+    "/[locale]/showcase/auth": { "initialJsGzipKiB": 335 },
+    "/[locale]/showcase/auth/admin": { "initialJsGzipKiB": 335 },
+    "/[locale]/showcase/auth/login": { "initialJsGzipKiB": 325 },
+    "/[locale]/showcase/auth/protected": { "initialJsGzipKiB": 335 },
+    "/[locale]/showcase/data-management": { "initialJsGzipKiB": 415 },
+    "/[locale]/showcase/networking": { "initialJsGzipKiB": 310 },
+    "/[locale]/showcase/state": { "initialJsGzipKiB": 330 }
+  },
+  "staticRoutes": [
+    "/[locale]",
+    "/[locale]/opengraph-image",
+    "/[locale]/showcase/performance",
+    "/[locale]/showcase/i18n",
+    "/[locale]/showcase/public",
+    "/_not-found",
+    "/icon.svg",
+    "/robots.txt",
+    "/sitemap.xml"
+  ]
+}

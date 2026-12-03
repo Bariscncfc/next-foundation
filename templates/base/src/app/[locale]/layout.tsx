@@ -67,7 +67,7 @@ export default async function LocaleLayout({
         */}
         <NextIntlClientProvider messages={pickMessages(messages, rootClientNamespaces)}>
           <ThemeProvider nonce={nonce}>
-            <QueryProvider>
+            <QueryProvider cachePartition={locale}>
               <TooltipProvider>{children}</TooltipProvider>
             </QueryProvider>
           </ThemeProvider>

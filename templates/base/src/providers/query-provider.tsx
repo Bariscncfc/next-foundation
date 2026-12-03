@@ -14,12 +14,20 @@ const QueryDevtools =
 
 /**
  * One QueryClient for the whole tree. `getQueryClient()` returns a new client for every server
- * render and a single stable client in the browser, so a Suspense re-render never recreates the
- * cache. Server Components passed as `children` stay on the server.
+ * render and a single stable client per `cachePartition` in the browser, so a Suspense re-render
+ * never recreates the cache and a locale switch never shows data cached for another locale.
+ * Server Components passed as `children` stay on the server.
  */
-export function QueryProvider({ children }: { children: ReactNode }) {
+export function QueryProvider({
+  children,
+  cachePartition,
+}: {
+  children: ReactNode;
+  /** Data cached under one value is never visible under another; the root layout passes the locale. */
+  cachePartition?: string;
+}) {
   return (
-    <QueryClientProvider client={getQueryClient()}>
+    <QueryClientProvider client={getQueryClient(cachePartition)}>
       {children}
       {QueryDevtools ? (
         <Suspense fallback={null}>

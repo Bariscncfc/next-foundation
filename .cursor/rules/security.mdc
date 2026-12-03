@@ -1,0 +1,14 @@
+---
+description: Auth, session, CSP, env, and safe-error constraints
+globs: templates/base/src/lib/auth/**/*,templates/base/src/lib/security/**/*,templates/base/src/lib/errors/**/*,templates/base/src/config/**/*,templates/base/src/proxy.ts,templates/base/**/middleware.ts,templates/base/next.config.ts
+alwaysApply: false
+---
+
+# Security Guardrails
+
+Load details only as needed: `docs/guides/authentication.md`, `docs/guides/security-standards.md`.
+
+- Keep session material, refresh tokens, and private env in `server-only` modules; client surfaces expose `PublicSession` (or equivalent) only.
+- Prefer centralized config/builders (`src/config/security.ts`, `src/lib/security/`); do not weaken CSP or security headers for convenience.
+- Redact before client/log emission; preserve `redirect()` / `notFound()` control flow in server actions.
+- Never hardcode, log, or commit real credentials, tokens, or private keys.
