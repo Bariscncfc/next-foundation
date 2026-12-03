@@ -148,7 +148,7 @@ Largest contributors to the home page (compressed, from `next analyze`): the Nex
 
 Targets (75th percentile of real users): **LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1**.
 
-- **Lab vs. field.** Lab tools (Lighthouse) load one page on one machine with synthetic throttling. They catch regressions and explain causes but are not the user experience. INP needs real interactions; the lab proxy is Total Blocking Time (TBT ≤ 200 ms). Field data (real-user monitoring, CrUX) is the source of truth and is set up in P14.
+- **Lab vs. field.** Lab tools (Lighthouse) load one page on one machine with synthetic throttling. They catch regressions and explain causes but are not the user experience. INP needs real interactions; the lab proxy is Total Blocking Time (TBT ≤ 200 ms). Field data uses the P14 Web Vitals reporter (`NEXT_PUBLIC_WEB_VITALS=true` → `/api/monitoring/vitals`); see the [Observability Guide](./observability.md). CrUX remains an external complement.
 - **Lab procedure (monorepo):** `pnpm build` (or the playground build), then
 
   ```bash

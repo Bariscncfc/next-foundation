@@ -189,7 +189,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Telemetry initializes cleanly in Node server runtime; logs redact `Authorization`/`Cookie`/secret fields; Sentry remains strictly optional.
 - **Expected branch:** `feat/p14-observability-monitoring`
 - **Explicit out-of-scope items:** Vendor-specific Datadog/NewRelic Terraform infrastructure.
-- **Status:** Planned
+- **Status:** Completed (verified locally on `feat/p14-observability`; commit/merge pending)
+- **Delivery notes:** Delivered `src/config/monitoring.ts`, `src/lib/monitoring/*` (structured logger, correlation, ALS context, API hooks, Web Vitals helpers, OTel register helper, optional Sentry adapter, deduped `reportServerError`), `src/instrumentation.ts` (`register` + `onRequestError`), Proxy `x-request-id`, P6/auth client hooks, gated `WebVitalsGate` + `/api/monitoring/vitals`, env contract, ADR-0023, observability guide; 27 `pnpm test:monitoring` tests. Sentry remains install-optional; OTel peers are present but registration is env-gated.
 
 ### P15 — DevOps & Deployment
 - **Phase identifier:** `P15`

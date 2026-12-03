@@ -4,6 +4,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 
+import { ensureRequestIdHeader, REQUEST_ID_HEADER } from "@/lib/monitoring/correlation";
+
 import type { Locale } from "./config";
 import { localizePathname, splitLocaleFromPathname } from "./paths";
 import { routing } from "./routing";
@@ -68,6 +70,8 @@ export function createLocaleProxy(options: LocaleProxyOptions = {}) {
   }
 
   return function proxy(request: NextRequest): NextResponse {
+    // Correlation id first so scoped headers and the locale router see the same value.
+    const requestId = ensureRequestIdHeader(request);
     const scoped = options.scopedHeaders?.();
     // `set` replaces any client-supplied value; next-intl forwards these request headers.
     for (const [name, value] of Object.entries(scoped?.request ?? {})) {
@@ -78,6 +82,7 @@ export function createLocaleProxy(options: LocaleProxyOptions = {}) {
     for (const [name, value] of Object.entries(responseHeaders)) {
       response.headers.set(name, value);
     }
+    response.headers.set(REQUEST_ID_HEADER, requestId);
     return response;
   };
 }

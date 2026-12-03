@@ -70,7 +70,16 @@ describe("entry points", () => {
 
   test("client.ts imports no server-only module", () => {
     const imports = importsOf(read("src/lib/api/client.ts")).map(({ specifier }) => specifier);
-    assert.deepEqual(imports.sort(), ["./errors.ts", "./http-client.ts", "@/config/env.client"]);
+    assert.deepEqual(
+      imports.sort(),
+      [
+        "./errors.ts",
+        "./http-client.ts",
+        "@/config/env.client",
+        "@/lib/monitoring/api-hooks",
+        "@/lib/monitoring/logger.client",
+      ].sort(),
+    );
     for (const specifier of imports) {
       assert.ok(!/server/.test(specifier), `client.ts imports ${specifier}`);
     }

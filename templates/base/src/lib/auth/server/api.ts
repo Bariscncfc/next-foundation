@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { z } from "zod";
 
 import { serverEnv } from "@/config/env.server";
+import { monitoringConfig } from "@/config/monitoring";
 import { invalidRequest, isHttpError } from "@/lib/api/errors";
 import { createHttpClient } from "@/lib/api/http-client";
 import type {
@@ -21,6 +22,8 @@ import type {
   RequestOptions,
   SchemaOptions,
 } from "@/lib/api/types";
+import { createApiMonitoringHooks } from "@/lib/monitoring/api-hooks";
+import { serverLogger } from "@/lib/monitoring/logger.server";
 
 import type { RestCredentialTransport } from "../adapters/rest-adapter";
 import { isAuthenticationError } from "../errors";
@@ -139,6 +142,11 @@ export function createAuthenticatedApiClient(options: AuthenticatedApiClientOpti
     retry: false,
     // Never follow HTTP redirects automatically when carrying Authorization / session headers.
     redirect: "error",
+    hooks: createApiMonitoringHooks({
+      getLogger: () => serverLogger,
+      isEnabled: () => monitoringConfig.apiMetrics,
+      redactUrls: true,
+    }),
   });
 
   async function executeAuthenticated(

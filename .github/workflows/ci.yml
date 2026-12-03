@@ -102,6 +102,11 @@ jobs:
       - name: Performance & caching tests
         run: pnpm run test:performance
 
+      # Observability contract: structured logging and redaction, correlation ids, API metrics hooks,
+      # Web Vitals payloads, optional Sentry boundary, and instrumentation wiring.
+      - name: Monitoring tests
+        run: pnpm run test:monitoring
+
       - name: Typecheck
         run: pnpm run typecheck
 

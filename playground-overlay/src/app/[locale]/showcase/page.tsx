@@ -71,6 +71,12 @@ const showcases = [
       "Rendering strategies, Data Cache policies, revalidation, streaming, and code splitting (P12).",
   },
   {
+    href: "/showcase/monitoring",
+    title: "Observability",
+    description:
+      "Structured logs, correlation ids, optional OpenTelemetry/Sentry, and Web Vitals gates (P14).",
+  },
+  {
     href: "/design-system",
     title: "Design system",
     description: "Tokens and primitives (P4).",

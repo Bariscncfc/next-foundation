@@ -1,4 +1,6 @@
 import { clientEnv } from "@/config/env.client";
+import { createApiMonitoringHooks } from "@/lib/monitoring/api-hooks";
+import { clientLogger } from "@/lib/monitoring/logger.client";
 
 import { invalidRequest } from "./errors.ts";
 import { createHttpClient } from "./http-client.ts";
@@ -31,4 +33,12 @@ function resolveBaseUrl(): string {
  *
  * `NEXT_PUBLIC_API_BASE_URL` is optional for the application and validated on the first request.
  */
-export const clientApi = createHttpClient({ baseUrl: resolveBaseUrl });
+export const clientApi = createHttpClient({
+  baseUrl: resolveBaseUrl,
+  hooks: createApiMonitoringHooks({
+    getLogger: () => clientLogger,
+    // Client metrics stay on unless explicitly disabled; URLs are path-only (no query).
+    isEnabled: () => process.env.NEXT_PUBLIC_API_METRICS !== "false",
+    redactUrls: false,
+  }),
+});

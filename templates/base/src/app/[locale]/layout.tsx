@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { WebVitalsGate } from "@/components/shared/web-vitals-gate";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { securityConfig } from "@/config/security";
@@ -72,6 +73,7 @@ export default async function LocaleLayout({
             </QueryProvider>
           </ThemeProvider>
           <Toaster />
+          <WebVitalsGate />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -28,6 +28,7 @@
     "test:seo": "node --test \"quality-fixtures/seo-*.test.mjs\"",
     "test:security": "node --test \"quality-fixtures/security-*.test.mjs\"",
     "test:performance": "node --test \"quality-fixtures/performance-*.test.mjs\"",
+    "test:monitoring": "node --test \"quality-fixtures/monitoring-*.test.mjs\"",
     "check:performance": "pnpm --filter @next-foundation/playground --fail-if-no-match run check:performance",
     "analyze": "pnpm --filter @next-foundation/playground --fail-if-no-match run analyze",
     "measure:vitals": "node scripts/measure-lab-vitals.mjs",
