@@ -3,6 +3,7 @@
  *
  * P16 delivers manifest validation, the dependency catalog, deterministic
  * module resolution (DAG / cycles / conflicts), and thin file staging.
+ * P17 adds declarative project profiles and profile-plus-override resolution.
  * Full configuration merging and provider synthesis are P18.
  */
 
@@ -20,6 +21,12 @@ export {
   loadModuleCatalog,
 } from "./load-catalog.js";
 export {
+  assertProfileModuleReferences,
+  type LoadedProfileCatalog,
+  loadProfileCatalog,
+  PROFILE_IDS,
+} from "./load-profiles.js";
+export {
   type ConfigOperation,
   type IntegrationRequirement,
   integrationRequirementSchema,
@@ -31,11 +38,29 @@ export {
   safeParseModuleManifest,
 } from "./manifest.js";
 export {
+  isNonSelectableModule,
+  NON_SELECTABLE_MODULES,
+  type NonSelectableModule,
+  parseProfileManifest,
+  type ProfileId,
+  type ProfileIndexingDefault,
+  type ProfileLayoutDefault,
+  type ProfileManifest,
+  profileManifestSchema,
+  safeParseProfileManifest,
+} from "./profile.js";
+export {
   ModuleResolutionError,
   resolveModules,
   type ResolveModulesInput,
   type ResolveModulesResult,
 } from "./resolve.js";
+export {
+  ProfileResolutionError,
+  resolveProfile,
+  type ResolveProfileInput,
+  type ResolveProfileResult,
+} from "./resolve-profile.js";
 export {
   mergePackageJsonFromModules,
   type StagedFile,

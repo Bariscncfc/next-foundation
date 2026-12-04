@@ -230,7 +230,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Every profile resolves exclusively through `templates/base` + `modules/*` with zero duplicated Next.js template trees; matches the documented compatibility matrix.
 - **Expected branch:** `feat/p17-project-profiles`
 - **Explicit out-of-scope items:** SaaS billing/subscriptions, interactive CLI UI.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Manifests declare `modules`, `recommended`, and metadata only—no duplicated trees. `resolveProfile` unions includes, subtracts excludes, then calls P16 `resolveModules`; unfinished `storybook`/`openapi` are non-selectable. Tests cover matrix selections, overrides, dependency closure, conflicts, excluded-required, and determinism. Composition builds and CLI remain P18–P19.
 
 ### P18 — Template Composition & Validation
 - **Phase identifier:** `P18`

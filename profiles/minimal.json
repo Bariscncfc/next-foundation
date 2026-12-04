@@ -1,0 +1,13 @@
+{
+  "id": "minimal",
+  "version": "0.4.0",
+  "name": "Minimal",
+  "description": "Greenfield Next.js apps and prototypes with production guardrails and hand-picked modules.",
+  "modules": ["theme", "ui"],
+  "recommended": ["api", "auth", "docker", "forms", "i18n", "layouts", "testing"],
+  "metadata": {
+    "targetUseCase": "Custom applications, internal prototypes, and senior teams composing modules explicitly.",
+    "layoutDefault": "none",
+    "indexingDefault": "noindex"
+  }
+}
