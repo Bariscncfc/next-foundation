@@ -23,7 +23,7 @@ Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation c
 | :--- | :--- | :--- | :--- |
 | `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | Stub CLI (`--help`, `--version`) |
 | `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) | Stub CLI (`--help`, `--version`) |
-| `@next-foundation/generator-core` | `packages/generator-core` | Declarative module manifest resolver, deterministic config merger, and safe file engine | Stub library entry point |
+| `@next-foundation/generator-core` | `packages/generator-core` | Module manifests, DAG resolution, profile resolution, thin file staging | P16–P17 engine; config merger in P18 |
 | `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig`, ESLint, and Prettier presets |
 
 *(Package names and npm scope ownership will be verified prior to public release in Phase P25. All packages are currently `private`.)*

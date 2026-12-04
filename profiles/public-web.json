@@ -1,0 +1,13 @@
+{
+  "id": "public-web",
+  "version": "0.4.0",
+  "name": "Public Web",
+  "description": "Marketing sites, docs portals, and SEO-critical localized surfaces with minimal client JavaScript.",
+  "modules": ["i18n", "layouts", "seo", "theme", "ui"],
+  "recommended": ["api", "forms", "testing"],
+  "metadata": {
+    "targetUseCase": "Marketing websites, documentation portals, and crawlability-first public properties.",
+    "layoutDefault": "public",
+    "indexingDefault": "index"
+  }
+}

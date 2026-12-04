@@ -2,7 +2,7 @@
 
 > **Scope Note:** This document defines the **target** monorepo layout for Next Foundation. Directories and packages are introduced incrementally according to the [Master Roadmap](../roadmap/master-roadmap.md). Empty placeholder directories are intentionally omitted.
 >
-> **Implemented as of P2:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, the four `packages/*` workspaces (minimal stubs), the canonical `templates/base` Next.js application, `scripts/materialize-playground.mjs`, and the generated (Git-ignored) `apps/playground` workspace package ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). P3 added `quality-fixtures/` and the quality scripts; P4 added `playground-overlay/` (playground-only routes, [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md)); P5 added the layout showcase to it. `profiles/`, `modules/`, `generators/`, and `tests/` do not exist yet and are created in the phase that first gives them content. Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
+> **Implemented as of P2:** root workspace configuration, `.changeset/`, `.github/workflows/ci.yml`, the four `packages/*` workspaces (minimal stubs), the canonical `templates/base` Next.js application, `scripts/materialize-playground.mjs`, and the generated (Git-ignored) `apps/playground` workspace package ([ADR-0012](../adr/0012-generated-playground-from-base-template.md)). P3 added `quality-fixtures/` and the quality scripts; P4 added `playground-overlay/` (playground-only routes, [ADR-0014](../adr/0014-design-tokens-shadcn-and-theming.md)); P5 added the layout showcase to it. P16 added `modules/`; P17 added `profiles/`. `generators/` and `tests/` are created in the phase that first gives them content. Only `apps/*` and `packages/*` are workspace globs; `templates/`, `modules/`, `profiles/`, and `generators/` are asset directories and are never treated as workspace packages unless they contain real package definitions.
 
 ## 1. Target Monorepo Layout
 
@@ -95,8 +95,8 @@ next-foundation/
 
 ### `profiles/`
 
-- Declarative JSON/YAML profile definitions (`minimal.json`, `enterprise.json`, `saas.json`, `public-web.json`).
-- Each profile specifies a default list of module identifiers, optional recommended add-ons, and profile-specific metadata (see [Project Profiles](./project-profiles.md)).
+- Declarative JSON profile definitions (`minimal.json`, `enterprise.json`, `saas.json`, `public-web.json`) validated by `@next-foundation/generator-core` (P17).
+- Each profile specifies included module identifiers, recommended add-ons, and metadata (`targetUseCase`, `layoutDefault`, `indexingDefault`). Profiles never duplicate module file trees or dependency graphs (see [Project Profiles](./project-profiles.md)).
 
 ### `modules/`
 

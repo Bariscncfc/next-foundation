@@ -1,0 +1,25 @@
+{
+  "id": "saas",
+  "version": "0.4.0",
+  "name": "SaaS",
+  "description": "Customer-facing products with public acquisition surfaces and authenticated application workspaces.",
+  "modules": [
+    "api",
+    "auth",
+    "forms",
+    "i18n",
+    "layouts",
+    "query",
+    "rbac",
+    "seo",
+    "testing",
+    "theme",
+    "ui"
+  ],
+  "recommended": ["data-table", "docker", "monitoring", "zustand"],
+  "metadata": {
+    "targetUseCase": "B2B/B2C software combining marketing/SEO routes with authenticated workspaces.",
+    "layoutDefault": "mixed",
+    "indexingDefault": "index"
+  }
+}

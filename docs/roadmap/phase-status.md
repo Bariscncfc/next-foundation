@@ -2,8 +2,8 @@
 
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
-- **Last Completed Phase:** `P16 — Module Architecture` *(implemented on `feat/p16-module-architecture`; not yet merged)*
-- **Next Scheduled Phase:** `P17 — Project Profiles` *(awaiting explicit user approval)*
+- **Last Completed Phase:** `P17 — Project Profiles` *(implemented on `feat/p17-project-profiles`; not yet merged)*
+- **Next Scheduled Phase:** `P18 — Template Composition & Validation` *(awaiting explicit user approval)*
 
 ---
 
@@ -14,7 +14,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **M1 — Engineering Foundation** | `v0.1.0` | `P0` – `P3` | Completed (`4 / 4` completed) |
 | **M2 — Application Infrastructure** | `v0.2.0` | `P4` – `P9` | Completed (`6 / 6` completed) |
 | **M3 — Production Engineering** | `v0.3.0` | `P10` – `P15` | Completed (`6 / 6` completed; P15 merged via PR #16) |
-| **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | In progress (`1 / 3` completed) |
+| **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | In progress (`2 / 3` completed) |
 | **M5 — CLI Engineering** | `v0.5.0` | `P19` – `P22` | Planned (`0 / 4` completed) |
 | **M6 — Release & Distribution** | `v1.0.0` | `P23` – `P25` | Planned (`0 / 3` completed) |
 
@@ -40,8 +40,8 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **P13** | Testing Infrastructure | M3 | `test/p13-testing-infrastructure` | **Completed** (merged, PR #14) | Vitest 5 + RTL + user-event + MSW + Playwright Chromium E2E in `templates/base`; `renderWithProviders`, fixtures, coverage reporting (no % gates); CI Vitest + E2E jobs; standalone `pnpm test`; existing `quality-fixtures` preserved; Storybook deferred to P16 ([ADR-0023](../adr/0023-application-testing-harness.md), [guide](../guides/testing-strategy.md)). Branch was `feat/p13-testing` per the P13 task |
 | **P14** | Observability & Monitoring | M3 | `feat/p14-observability-monitoring` | **Completed** (merged, PR #15) | Structured JSON logger with levels and P11 redaction; Proxy `x-request-id` correlation; `instrumentation.ts` + `@vercel/otel` (off without endpoint); P6 API latency/failure/timeout hooks; opt-in Web Vitals (`NEXT_PUBLIC_WEB_VITALS`, optional endpoint; no vitals `/api` in base); optional dynamic Sentry adapter (package not shipped); 28 Node-runner tests (`pnpm test:monitoring`) in CI and `validate:standalone`; playground `/[locale]/showcase/monitoring` + overlay vitals intake ([ADR-0024](../adr/0024-observability-and-monitoring.md), [guide](../guides/observability.md)). Accepted deviations: branch `feat/p14-observability` per the task; delivered after P13 landed on `main` (ADR renumbered from 0023 → 0024); `@sentry/nextjs` not installed by default |
 | **P15** | DevOps & Deployment | M3 | `chore/p15-devops-deployment` | **Completed** (merged, PR #16) | Multi-stage non-root standalone `Dockerfile`, `.dockerignore`, Compose verification file, `GET /api/health`, graceful SIGTERM logging, generated-app GitHub Actions + GitLab CI + Dependabot, monorepo container smoke (`pnpm validate:docker`), deployment guide for Docker/Vercel ([ADR-0025](../adr/0025-devops-containerization-and-ci-templates.md), [guide](../guides/deployment.md)). Accepted deviations: branch `feat/p15-devops` per the P15 task (roadmap expected `chore/p15-devops-deployment`); Docker/CI assets extracted to the `docker` module in P16; no Helm/Terraform |
-| **P16** | Module Architecture | M4 | `feat/p16-module-architecture` | **Completed** (on branch; merge pending) | Extracted 17 `modules/*/module.json` packages; generator-core manifests/DAG/staging; minimal base + full compose overlay ([ADR-0026](../adr/0026-p16-composed-playground.md)). Acceptance: minimal compose/typecheck/build; `validate:standalone` 111/111; `validate:docker` health+/en. Storybook/OpenAPI stubs; residual optional cross-imports are explicit P18 bridges in ADR-0026 |
-| **P17** | Project Profiles | M4 | `feat/p17-project-profiles` | Planned | `minimal`, `enterprise`, `saas`, `public-web` profile manifests |
+| **P16** | Module Architecture | M4 | `feat/p16-module-architecture` | **Completed** (merged, PR #22) | Extracted 17 `modules/*/module.json` packages; generator-core manifests/DAG/staging; minimal base + full compose overlay ([ADR-0026](../adr/0026-p16-composed-playground.md)). Acceptance: minimal compose/typecheck/build; `validate:standalone` 111/111; `validate:docker` health+/en. Storybook/OpenAPI stubs; residual optional cross-imports are explicit P18 bridges in ADR-0026 |
+| **P17** | Project Profiles | M4 | `feat/p17-project-profiles` | **Completed** (on branch; merge pending) | Four Zod-validated `profiles/*.json` manifests; `loadProfileCatalog` + `resolveProfile` (include/exclude over P16 `resolveModules`); `storybook`/`openapi` non-selectable; matrix-aligned unit tests in `quality-fixtures/generator-profiles.test.mjs` |
 | **P18** | Template Composition & Validation | M4 | `test/p18-template-validation` | Planned | Config merger + automated multi-profile composition test suite |
 | **P19** | Create CLI & Interactive Setup | M5 | `feat/p19-create-cli` | Planned | `create-next-foundation` flags, `@clack/prompts`, exit codes |
 | **P20** | Project Generator & Installer | M5 | `feat/p20-project-generator` | Planned | Versioned asset bundling, PM adapters, offline & rollback safety |
