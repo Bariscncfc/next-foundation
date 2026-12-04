@@ -134,8 +134,10 @@ describe("environment contract", () => {
 });
 
 describe("demonstration routes", () => {
-  test("the canonical template has no API routes or playground demos", () => {
-    assert.ok(!existsSync(path.join(templateRoot, "src/app/api")));
+  test("the canonical template has only the health API route and no playground demos", () => {
+    assert.ok(existsSync(path.join(templateRoot, "src/app/api/health/route.ts")));
+    assert.ok(!existsSync(path.join(templateRoot, "src/app/api/playground")));
+    assert.ok(!existsSync(path.join(templateRoot, "src/app/api/monitoring")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/showcase")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/[locale]/showcase")));
   });

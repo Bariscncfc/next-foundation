@@ -41,6 +41,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0022](./0022-rendering-caching-and-performance-budgets.md) | Rendering, Caching, and Performance Budgets | Accepted (Verified in P12) |
 | [ADR-0023](./0023-application-testing-harness.md) | Application Testing Harness (Vitest, RTL, MSW, Playwright) | Accepted (Verified in P13) |
 | [ADR-0024](./0024-observability-and-monitoring.md) | Observability, Structured Logging, and Optional Exporters | Accepted (Verified in P14) |
+| [ADR-0025](./0025-devops-containerization-and-ci-templates.md) | Containerization, Health Probes, and CI Templates | Accepted (Verified in P15) |
 
 ---
 

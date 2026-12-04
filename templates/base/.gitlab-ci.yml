@@ -1,0 +1,99 @@
+# Reusable GitLab CI for generated apps. Include from a parent pipeline or copy into the app root.
+# Stages mirror the GitHub Actions template: quality gates, E2E, security, container smoke.
+# No deployment-provider coupling and no secrets in this file.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  NEXT_TELEMETRY_DISABLED: "1"
+  HUSKY: "0"
+  PNPM_VERSION: "12.23.0"
+  FF_USE_FASTZIP: "true"
+
+default:
+  image: node:24.15.0-bookworm
+  interruptible: true
+
+stages:
+  - verify
+  - e2e
+  - security
+  - container
+
+.pnpm_setup:
+  before_script:
+    - corepack enable
+    - corepack prepare "pnpm@${PNPM_VERSION}" --activate
+    - pnpm install --frozen-lockfile
+
+quality gates:
+  extends: .pnpm_setup
+  stage: verify
+  script:
+    - pnpm run format:check
+    - pnpm run lint
+    - pnpm run test
+    - pnpm run typecheck
+    - pnpm run build
+    - pnpm run check:performance
+  artifacts:
+    paths:
+      - .next/
+    expire_in: 1 hour
+    when: on_success
+
+e2e:
+  extends: .pnpm_setup
+  stage: e2e
+  script:
+    - pnpm exec playwright install --with-deps chromium
+    - pnpm run build
+    - pnpm run test:e2e
+
+security scans:
+  extends: .pnpm_setup
+  stage: security
+  variables:
+    GITLEAKS_VERSION: "8.30.1"
+    GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  script:
+    - pnpm audit --audit-level=high
+    - |
+      archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+      curl -fsSLo "/tmp/${archive}" \
+        "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+      echo "${GITLEAKS_SHA256}  /tmp/${archive}" | sha256sum --check --strict
+      tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+      if [ -f .gitleaks.toml ]; then
+        /tmp/gitleaks git --redact --no-banner --exit-code 1 --config .gitleaks.toml .
+      else
+        /tmp/gitleaks git --redact --no-banner --exit-code 1 .
+      fi
+
+container image:
+  stage: container
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker build -t "next-foundation-app:${CI_COMMIT_SHORT_SHA}" .
+    - |
+      cid="$(docker run -d --name nf-ci-app "next-foundation-app:${CI_COMMIT_SHORT_SHA}")"
+      cleanup() { docker rm -f "$cid" >/dev/null 2>&1 || true; }
+      trap cleanup EXIT
+      for _ in $(seq 1 30); do
+        if docker run --rm --network "container:${cid}" curlimages/curl:8.12.1 \
+          -fsS "http://127.0.0.1:3000/api/health" | grep -q '"status":"ok"'; then
+          docker run --rm --network "container:${cid}" curlimages/curl:8.12.1 \
+            -fsS -o /dev/null "http://127.0.0.1:3000/en"
+          exit 0
+        fi
+        sleep 2
+      done
+      docker logs "$cid" || true
+      exit 1

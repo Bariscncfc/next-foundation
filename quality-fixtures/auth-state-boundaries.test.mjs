@@ -267,7 +267,8 @@ describe("template architectural invariants for authentication", () => {
   test("canonical template contains zero playground auth routes, zero fixture backends, and zero demo credentials", () => {
     assert.equal(existsSync(path.join(templateRoot, "src/app/showcase")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/app/[locale]/showcase")), false);
-    assert.equal(existsSync(path.join(templateRoot, "src/app/api")), false);
+    assert.equal(existsSync(path.join(templateRoot, "src/app/api/playground")), false);
+    assert.equal(existsSync(path.join(templateRoot, "src/app/api/health/route.ts")), true);
     assert.equal(existsSync(path.join(templateRoot, "src/features")), false);
   });
 });

@@ -1,0 +1,56 @@
+# Local verification of the production image. Not a full `next dev` stack.
+# Usage (from the app root): `docker compose up --build`
+#
+# Runtime secrets and private URLs come from the host environment or an optional `.env.local`
+# file—never from image build args. Public `NEXT_PUBLIC_*` values are build-time only; rebuild
+# after changing them.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+        NEXT_PUBLIC_WEB_VITALS: ${NEXT_PUBLIC_WEB_VITALS:-}
+        NEXT_PUBLIC_WEB_VITALS_ENDPOINT: ${NEXT_PUBLIC_WEB_VITALS_ENDPOINT:-}
+    image: next-foundation-app:local
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      # Runtime-only (examples). Supply real values via the shell or env_file—never commit them.
+      API_BASE_URL: ${API_BASE_URL:-}
+      AUTH_API_BASE_URL: ${AUTH_API_BASE_URL:-}
+      AUTH_SESSION_STRATEGY: ${AUTH_SESSION_STRATEGY:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
+      AUTH_TRUST_PROXY: ${AUTH_TRUST_PROXY:-}
+      DEPLOYMENT_ENV: ${DEPLOYMENT_ENV:-}
+      SITE_INDEXING: ${SITE_INDEXING:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    stop_grace_period: 30s
+    restart: unless-stopped

@@ -123,7 +123,7 @@ next-foundation/
 
 ### Tooling & Governance Root Files
 
-- **`.github/`** — GitHub Actions CI/release workflows and `.github/pull_request_template.md`.
+- **`.github/`** — GitHub Actions CI/release workflows, Dependabot (`dependabot.yml`), and `.github/pull_request_template.md`. Generated apps also receive CI/Dependabot templates from `templates/base/.github/` (see [Deployment Guide](../guides/deployment.md)).
 - **`.changeset/`** — Changesets configuration and pending release notes ([Release Strategy](../guides/release-strategy.md)).
 - **`.cursor/`** — Cursor IDE rules: always-on `project.mdc` points at `AGENTS.md`; scoped rules (e.g. `application-architecture.mdc`, `security.mdc`) load by path glob.
 - **`AGENTS.md`** — Canonical instructions, safety guardrails, and selective documentation loading index for all AI coding agents.
