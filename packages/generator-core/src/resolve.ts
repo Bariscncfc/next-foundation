@@ -28,8 +28,15 @@ export type ResolveModulesResult = {
   toInstall: ModuleManifest[];
 };
 
+function isManifestRecord(
+  manifests: ResolveModulesInput["manifests"],
+): manifests is Readonly<Record<string, ModuleManifest>> {
+  // ReadonlyMap is a Map at runtime; TS does not narrow the interface via `instanceof Map`.
+  return !(manifests instanceof Map);
+}
+
 function asMap(manifests: ResolveModulesInput["manifests"]): Map<string, ModuleManifest> {
-  if (manifests instanceof Map) {
+  if (!isManifestRecord(manifests)) {
     const result = new Map<string, ModuleManifest>();
     // `instanceof Map` erases ReadonlyMap generics; copy through forEach with explicit types.
     manifests.forEach((manifest: ModuleManifest, id: string) => {
@@ -39,10 +46,9 @@ function asMap(manifests: ResolveModulesInput["manifests"]): Map<string, ModuleM
   }
 
   const result = new Map<string, ModuleManifest>();
-  const record: Readonly<Record<string, ModuleManifest>> = manifests;
-  for (const id of Object.keys(record)) {
-    if (!Object.hasOwn(record, id)) continue;
-    const manifest = record[id];
+  for (const id of Object.keys(manifests)) {
+    if (!Object.hasOwn(manifests, id)) continue;
+    const manifest = manifests[id];
     if (manifest !== undefined) {
       result.set(id, manifest);
     }
