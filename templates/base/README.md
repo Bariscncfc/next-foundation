@@ -256,8 +256,16 @@ Each piece of state has one owner: Server Components for data the server renders
 - **Correlation.** The Proxy ensures `x-request-id` on matched requests and responses. Use `runWithRequestContext` in Route Handlers when nesting async work.
 - **OpenTelemetry.** `src/instrumentation.ts` registers `@vercel/otel` only when `OTEL_ENABLED=true` or `OTEL_EXPORTER_OTLP_ENDPOINT` is set. No collector required for local or CI runs.
 - **API metrics.** P6 clients log latency, failures, and timeouts through hooks (disable with `MONITORING_API_METRICS=false`).
-- **Web Vitals.** Set `NEXT_PUBLIC_WEB_VITALS=true` to mount the reporter (async chunk). Optional `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` posts metrics; otherwise the client logger records them. The base template has no `/api` intake route.
+- **Web Vitals.** Set `NEXT_PUBLIC_WEB_VITALS=true` to mount the reporter (async chunk). Optional `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` posts metrics; otherwise the client logger records them. The base template ships `/api/health` only—add a vitals intake route if you need one.
 - **Sentry.** Optional: install `@sentry/nextjs` and set `SENTRY_DSN`. The adapter is a dynamic import; without them, reporting is logs only.
+
+## Docker and deployment
+
+- **Standalone output.** `next.config.ts` sets `output: "standalone"` for multi-stage container images. `next start` and Vercel still work.
+- **Dockerfile / Compose.** Build with `docker build -t my-app .` or verify locally with `docker compose up --build`. The image runs as non-root (`nextjs`), listens on `3000`, and uses `SIGTERM` for graceful shutdown.
+- **Health.** `GET /api/health` returns `{"status":"ok"}` with no environment or secret material. Compose and the image `HEALTHCHECK` probe it.
+- **Secrets.** Pass runtime values (`AUTH_SECRET`, `API_BASE_URL`, …) via the orchestrator or Compose `env_file`. Only public `NEXT_PUBLIC_*` values may be Docker build args.
+- **CI templates.** `.github/workflows/ci.yml`, `.gitlab-ci.yml`, and `.github/dependabot.yml` are ready for generated apps. See [Deployment Guide](../../docs/guides/deployment.md).
 
 ## Environment variables
 
@@ -292,7 +300,9 @@ Copy `.env.example` to `.env.local` for local overrides. Local env files are ign
 | `NEXT_PUBLIC_WEB_VITALS_ENDPOINT` | Public | No | Optional root-relative or https intake URL for vitals |
 
 - Server variables are declared in `src/config/env.server.ts`; public variables in `src/config/env.client.ts`. Monitoring flags also resolve in `src/config/monitoring.ts`.
-- Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild.
+- Only non-sensitive values may use the `NEXT_PUBLIC_` prefix. They are inlined into client JavaScript **at build time**, so changing them requires a rebuild (including Docker image rebuilds).
+- Server-only variables are read at **runtime** and must be supplied by the process environment or container orchestrator—never baked into image layers.
 - Each public variable must be referenced as a literal `process.env.NEXT_PUBLIC_*` expression so Next.js can inline it.
 - Validation runs when an env module is first evaluated: during `next build` for prerendered routes, and when the server renders a route at runtime. Invalid values fail with a message that lists variable names and reasons, never the values.
 - Empty values are treated as unset.
+- Deployment details (Docker, Vercel, CI): [docs/guides/deployment.md](../../docs/guides/deployment.md).

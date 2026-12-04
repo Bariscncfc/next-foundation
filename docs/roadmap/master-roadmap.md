@@ -202,7 +202,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Docker image builds reproducibly, runs as non-root user, passes `/api/health` check, and keeps runtime image lean.
 - **Expected branch:** `chore/p15-devops-deployment`
 - **Explicit out-of-scope items:** Kubernetes Helm charts, AWS/GCP/Azure cloud Terraform modules.
-- **Status:** Planned
+- **Status:** Completed (implementation on `feat/p15-devops`; merge pending)
+- **Delivery notes:** Delivered `output: "standalone"`, multi-stage non-root `Dockerfile` + `.dockerignore` + Compose verification, `GET /api/health` (fixed `{ status: "ok" }` only), graceful SIGTERM logging via instrumentation, generated-app GitHub Actions / GitLab CI / Dependabot, monorepo Dependabot + Container image CI job (`scripts/validate-docker.mjs`), and [deployment guide](../guides/deployment.md) ([ADR-0025](../adr/0025-devops-containerization-and-ci-templates.md)). Assets remain in `templates/base` for P16 `docker` extraction. **Deviations:** branch `feat/p15-devops` per the task (roadmap expected `chore/p15-devops-deployment`); no Helm/Terraform.
 
 ---
 

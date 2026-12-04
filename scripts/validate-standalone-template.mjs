@@ -40,6 +40,8 @@
 //   - observability: the focused tests in quality-fixtures/monitoring-*.test.mjs run against the
 //     copy; responses carry `x-request-id`; instrumentation is present; the playground monitoring
 //     showcase and vitals intake are absent; OpenTelemetry stays off without an endpoint;
+//   - devops: the focused tests in quality-fixtures/devops-*.test.mjs run against the copy;
+//     `output: "standalone"` emits `.next/standalone`; GET /api/health returns a safe ok payload;
 //   - components.json resolves to the template's shadcn/ui, cn, and global stylesheet paths;
 //   - architecture rules: valid imports pass and a deliberately invalid import fails;
 //   - no unpublished workspace dependency and no monorepo-relative configuration paths;
@@ -336,6 +338,24 @@ async function checkProductionServer() {
       sitemap.status === 200 && !sitemapText.includes("<url>"),
       sitemapText,
     );
+    const healthResponse = await fetch(`${origin}/api/health`, { redirect: "manual" });
+    const healthBody = await healthResponse.text();
+    let healthJson = null;
+    try {
+      healthJson = JSON.parse(healthBody);
+    } catch {
+      healthJson = null;
+    }
+    record(
+      "GET /api/health returns a non-sensitive ok payload",
+      healthResponse.status === 200 &&
+        healthResponse.headers.get("location") === null &&
+        healthJson?.status === "ok" &&
+        Object.keys(healthJson).length === 1 &&
+        !/secret|token|password|AUTH_|API_BASE|SENTRY/i.test(healthBody),
+      `status ${healthResponse.status}\n${healthBody.slice(0, 200)}`,
+    );
+
     const apiResponse = await fetch(`${origin}/api/does-not-exist`, { redirect: "manual" });
     record(
       "API paths bypass locale routing (no redirect)",
@@ -1172,6 +1192,16 @@ async function main() {
     { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
   );
 
+  const devopsTests = readdirSync(path.join(repoRoot, "quality-fixtures"))
+    .filter((name) => /^devops-.+\.test\.mjs$/.test(name))
+    .map((name) => path.join("quality-fixtures", name));
+  check(
+    `focused devops tests pass against the standalone copy (${devopsTests.length} files)`,
+    process.execPath,
+    ["--test", ...devopsTests],
+    { cwd: repoRoot, env: { ...baseEnv, NEXT_FOUNDATION_API_TEMPLATE: appDir } },
+  );
+
   // Architecture: valid imports pass, a deliberately invalid import fails. Files are removed after.
   write(
     "src/features/demo/components/demo.tsx",
@@ -1211,6 +1241,10 @@ async function main() {
     "pnpm",
     ["run", "check:performance"],
     { cwd: appDir },
+  );
+  record(
+    "next build emits .next/standalone/server.js for container images",
+    existsSync(path.join(appDir, ".next/standalone/server.js")),
   );
   record(
     "the localized home pages are statically prerendered without auth configuration",

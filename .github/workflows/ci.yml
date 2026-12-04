@@ -116,6 +116,11 @@ jobs:
       - name: Monitoring tests
         run: pnpm run test:monitoring
 
+      # DevOps contract: standalone output, health route, Docker/Compose, generated CI templates,
+      # Dependabot, and the monorepo container validation entrypoint.
+      - name: DevOps tests
+        run: pnpm run test:devops
+
       - name: Typecheck
         run: pnpm run typecheck
 
@@ -246,3 +251,23 @@ jobs:
       # The script removes CI and HUSKY from its own child environments to test the real hook lifecycle.
       - name: Validate the template as a standalone application
         run: node scripts/validate-standalone-template.mjs
+
+  # Required status check: "Container image". Builds templates/base with the multi-stage Dockerfile
+  # and probes /api/health plus a localized page. No registry push and no secrets.
+  container:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Build image, start container, and probe health
+        run: node scripts/validate-docker.mjs
