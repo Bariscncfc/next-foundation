@@ -11,7 +11,8 @@ coverage
 # templates/base and playground-overlay are formatted with the template's Prettier config
 # (Tailwind plugin) through that copy.
 apps/playground
-templates/base
+templates/
+modules/*/files/
 playground-overlay
 
 # Intentionally invalid inputs for the quality-tooling test suites

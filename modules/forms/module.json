@@ -1,0 +1,137 @@
+{
+  "id": "forms",
+  "version": "0.4.0",
+  "name": "Forms",
+  "description": "Accessible fields, schema validation, uploads, error mapping and unsaved change protection.",
+  "requires": ["ui"],
+  "conflicts": [],
+  "enhances": ["api", "i18n"],
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
+    "react-hook-form": "^7.92.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/forms/form-actions.tsx",
+      "target": "src/components/shared/forms/form-actions.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-checkbox.tsx",
+      "target": "src/components/shared/forms/form-checkbox.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-combobox.tsx",
+      "target": "src/components/shared/forms/form-combobox.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-date-picker.tsx",
+      "target": "src/components/shared/forms/form-date-picker.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-date-range-picker.tsx",
+      "target": "src/components/shared/forms/form-date-range-picker.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-error-summary.tsx",
+      "target": "src/components/shared/forms/form-error-summary.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-field.tsx",
+      "target": "src/components/shared/forms/form-field.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-file-upload.tsx",
+      "target": "src/components/shared/forms/form-file-upload.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-input.test.tsx",
+      "target": "src/components/shared/forms/form-input.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-input.tsx",
+      "target": "src/components/shared/forms/form-input.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-multi-select.tsx",
+      "target": "src/components/shared/forms/form-multi-select.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-number-input.tsx",
+      "target": "src/components/shared/forms/form-number-input.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-radio-group.tsx",
+      "target": "src/components/shared/forms/form-radio-group.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-select.tsx",
+      "target": "src/components/shared/forms/form-select.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-switch.tsx",
+      "target": "src/components/shared/forms/form-switch.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/forms/form-textarea.tsx",
+      "target": "src/components/shared/forms/form-textarea.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/hooks/use-unsaved-changes.ts",
+      "target": "src/hooks/use-unsaved-changes.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/forms/field-errors.ts",
+      "target": "src/lib/forms/field-errors.ts",
+      "condition": "has:api",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/forms/files.ts",
+      "target": "src/lib/forms/files.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/forms/submission.ts",
+      "target": "src/lib/forms/submission.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/forms/validation.ts",
+      "target": "src/lib/forms/validation.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": ["src/lib/forms/validation.ts", "src/components/shared/forms/form-field.tsx"],
+    "requiredPackages": ["@hookform/resolvers", "react-hook-form", "zod"],
+    "typecheck": true
+  }
+}

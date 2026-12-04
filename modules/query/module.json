@@ -1,0 +1,75 @@
+{
+  "id": "query",
+  "version": "0.4.0",
+  "name": "Server state",
+  "description": "TanStack Query client, SSR helpers, cache isolation and development tools.",
+  "requires": ["api"],
+  "conflicts": [],
+  "enhances": ["auth", "data-table"],
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query-devtools": "^5.108.4",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/lib/query/errors.ts",
+      "target": "src/lib/query/errors.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/query/query-caching.integration.test.tsx",
+      "target": "src/lib/query/query-caching.integration.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/query/query-client.ts",
+      "target": "src/lib/query/query-client.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/query/retry.ts",
+      "target": "src/lib/query/retry.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/query/server.ts",
+      "target": "src/lib/query/server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/query-devtools.tsx",
+      "target": "src/providers/query-devtools.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/query-provider.tsx",
+      "target": "src/providers/query-provider.tsx",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [
+    {
+      "kind": "provider",
+      "id": "query",
+      "importPath": "@/providers/query-provider",
+      "exportName": "QueryProvider",
+      "order": 30,
+      "slot": "app"
+    }
+  ],
+  "validation": {
+    "requiredFiles": ["src/lib/query/query-client.ts", "src/providers/query-provider.tsx"],
+    "requiredPackages": ["@tanstack/react-query", "@tanstack/react-query-devtools", "server-only"],
+    "typecheck": true
+  }
+}

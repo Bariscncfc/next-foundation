@@ -13,10 +13,10 @@ import { after } from "node:test";
 
 import { ESLint } from "eslint";
 
+import { templateRoot as templateDir } from "./composed-template.mjs";
 import { listFixtureFiles, registerFixtureTests } from "./helpers.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const templateDir = path.join(repoRoot, "templates", "base");
 const overlayDir = path.join(import.meta.dirname, "cases", "template");
 const installedModules = path.join(repoRoot, "apps", "playground", "node_modules");
 

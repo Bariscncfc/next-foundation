@@ -1,0 +1,80 @@
+{
+  "id": "rbac",
+  "version": "0.4.0",
+  "name": "Role-based access control",
+  "description": "Permission and role policies, server authorization, navigation filters and client guards.",
+  "requires": ["auth"],
+  "conflicts": [],
+  "enhances": ["layouts"],
+  "dependencies": {
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/auth/permission-guard.test.tsx",
+      "target": "src/components/shared/auth/permission-guard.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/auth/permission-guard.tsx",
+      "target": "src/components/shared/auth/permission-guard.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/auth/role-guard.tsx",
+      "target": "src/components/shared/auth/role-guard.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/hooks/use-rbac.ts",
+      "target": "src/hooks/use-rbac.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/navigation.ts",
+      "target": "src/lib/auth/navigation.ts",
+      "condition": "has:layouts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/permissions.test.ts",
+      "target": "src/lib/auth/permissions.test.ts",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/permissions.ts",
+      "target": "src/lib/auth/permissions.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/authorization.ts",
+      "target": "src/lib/auth/server/authorization.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/route-access.ts",
+      "target": "src/lib/auth/server/route-access.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "src/lib/auth/permissions.ts",
+      "src/lib/auth/server/authorization.ts",
+      "src/hooks/use-rbac.ts"
+    ],
+    "requiredPackages": ["server-only"],
+    "typecheck": true
+  }
+}

@@ -2,12 +2,9 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { readRequestId } from "../api/errors.ts";
-import { REQUEST_ID_HEADER } from "../monitoring/correlation.ts";
-import { reportServerError } from "../monitoring/report-error.ts";
 import { type SafeError, toSafeError } from "./normalize.ts";
 
-export { REQUEST_ID_HEADER };
+export const REQUEST_ID_HEADER = "x-request-id";
 
 export interface ErrorContext {
   /** Correlation id of the incoming request, when the caller has one. */
@@ -18,20 +15,14 @@ export interface ErrorContext {
 
 /** The validated correlation id of an incoming request, if it sent one. */
 export function requestIdFrom(request: { readonly headers: Headers }): string | undefined {
-  return readRequestId(request.headers, REQUEST_ID_HEADER);
+  const id = request.headers.get(REQUEST_ID_HEADER)?.trim();
+  return id !== undefined && /^[A-Za-z0-9_.:-]{1,128}$/.test(id) ? id : undefined;
 }
 
-/**
- * Logs a server-side failure with credentials, tokens, and sensitive keys redacted. Uses the P14
- * structured logger and optional Sentry adapter (deduped with `instrumentation.onRequestError`).
- * Stack traces stay in the server log; responses only ever carry `toSafeError` fields.
- */
-export function logServerError(error: unknown, context: ErrorContext = {}): void {
-  const safe = toSafeError(error);
-  reportServerError(error, {
-    requestId: context.requestId ?? safe.requestId,
-    operation: context.operation,
-  });
+/** Report only the error category and status; never log the raw error or its input. */
+export function logServerError(error: unknown, _context: ErrorContext = {}): void {
+  const { kind, status } = toSafeError(error);
+  console.error("Server operation failed", { kind, status });
 }
 
 /**

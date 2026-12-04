@@ -1,0 +1,19 @@
+{
+  "$comment": "Checked by `npm run check:performance` after `next build` (default CSP mode). Sizes are gzip KiB of the JavaScript a page loads before hydration. Baselines and how to change a budget: README.md, \"Performance and caching\".",
+  "sharedJsGzipKiB": 165,
+  "totalCssGzipKiB": 20,
+  "defaultRoute": { "initialJsGzipKiB": 300 },
+  "routes": {
+    "/_not-found": { "initialJsGzipKiB": 165 },
+    "/[locale]": { "initialJsGzipKiB": 260 },
+    "/[locale]/[...rest]": { "initialJsGzipKiB": 240 }
+  },
+  "staticRoutes": [
+    "/[locale]",
+    "/[locale]/opengraph-image",
+    "/_not-found",
+    "/icon.svg",
+    "/robots.txt",
+    "/sitemap.xml"
+  ]
+}

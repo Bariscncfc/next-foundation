@@ -1,0 +1,66 @@
+{
+  "id": "docker",
+  "version": "0.4.0",
+  "name": "Container deployment",
+  "description": "Multi-stage standalone production image, Compose health checks and shutdown logging.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": ["monitoring"],
+  "dependencies": {
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/.dockerignore",
+      "target": ".dockerignore",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/Dockerfile",
+      "target": "Dockerfile",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/docker-compose.yml",
+      "target": "docker-compose.yml",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/api/health/route.ts",
+      "target": "src/app/api/health/route.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/runtime/graceful-shutdown.ts",
+      "target": "src/lib/runtime/graceful-shutdown.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [
+    {
+      "type": "next-config",
+      "patchId": "standalone-output",
+      "options": {
+        "output": "standalone"
+      }
+    }
+  ],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "Dockerfile",
+      ".dockerignore",
+      "docker-compose.yml",
+      "src/app/api/health/route.ts"
+    ],
+    "requiredPackages": ["server-only"],
+    "typecheck": true
+  }
+}

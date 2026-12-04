@@ -1,0 +1,230 @@
+{
+  "id": "monitoring",
+  "version": "0.4.0",
+  "name": "Monitoring",
+  "description": "Structured logs, HTTP telemetry, Web Vitals and optional OpenTelemetry and Sentry reporting.",
+  "requires": ["api"],
+  "conflicts": [],
+  "enhances": ["api", "docker"],
+  "dependencies": {
+    "@opentelemetry/api": "~1.9.0",
+    "@opentelemetry/api-logs": "^0.208.0",
+    "@opentelemetry/instrumentation": "^0.208.0",
+    "@opentelemetry/resources": "^2.0.0",
+    "@opentelemetry/sdk-logs": "^0.208.0",
+    "@opentelemetry/sdk-metrics": "^2.0.0",
+    "@opentelemetry/sdk-trace-base": "^2.0.0",
+    "@vercel/otel": "^2.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/web-vitals-gate.tsx",
+      "target": "src/components/shared/web-vitals-gate.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/web-vitals-reporter.tsx",
+      "target": "src/components/shared/web-vitals-reporter.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/config/monitoring.ts",
+      "target": "src/config/monitoring.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/hooks/use-report-web-vitals.ts",
+      "target": "src/hooks/use-report-web-vitals.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/instrumentation.ts",
+      "target": "src/instrumentation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/hooks.client.ts",
+      "target": "src/lib/api/hooks.client.ts",
+      "condition": "has:api",
+      "overwritePolicy": "skip-if-identical"
+    },
+    {
+      "source": "files/src/lib/api/hooks.server.ts",
+      "target": "src/lib/api/hooks.server.ts",
+      "condition": "has:api",
+      "overwritePolicy": "skip-if-identical"
+    },
+    {
+      "source": "files/src/lib/monitoring/api-hooks.ts",
+      "target": "src/lib/monitoring/api-hooks.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/context.server.ts",
+      "target": "src/lib/monitoring/context.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/correlation.ts",
+      "target": "src/lib/monitoring/correlation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/levels.ts",
+      "target": "src/lib/monitoring/levels.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/logger.client.ts",
+      "target": "src/lib/monitoring/logger.client.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/logger.server.ts",
+      "target": "src/lib/monitoring/logger.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/logger.ts",
+      "target": "src/lib/monitoring/logger.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/otel.server.ts",
+      "target": "src/lib/monitoring/otel.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/report-error.ts",
+      "target": "src/lib/monitoring/report-error.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/sentry.ts",
+      "target": "src/lib/monitoring/sentry.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/monitoring/web-vitals.ts",
+      "target": "src/lib/monitoring/web-vitals.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/types/sentry-optional.d.ts",
+      "target": "src/types/sentry-optional.d.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [
+    {
+      "key": "LOG_LEVEL",
+      "scope": "server",
+      "zodExpression": "z.enum([\"debug\", \"info\", \"warn\", \"error\"]).optional()",
+      "exampleValue": "",
+      "description": "Minimum structured logging severity.",
+      "required": false
+    },
+    {
+      "key": "OTEL_SERVICE_NAME",
+      "scope": "server",
+      "zodExpression": "z.string().min(1).max(128).optional()",
+      "exampleValue": "",
+      "description": "Service name for logs and telemetry.",
+      "required": false
+    },
+    {
+      "key": "OTEL_ENABLED",
+      "scope": "server",
+      "zodExpression": "z.enum([\"true\", \"false\"]).optional()",
+      "exampleValue": "",
+      "description": "Override automatic OpenTelemetry enablement.",
+      "required": false
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "scope": "server",
+      "zodExpression": "z.string().optional()",
+      "exampleValue": "",
+      "description": "OTLP collector endpoint.",
+      "required": false
+    },
+    {
+      "key": "OTEL_TRACES_SAMPLER_ARG",
+      "scope": "server",
+      "zodExpression": "z.string().optional()",
+      "exampleValue": "",
+      "description": "Trace sample rate from zero to one.",
+      "required": false
+    },
+    {
+      "key": "MONITORING_API_METRICS",
+      "scope": "server",
+      "zodExpression": "z.enum([\"true\", \"false\"]).optional()",
+      "exampleValue": "true",
+      "description": "Log HTTP client latency and failures.",
+      "required": false
+    },
+    {
+      "key": "SENTRY_DSN",
+      "scope": "server",
+      "zodExpression": "z.url({ protocol: /^https$/ }).optional()",
+      "exampleValue": "",
+      "description": "Optional server-only HTTPS Sentry DSN.",
+      "required": false
+    },
+    {
+      "key": "SENTRY_ENVIRONMENT",
+      "scope": "server",
+      "zodExpression": "z.string().min(1).max(64).optional()",
+      "exampleValue": "",
+      "description": "Override the Sentry environment tag.",
+      "required": false
+    },
+    {
+      "key": "NEXT_PUBLIC_WEB_VITALS",
+      "scope": "client",
+      "zodExpression": "z.enum([\"true\", \"false\"]).optional()",
+      "exampleValue": "false",
+      "description": "Enable client Web Vitals reporting.",
+      "required": false
+    },
+    {
+      "key": "NEXT_PUBLIC_WEB_VITALS_ENDPOINT",
+      "scope": "client",
+      "zodExpression": "z.union([z.url({ protocol: /^https$/ }).refine((value) => { const url = new URL(value); return !url.username && !url.password; }), z.string().regex(/^\\/(?!\\/)[^\\\\?#]*$/)]).optional()",
+      "exampleValue": "",
+      "description": "Same-origin path or HTTPS URL for Web Vitals intake.",
+      "required": false
+    }
+  ],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "src/instrumentation.ts",
+      "src/lib/monitoring/api-hooks.ts",
+      "src/config/monitoring.ts"
+    ],
+    "requiredPackages": [
+      "@opentelemetry/api",
+      "@opentelemetry/api-logs",
+      "@opentelemetry/instrumentation",
+      "@opentelemetry/resources",
+      "@opentelemetry/sdk-logs",
+      "@opentelemetry/sdk-metrics",
+      "@opentelemetry/sdk-trace-base",
+      "@vercel/otel",
+      "server-only",
+      "zod"
+    ],
+    "typecheck": true
+  }
+}

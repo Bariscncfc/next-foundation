@@ -1,0 +1,193 @@
+{
+  "id": "auth",
+  "version": "0.4.0",
+  "name": "Authentication",
+  "description": "Backend-independent sessions, REST adapter, CSRF checks and scoped client authentication.",
+  "requires": ["ui", "api"],
+  "conflicts": [],
+  "enhances": ["layouts", "query", "rbac"],
+  "dependencies": {
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/auth/auth-guard.test.tsx",
+      "target": "src/components/shared/auth/auth-guard.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/auth/auth-guard.tsx",
+      "target": "src/components/shared/auth/auth-guard.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/auth/guest-guard.tsx",
+      "target": "src/components/shared/auth/guest-guard.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/hooks/use-auth.ts",
+      "target": "src/hooks/use-auth.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/adapters/rest-adapter.ts",
+      "target": "src/lib/auth/adapters/rest-adapter.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/client/auth-context.ts",
+      "target": "src/lib/auth/client/auth-context.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/client/query-isolation.ts",
+      "target": "src/lib/auth/client/query-isolation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/contracts.ts",
+      "target": "src/lib/auth/contracts.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/errors.ts",
+      "target": "src/lib/auth/errors.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/redirects.ts",
+      "target": "src/lib/auth/redirects.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/api.ts",
+      "target": "src/lib/auth/server/api.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/cookies.ts",
+      "target": "src/lib/auth/server/cookies.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/csrf.ts",
+      "target": "src/lib/auth/server/csrf.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/proxy.ts",
+      "target": "src/lib/auth/server/proxy.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/refresh.ts",
+      "target": "src/lib/auth/server/refresh.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/session-codec.ts",
+      "target": "src/lib/auth/server/session-codec.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/session.ts",
+      "target": "src/lib/auth/server/session.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/types.ts",
+      "target": "src/lib/auth/types.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/auth-provider.strict-mode.test.tsx",
+      "target": "src/providers/auth-provider.strict-mode.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/auth-provider.tsx",
+      "target": "src/providers/auth-provider.tsx",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [
+    {
+      "key": "AUTH_API_BASE_URL",
+      "scope": "server",
+      "zodExpression": "z.url({ protocol: /^https?$/ }).optional()",
+      "exampleValue": "",
+      "description": "Authentication backend URL; defaults to API_BASE_URL.",
+      "required": false
+    },
+    {
+      "key": "AUTH_SESSION_STRATEGY",
+      "scope": "server",
+      "zodExpression": "z.enum([\"opaque\", \"token\"]).optional()",
+      "exampleValue": "opaque",
+      "description": "Backend session representation; token cookies require AUTH_SECRET.",
+      "required": false
+    },
+    {
+      "key": "AUTH_SECRET",
+      "scope": "server",
+      "zodExpression": "z.string().min(32).optional()",
+      "exampleValue": "",
+      "description": "Server-only secret for token cookie encryption and CSRF binding.",
+      "required": false
+    },
+    {
+      "key": "AUTH_TRUSTED_ORIGINS",
+      "scope": "server",
+      "zodExpression": "z.string().refine((value) => { const entries = value.split(\",\").map((entry) => entry.trim()).filter(Boolean); return entries.length > 0 && entries.every((entry) => { try { const url = new URL(entry); return /^https?:$/.test(url.protocol) && entry === url.origin; } catch { return false; } }); }).optional()",
+      "exampleValue": "",
+      "description": "Comma-separated trusted origins for CSRF checks.",
+      "required": false
+    },
+    {
+      "key": "AUTH_TRUST_PROXY",
+      "scope": "server",
+      "zodExpression": "z.enum([\"true\", \"false\"]).optional()",
+      "exampleValue": "false",
+      "description": "Trust forwarded origin headers from a controlled reverse proxy.",
+      "required": false
+    }
+  ],
+  "integrations": [
+    {
+      "kind": "provider",
+      "id": "auth",
+      "importPath": "@/providers/auth-provider",
+      "exportName": "AuthProvider",
+      "order": 50,
+      "slot": "app"
+    },
+    {
+      "kind": "proxy",
+      "id": "session-precheck",
+      "importPath": "@/lib/auth/server/proxy",
+      "exportName": "evaluateAuthProxyRequest",
+      "order": 20,
+      "role": "authorize"
+    }
+  ],
+  "validation": {
+    "requiredFiles": [
+      "src/lib/auth/server/session.ts",
+      "src/providers/auth-provider.tsx",
+      "src/hooks/use-auth.ts"
+    ],
+    "requiredPackages": ["server-only", "zod"],
+    "typecheck": true
+  }
+}

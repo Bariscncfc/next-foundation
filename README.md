@@ -45,11 +45,13 @@ Rationale and compatibility findings: [ADR-0011](./docs/adr/0011-workspace-toolc
 
 ```bash
 corepack enable
-node scripts/materialize-playground.mjs   # generate apps/playground from templates/base
+pnpm install --frozen-lockfile
+pnpm --filter @next-foundation/generator-core build
+node scripts/materialize-playground.mjs   # generate the all-modules playground
 pnpm install --frozen-lockfile
 ```
 
-Materialize with plain `node` **before** the first install: running a `pnpm` script first makes pnpm 12 install dependencies before the playground exists, which prunes the playground from `pnpm-lock.yaml` ([ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md)).
+The first frozen install bootstraps the generator without pruning the playground lockfile entry. The second links dependencies into the newly materialized app ([ADR-0026](./docs/adr/0026-p16-composed-playground.md)).
 
 ### Scripts
 
@@ -68,11 +70,11 @@ Materialize with plain `node` **before** the first install: running a `pnpm` scr
 | `pnpm measure:vitals` | Lab Core Web Vitals (Lighthouse via `pnpm dlx`, Chrome required) against a production build; see [Performance & Caching](./docs/guides/performance-caching.md#7-core-web-vitals) |
 | `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `check:performance` → `smoke:cli`; fails at the first failing gate |
 | `pnpm validate:standalone` | Installs a copy of the template outside the repo and runs every gate and Git hook scenario (needs network) |
-| `pnpm playground:materialize` | Re-generates `apps/playground` from `templates/base` (refuses to overwrite local edits; add `--force` to discard them) |
+| `pnpm playground:materialize` | Re-generates `apps/playground` from the full module composition (refuses to overwrite local edits; add `--force` to discard them) |
 | `pnpm clean` | Removes each package's `dist/` output |
 | `pnpm changeset` | Creates a Changesets entry (see [Release Strategy](./docs/guides/release-strategy.md)) |
 
-Template-scoped scripts (`lint`, `format*`) run in the playground, so materialize and install first. There is no `test` script yet; the testing infrastructure arrives in a later phase.
+Template-scoped scripts (`lint`, `format*`, `test`) run in the playground, so materialize and install first.
 
 ### Code quality tooling
 
@@ -84,9 +86,11 @@ Husky installs the hooks during `pnpm install` (the root `prepare` script); it i
 
 `templates/base` is the canonical Next.js application and the **only** place to author base application files. `apps/playground` is generated from it, ignored by Git, and disposable:
 
-1. Edit files in `templates/base`.
+1. Edit core files in `templates/base`, optional files in `modules/<id>/files`, and all-modules wiring in `templates/integrations/full`.
 2. Run `pnpm playground:materialize`, then `pnpm install` if the template's dependencies changed.
 3. Run `pnpm dev`, or `pnpm check` for every quality gate.
+
+For a standalone tree without showcases, run `node scripts/compose-template.mjs --minimal --out <empty-directory>` or use `--profile full` after building generator-core. `pnpm validate:standalone --minimal` installs, builds, and serves the minimal home; without the flag it validates the full composition. Focused fixture suites compose fresh sources by default and use the playground's installed dependencies; `NEXT_FOUNDATION_API_TEMPLATE` selects an already-installed full standalone app instead.
 
 The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
 

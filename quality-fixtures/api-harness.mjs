@@ -1,12 +1,12 @@
 // Shared setup for the networking tests (api-*.test.mjs).
 //
-// The HTTP client in templates/base/src/lib/api is plain TypeScript with relative `.ts` imports, so
+// The HTTP client in modules/api/files/src/lib/api is plain TypeScript with relative `.ts` imports, so
 // Node.js runs it directly through type stripping. The modules are copied to a throw-away
 // directory with a `package.json` that declares ES modules (the template's own package.json has no
 // `type` field). `client.ts` and `server.ts` are not copied: they depend on the Next.js
 // environment modules and are covered by lint fixtures, the type-check, and the production build.
 //
-// By default the tests use templates/base and the dependencies installed for apps/playground
+// By default the tests use the full composition and the dependencies installed for apps/playground
 // (`pnpm playground:materialize && pnpm install`). Set NEXT_FOUNDATION_API_TEMPLATE to a directory
 // that contains `src/lib/api` and installed `node_modules` (a standalone copy of the template) to
 // run the same tests against it.
@@ -27,12 +27,12 @@ import path from "node:path";
 import { after } from "node:test";
 import { pathToFileURL } from "node:url";
 
+import { templateRoot } from "./composed-template.mjs";
+
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const override = process.env.NEXT_FOUNDATION_API_TEMPLATE;
 
-export const templateRoot = override
-  ? path.resolve(override)
-  : path.join(repoRoot, "templates/base");
+export { templateRoot };
 export const modulesRoot = override
   ? path.resolve(override)
   : path.join(repoRoot, "apps/playground");

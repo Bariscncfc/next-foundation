@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proves that templates/base works as a standalone application outside this monorepo.
+// Proves that the full module composition works as a standalone application outside this monorepo.
 //
 // It copies the canonical template to a temporary directory, installs dependencies from the npm
 // registry (network required), and validates:
@@ -52,7 +52,7 @@
 //
 // Nothing here touches this repository's Git state or working tree.
 //
-// Usage: node scripts/validate-standalone-template.mjs [--keep]
+// Usage: node scripts/validate-standalone-template.mjs [--minimal] [--keep]
 
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -72,8 +72,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { composeTemplate } from "./compose-template.mjs";
+
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const templateDir = path.join(repoRoot, "templates", "base");
 const keep = process.argv.includes("--keep");
 
 const baseEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
@@ -943,6 +944,34 @@ async function checkIndexableProduction() {
   });
 }
 
+async function checkNonceResponse(origin, pathname) {
+  const first = await fetch(`${origin}${pathname}`, { headers: { "x-nonce": "client-chosen" } });
+  const html = await first.text();
+  const second = await fetch(`${origin}${pathname}`);
+  const policy = first.headers.get("content-security-policy");
+  const scriptSrc = cspDirectives(policy)["script-src"] ?? [];
+  const nonce = scriptSrc.find((source) => source.startsWith("'nonce-"))?.slice(7, -1);
+  const scriptTags = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
+  record(
+    "nonce mode: a fresh nonce per request with 'strict-dynamic' and no inline allowance",
+    first.status === 200 &&
+      nonce !== undefined &&
+      nonce !== "client-chosen" &&
+      scriptSrc.includes("'strict-dynamic'") &&
+      !scriptSrc.includes("'unsafe-inline'") &&
+      !policy.includes("'unsafe-eval'") &&
+      second.headers.get("content-security-policy") !== policy,
+    `${policy}\n${second.headers.get("content-security-policy")}`,
+  );
+  record(
+    "nonce mode: every script in the page carries the request's nonce",
+    nonce !== undefined &&
+      scriptTags.length > 0 &&
+      scriptTags.every((tag) => tag.includes(`nonce="${nonce}"`)),
+    scriptTags.filter((tag) => !tag.includes(`nonce="${nonce}"`)).join("\n"),
+  );
+}
+
 // The opt-in nonce policy and the localized error page, in one production build. A temporary probe
 // page throws an error whose message must never reach the browser; it is removed afterwards.
 async function checkNonceModeAndErrorPages() {
@@ -969,31 +998,7 @@ export default async function Page() {
     if (build.status !== 0) return;
 
     await withProductionServer(nonceEnv, async (origin, getOutput) => {
-      const first = await fetch(`${origin}/en`, { headers: { "x-nonce": "client-chosen" } });
-      const html = await first.text();
-      const second = await fetch(`${origin}/en`);
-      const policy = first.headers.get("content-security-policy");
-      const scriptSrc = cspDirectives(policy)["script-src"] ?? [];
-      const nonce = scriptSrc.find((source) => source.startsWith("'nonce-"))?.slice(7, -1);
-      const scriptTags = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
-      record(
-        "nonce mode: a fresh nonce per request with 'strict-dynamic' and no inline allowance",
-        first.status === 200 &&
-          nonce !== undefined &&
-          nonce !== "client-chosen" &&
-          scriptSrc.includes("'strict-dynamic'") &&
-          !scriptSrc.includes("'unsafe-inline'") &&
-          !policy.includes("'unsafe-eval'") &&
-          second.headers.get("content-security-policy") !== policy,
-        `${policy}\n${second.headers.get("content-security-policy")}`,
-      );
-      record(
-        "nonce mode: every script in the page carries the request's nonce",
-        nonce !== undefined &&
-          scriptTags.length > 0 &&
-          scriptTags.every((tag) => tag.includes(`nonce="${nonce}"`)),
-        scriptTags.filter((tag) => !tag.includes(`nonce="${nonce}"`)).join("\n"),
-      );
+      await checkNonceResponse(origin, "/en");
       const redirect = await fetch(`${origin}/`, { redirect: "manual" });
       record(
         "nonce mode: Proxy redirects carry the policy and the other security headers",
@@ -1026,18 +1031,14 @@ export default async function Page() {
 
 async function main() {
   // ---------------------------------------------------------------- copy and install
-  cpSync(templateDir, appDir, {
-    recursive: true,
-    filter: (source) => !["node_modules", ".next"].includes(path.basename(source)),
-  });
-  record(
-    "copied templates/base outside the monorepo",
-    existsSync(path.join(appDir, "package.json")),
-  );
+  const minimal = process.argv.includes("--minimal");
+  await composeTemplate(appDir, minimal ? "minimal" : "full");
+  record(`composed ${minimal ? "minimal" : "full"} template outside the monorepo`, true);
 
   const install = check("pnpm install (no Git repository present)", "pnpm", ["install"], {
     cwd: appDir,
   });
+  if (install.status !== 0) return;
   record(
     "install without a Git repository reports skipped hooks instead of failing",
     install.status === 0 && /Git hooks not installed: \.git can't be found/.test(install.output),
@@ -1091,6 +1092,31 @@ async function main() {
   check("prettier --check (format:check)", "pnpm", ["run", "format:check"], { cwd: appDir });
   check("eslint (lint)", "pnpm", ["run", "lint"], { cwd: appDir });
   check("tsc (typecheck)", "pnpm", ["run", "typecheck"], { cwd: appDir });
+
+  if (minimal) {
+    const build = check("minimal production build", "pnpm", ["run", "build"], { cwd: appDir });
+    if (build.status !== 0) return;
+    check("minimal performance budgets", "pnpm", ["run", "check:performance"], { cwd: appDir });
+    await withProductionServer({}, async (origin) => {
+      const home = await fetch(origin, { redirect: "manual" });
+      record(
+        "minimal unprefixed home renders with security headers",
+        home.status === 200 &&
+          home.headers.has("content-security-policy") &&
+          (await home.text()).includes("<h1"),
+      );
+      record("minimal missing page returns 404", (await fetch(`${origin}/missing`)).status === 404);
+    });
+    const nonceEnv = { CSP_MODE: "nonce" };
+    const nonceBuild = check("minimal nonce-mode production build", "pnpm", ["run", "build"], {
+      cwd: appDir,
+      env: { ...baseEnv, ...nonceEnv },
+    });
+    if (nonceBuild.status === 0) {
+      await withProductionServer(nonceEnv, (origin) => checkNonceResponse(origin, "/"));
+    }
+    return;
+  }
 
   // The same networking tests that run in the monorepo, pointed at this copy and its dependencies.
   const apiTests = readdirSync(path.join(repoRoot, "quality-fixtures"))

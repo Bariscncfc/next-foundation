@@ -1,0 +1,25 @@
+{
+  "id": "openapi",
+  "version": "0.4.0",
+  "name": "OpenAPI",
+  "description": "Reserved module contract for OpenAPI code generation; no files or packages are installed.",
+  "requires": ["api"],
+  "conflicts": [],
+  "enhances": ["query"],
+  "dependencies": {},
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [],
+    "requiredPackages": [],
+    "typecheck": true
+  }
+}

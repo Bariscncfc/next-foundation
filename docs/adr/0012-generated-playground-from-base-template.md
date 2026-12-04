@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Verified in P2)
+Accepted (verified in P2). The base-only composition and fresh-clone bootstrap are superseded in P16 by [ADR-0026](./0026-p16-composed-playground.md).
 
 ## Context
 

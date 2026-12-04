@@ -1,0 +1,38 @@
+{
+  "id": "zustand",
+  "version": "0.4.0",
+  "name": "Client state",
+  "description": "Scoped Zustand stores and SSR-safe persistent storage.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": [],
+  "dependencies": {
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/lib/state/create-store-context.tsx",
+      "target": "src/lib/state/create-store-context.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/state/safe-storage.ts",
+      "target": "src/lib/state/safe-storage.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": ["src/lib/state/create-store-context.tsx", "src/lib/state/safe-storage.ts"],
+    "requiredPackages": ["zustand"],
+    "typecheck": true
+  }
+}

@@ -6,10 +6,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 
-const repoRoot = path.resolve(import.meta.dirname, "..");
-const templateRoot = path.resolve(
-  process.env.NEXT_FOUNDATION_API_TEMPLATE ?? path.join(repoRoot, "templates/base"),
-);
+import { templateRoot } from "./composed-template.mjs";
+
 const src = path.join(templateRoot, "src");
 const read = (relative) => readFileSync(path.join(templateRoot, relative), "utf8");
 

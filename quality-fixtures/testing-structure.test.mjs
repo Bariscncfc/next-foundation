@@ -1,13 +1,10 @@
-// Structural checks for the P13 testing harness in templates/base.
+// Structural checks for the P13 testing harness in the full composition.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const templateRoot =
-  process.env.NEXT_FOUNDATION_API_TEMPLATE ?? path.join(repoRoot, "templates", "base");
+import { templateRoot } from "./composed-template.mjs";
 
 function read(relativePath) {
   return readFileSync(path.join(templateRoot, relativePath), "utf8");

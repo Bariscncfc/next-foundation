@@ -182,6 +182,7 @@ const dataInfrastructureRestrictions = (layer) => [
     group: [
       "@/lib/auth/*",
       "@/hooks/use-auth",
+      "@/hooks/use-rbac",
       "@/providers/auth-provider",
       "@/components/shared/auth/*",
     ],
@@ -394,7 +395,12 @@ export default defineConfig([
           ],
           patterns: [
             {
-              group: ["@/lib/auth/*", "@/hooks/use-auth", "@/providers/auth-provider"],
+              group: [
+                "@/lib/auth/*",
+                "@/hooks/use-auth",
+                "@/hooks/use-rbac",
+                "@/providers/auth-provider",
+              ],
               message:
                 "Layouts must remain decoupled from the authentication module. Filter navigation and pass UserMenu through layout props.",
             },
@@ -468,7 +474,12 @@ export default defineConfig([
                 "Zustand stores hold client state only. Server data belongs to TanStack Query: read it with a query hook and keep only ids or UI flags in the store.",
             },
             {
-              group: ["@/lib/auth/*", "@/hooks/use-auth", "@/providers/auth-provider"],
+              group: [
+                "@/lib/auth/*",
+                "@/hooks/use-auth",
+                "@/hooks/use-rbac",
+                "@/providers/auth-provider",
+              ],
               message:
                 "Zustand stores must never hold tokens or duplicate authentication state. Read public session state through useAuth().",
             },

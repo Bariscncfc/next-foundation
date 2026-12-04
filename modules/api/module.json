@@ -1,0 +1,121 @@
+{
+  "id": "api",
+  "version": "0.4.0",
+  "name": "HTTP client",
+  "description": "Typed fetch clients, retries, pagination, errors and cache policies.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": ["auth", "openapi", "query"],
+  "dependencies": {
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/lib/api/client.ts",
+      "target": "src/lib/api/client.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/crud.integration.test.ts",
+      "target": "src/lib/api/crud.integration.test.ts",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/errors.ts",
+      "target": "src/lib/api/errors.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/hooks.client.ts",
+      "target": "src/lib/api/hooks.client.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/hooks.server.ts",
+      "target": "src/lib/api/hooks.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/http-client.ts",
+      "target": "src/lib/api/http-client.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/response.ts",
+      "target": "src/lib/api/response.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/retry.ts",
+      "target": "src/lib/api/retry.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/server.ts",
+      "target": "src/lib/api/server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/timeout.ts",
+      "target": "src/lib/api/timeout.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/types.ts",
+      "target": "src/lib/api/types.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/api/url.ts",
+      "target": "src/lib/api/url.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/cache/policies.ts",
+      "target": "src/lib/cache/policies.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/types/pagination.ts",
+      "target": "src/types/pagination.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [
+    {
+      "key": "API_BASE_URL",
+      "scope": "server",
+      "zodExpression": "z.url({ protocol: /^https?$/ }).optional()",
+      "exampleValue": "https://api.example.com/v1",
+      "description": "Private backend URL for the server HTTP client.",
+      "required": false
+    },
+    {
+      "key": "NEXT_PUBLIC_API_BASE_URL",
+      "scope": "client",
+      "zodExpression": "z.union([z.url({ protocol: /^https?$/ }), z.string().regex(/^\\/(?!\\/)[^\\\\?#]*$/)]).optional()",
+      "exampleValue": "/api",
+      "description": "Public backend URL or same-origin path for the browser HTTP client.",
+      "required": false
+    }
+  ],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "src/lib/api/http-client.ts",
+      "src/lib/api/client.ts",
+      "src/lib/api/server.ts"
+    ],
+    "requiredPackages": ["server-only", "zod"],
+    "typecheck": true
+  }
+}

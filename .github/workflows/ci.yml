@@ -37,9 +37,12 @@ jobs:
       - name: Enable Corepack (pnpm version comes from package.json "packageManager")
         run: corepack enable
 
-      # Plain `node`, not `pnpm run`: pnpm would install dependencies before the
-      # playground exists and prune its importer from the lockfile.
-      - name: Materialize playground from templates/base
+      - name: Build module composer
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @next-foundation/generator-core build
+
+      - name: Materialize all modules for the playground
         run: node scripts/materialize-playground.mjs
 
       - name: Install dependencies
@@ -160,7 +163,12 @@ jobs:
       - name: Enable Corepack (pnpm version comes from package.json "packageManager")
         run: corepack enable
 
-      - name: Materialize playground from templates/base
+      - name: Build module composer
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @next-foundation/generator-core build
+
+      - name: Materialize all modules for the playground
         run: node scripts/materialize-playground.mjs
 
       - name: Install dependencies
@@ -248,6 +256,14 @@ jobs:
           git config --global user.email "ci@example.invalid"
           git config --global user.name "CI"
 
+      - name: Build module composer
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @next-foundation/generator-core build
+
+      - name: Validate minimal production app
+        run: node scripts/validate-standalone-template.mjs --minimal
+
       # The script removes CI and HUSKY from its own child environments to test the real hook lifecycle.
       - name: Validate the template as a standalone application
         run: node scripts/validate-standalone-template.mjs
@@ -268,6 +284,14 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Build module composer
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @next-foundation/generator-core build
 
       - name: Build image, start container, and probe health
         run: node scripts/validate-docker.mjs

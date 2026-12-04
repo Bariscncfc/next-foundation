@@ -1,5 +1,5 @@
 // Security header and Content Security Policy settings. Read by `next.config.ts` (headers sent on
-// every response), the Proxy (per-request nonce policy), and the locale layout. They live here and
+// every response), the Proxy (per-request nonce policy), and the root layout. They live here and
 // not in `env.server.ts` because `next.config.ts` cannot import `server-only` modules. Nothing here
 // is secret. Headers are resolved when the application is built: rebuild after changing them.
 import { z } from "zod";
@@ -43,8 +43,7 @@ export interface SecurityConfig {
 
 /**
  * Origins this application loads resources from, per directive. Add exact origins only, for
- * example `"img-src": ["https://images.example.com"]`. The origin of an absolute
- * `NEXT_PUBLIC_API_BASE_URL` is added to `connect-src` automatically.
+ * example `"img-src": ["https://images.example.com"]`.
  */
 const additionalSources: SecurityConfig["additionalSources"] = {};
 
@@ -77,7 +76,6 @@ const securityEnvSchema = z.object({
     .optional(),
   // Validated in env.client.ts; only their origins are used here.
   NEXT_PUBLIC_APP_URL: z.string().optional(),
-  NEXT_PUBLIC_API_BASE_URL: z.string().optional(),
 });
 
 function httpOrigin(value: string | undefined): URL | undefined {
@@ -96,17 +94,13 @@ export function resolveSecurityConfig(
 ): SecurityConfig {
   const env = parseEnv(securityEnvSchema, input, "server");
   const appUrl = httpOrigin(env.NEXT_PUBLIC_APP_URL);
-  const apiUrl = httpOrigin(env.NEXT_PUBLIC_API_BASE_URL);
-  const connect = [...(additionalSources["connect-src"] ?? [])];
-  if (apiUrl !== undefined && apiUrl.origin !== appUrl?.origin) connect.push(apiUrl.origin);
-
   return {
     cspMode: env.CSP_MODE,
     reportOnly: env.CSP_REPORT_ONLY === "true",
     reportUri: env.CSP_REPORT_URI,
     isDevelopment: env.NODE_ENV === "development",
     https: env.NODE_ENV === "production" && appUrl?.protocol === "https:",
-    additionalSources: { ...additionalSources, "connect-src": connect },
+    additionalSources,
     hsts: { maxAgeSeconds: 31_536_000, includeSubDomains: false, preload: false },
   };
 }
@@ -117,5 +111,4 @@ export const securityConfig: SecurityConfig = resolveSecurityConfig({
   CSP_REPORT_ONLY: process.env.CSP_REPORT_ONLY,
   CSP_REPORT_URI: process.env.CSP_REPORT_URI,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-  NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
 });

@@ -1,19 +1,17 @@
 #!/usr/bin/env node
-// Builds the templates/base production image, starts it as a non-root container, and checks
+// Builds the full composition's production image, starts it as a non-root container, and checks
 // `/api/health` plus a localized page. Intended for local verification and the monorepo CI job.
 //
 // Usage: node scripts/validate-docker.mjs
 // Requires Docker. Does not push images or embed secrets.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const templateDir = path.join(repoRoot, "templates", "base");
+import { composeTemplate } from "./compose-template.mjs";
 const image = "next-foundation-app:p15-validate";
 const containerName = "nf-p15-validate";
 const hostPort = "34567";
@@ -35,10 +33,6 @@ function fail(message, detail = "") {
   process.exit(1);
 }
 
-if (!existsSync(path.join(templateDir, "Dockerfile"))) {
-  fail("templates/base/Dockerfile is missing");
-}
-
 const dockerVersion = run("docker", ["version", "--format", "{{.Server.Version}}"]);
 if (dockerVersion.status !== 0) {
   fail("Docker is required for container validation", dockerVersion.output);
@@ -54,15 +48,9 @@ const cleanupWork = () => {
 };
 process.on("exit", cleanupWork);
 
-cpSync(templateDir, workDir, {
-  recursive: true,
-  filter: (source) => {
-    const base = path.basename(source);
-    return base !== "node_modules" && base !== ".next";
-  },
-});
+await composeTemplate(workDir);
 
-process.stdout.write(`Building ${image} from a copy of templates/base…\n`);
+process.stdout.write(`Building ${image} from the full module composition…\n`);
 const build = run("docker", ["build", "-t", image, "."], { cwd: workDir });
 if (build.status !== 0) {
   fail("docker build failed", build.output);

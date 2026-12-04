@@ -14,8 +14,9 @@ import { test } from "node:test";
 const cssPath = path.join(
   import.meta.dirname,
   "..",
-  "templates",
-  "base",
+  "modules",
+  "ui",
+  "files",
   "src",
   "styles",
   "globals.css",

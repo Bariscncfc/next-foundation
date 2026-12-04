@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Manifest Schema Pending Validation in P16)
+Accepted (Manifest schema, dependency catalog, and DAG resolution verified in P16; full composition merger deferred to P18 — see [ADR-0026](./0026-p16-composed-playground.md))
 
 ## Context
 

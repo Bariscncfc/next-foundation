@@ -4,7 +4,11 @@
 // `ApiError` and the authentication layer's `AuthenticationError` (recognized by its brand, so this
 // module does not depend on the auth module). Everything else becomes a generic `unexpected` error:
 // its message, stack, and properties never reach a response or the browser.
-import { type FieldError, isApiError } from "../api/errors.ts";
+interface FieldError {
+  readonly field: string;
+  readonly message: string;
+  readonly code?: string;
+}
 
 export type SafeErrorKind =
   | "validation"
@@ -37,6 +41,7 @@ export interface SafeError {
   readonly fieldErrors: readonly FieldError[];
 }
 
+const API_ERROR_BRAND = Symbol.for("next-foundation.ApiError");
 const AUTH_ERROR_BRAND = Symbol.for("next-foundation.AuthenticationError");
 const SAFE_DIGEST = /^[A-Za-z0-9_.:-]{1,128}$/;
 
@@ -78,6 +83,17 @@ interface BrandedSafeFields {
   readonly retryable: boolean;
   readonly retryAfterMs: number | undefined;
   readonly fieldErrors: readonly FieldError[];
+}
+
+function isApiError(
+  value: unknown,
+): value is Omit<BrandedSafeFields, "status"> & { readonly status?: number } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    API_ERROR_BRAND in value &&
+    value[API_ERROR_BRAND] === true
+  );
 }
 
 function isAuthErrorLike(value: unknown): value is { toJSON(): BrandedSafeFields } {
