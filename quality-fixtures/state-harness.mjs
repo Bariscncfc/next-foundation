@@ -1,13 +1,13 @@
 // Shared setup for the state management tests (state-*.test.mjs).
 //
 // The template's TypeScript is loaded by Node.js through type stripping. Every `.ts` file of
-// templates/base/src (and, unless a standalone copy is tested, of playground-overlay/src) is
+// the composed application source (and, unless a standalone copy is tested, of playground-overlay/src) is
 // copied into a throw-away `src/` directory together with a symlink to the installed
 // `node_modules`, and a resolver hook maps the `@/` alias and extensionless relative imports the
 // way the bundler does. `.tsx` files are not loaded: JSX needs a compiler, so components and
 // providers are covered by the type-check, lint fixtures, structure tests, and the production build.
 //
-// By default the tests use templates/base and the dependencies installed for apps/playground
+// By default the tests use the full composition and the dependencies installed for apps/playground
 // (`pnpm playground:materialize && pnpm install`). Set NEXT_FOUNDATION_API_TEMPLATE to a standalone
 // copy of the template (with installed dependencies) to run the template tests against it; the
 // example feature in the playground overlay is then not available.
@@ -30,12 +30,12 @@ import path from "node:path";
 import { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { templateRoot } from "./composed-template.mjs";
+
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const override = process.env.NEXT_FOUNDATION_API_TEMPLATE;
 
-export const templateRoot = override
-  ? path.resolve(override)
-  : path.join(repoRoot, "templates/base");
+export { templateRoot };
 export const modulesRoot = override
   ? path.resolve(override)
   : path.join(repoRoot, "apps/playground");

@@ -4,14 +4,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 
+import { templateRoot } from "./composed-template.mjs";
+
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const override = process.env.NEXT_FOUNDATION_API_TEMPLATE;
-const templateRoot = override ? path.resolve(override) : path.join(repoRoot, "templates", "base");
 const readTemplate = (relative) => readFileSync(path.join(templateRoot, relative), "utf8");
 const readRepo = (relative) => readFileSync(path.join(repoRoot, relative), "utf8");
 
 describe("devops structure", () => {
-  test("standalone output and health route ship in the base template", () => {
+  test("standalone output and health route ship in the full composition", () => {
     assert.match(readTemplate("next.config.ts"), /output:\s*"standalone"/);
     assert.ok(existsSync(path.join(templateRoot, "src/app/api/health/route.ts")));
     const health = readTemplate("src/app/api/health/route.ts");

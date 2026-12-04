@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
 
-// The document (`<html lang dir>`) is rendered by `[locale]/layout.tsx`, which knows the locale.
-// This pass-through layout exists because the root `not-found.tsx` requires a root layout.
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return children;
+import { securityConfig } from "@/config/security";
+import { getCspNonce } from "@/lib/security/nonce.server";
+
+import "@/styles/globals.css";
+
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  // Reading request headers opts into dynamic rendering only when a per-request nonce is needed.
+  if (securityConfig.cspMode === "nonce") await getCspNonce();
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }

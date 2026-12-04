@@ -1,6 +1,6 @@
 # Modular Template Architecture
 
-> **Status:** Architectural specification (Phase P0). The module resolution and installation engine (`@next-foundation/generator-core`) will be implemented in Milestone 4 (P16–P18) and Milestone 5 (P20–P21), with module boundaries honored starting in Milestone 2 (P4–P9).
+> **Status:** P16 implemented — Zod `ModuleManifest` validation, dependency catalog, deterministic DAG/cycle/conflict resolution, and thin file staging live in `@next-foundation/generator-core`. Seventeen `modules/*/module.json` packages are extracted; Storybook and OpenAPI are manifest stubs. Full structured config merging and multi-profile composition remain P18; CLI installers remain P19–P21.
 
 ## 1. Canonical Base + Composable Modules
 
@@ -17,23 +17,23 @@ All 17 planned modules, their responsibilities, and module-to-module dependencie
 
 | Module ID | Responsibility | Required Modules | Optional / Synergistic Integration |
 | :--- | :--- | :--- | :--- |
-| `ui` | `shadcn/ui` primitives, `lucide-react`, `sonner` toast primitive, `cn()` utility, design tokens | *(base)* | `theme`, `forms`, `data-table`, `layouts` |
+| `ui` | `shadcn/ui` primitives, `lucide-react`, `sonner` toast primitive, `cn()` utility, design tokens | — | `theme`, `forms`, `data-table`, `layouts` |
 | `theme` | `next-themes` provider, light/dark/system mode toggle, CSS variable dark theme tokens | `ui` | `layouts` |
 | `layouts` | App shells (dashboard sidebar/topbar shell, marketing header/footer shell, auth card layout), responsive navigation | `ui` | `theme`, `auth`, `rbac`, `i18n` |
-| `api` | Native `fetch` typed HTTP client (`createHttpClient`, `serverApi` / `clientApi`), operation timeout/AbortController, opt-in safe retry, hooks, normalized `ApiError`, pagination types, optional `API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` | *(base)* | `auth` (header/cookie forwarding), `openapi`, `query` |
-| `auth` | Backend-independent authentication adapter contract, session reader (`session.server.ts`), protected route helpers, sign-in/out UI scaffolds | `ui` | `api`, `rbac`, `forms` |
-| `rbac` | Role & permission evaluation helpers (`hasPermission`, `requirePermission`), server guard utilities, `<Can>` UI gate | `auth` | `layouts` |
+| `api` | Native `fetch` typed HTTP client (`createHttpClient`, `serverApi` / `clientApi`), operation timeout/AbortController, opt-in safe retry, hooks, normalized `ApiError`, pagination types, optional `API_BASE_URL` / `NEXT_PUBLIC_API_BASE_URL` | — | `auth`, `openapi`, `query`, `monitoring` (hook overwrite) |
+| `auth` | Backend-independent authentication adapter contract, session reader, protected route helpers, sign-in/out UI scaffolds | `ui`, `api` | `layouts`, `query`, `rbac` |
+| `rbac` | Role & permission evaluation helpers (`hasPermission`, `requirePermission`), server guard utilities, client RBAC hooks/guards | `auth` | `layouts` |
 | `query` | TanStack Query v5 `QueryClient` factory, SSR hydration boundary helpers, client `QueryProvider`, Devtools (dev only) | `api` | `auth`, `data-table` |
-| `zustand` | Scoped Zustand store pattern (`createStore` + context/SSR-safe hooks) and sample UI store | *(base)* | — |
+| `zustand` | Scoped Zustand store pattern (`createStore` + context/SSR-safe hooks) and sample UI store | — | — |
 | `forms` | React Hook Form + `@hookform/resolvers` + Zod accessible form primitives, field error wiring, server error mapping | `ui` | `api`, `i18n` |
 | `data-table` | `@tanstack/react-table` server/client paginated, sortable, filterable accessible table primitives + URL search-param sync | `ui` | `query` |
-| `i18n` | `next-intl` configuration, locale routing/request setup, message catalogs (`en`), typed translation helpers | *(base)* | `seo`, `layouts` |
-| `seo` | Metadata builder utilities, dynamic `sitemap.ts`, `robots.ts`, canonical/hreflang helpers, JSON-LD structured data helpers | *(base)* | `i18n` |
-| `testing` | Vitest + React Testing Library + Playwright + MSW setup, test utilities (`renderWithProviders`), sample unit/E2E specs | *(base)* | Adapts `renderWithProviders` to `query`, `theme`, `i18n` |
-| `storybook` | Storybook Next.js configuration, global style/theme decorators, accessibility addon, core UI stories | `ui` | `theme`, `testing` |
-| `openapi` | OpenAPI TypeScript schema codegen configuration (`openapi-typescript`) + typed fetch helper bindings | `api` | `query` |
-| `monitoring` | Next.js `instrumentation.ts` with OpenTelemetry setup, structured server logger, and optional Sentry error boundary/config hook | *(base)* | `docker` |
-| `docker` | Multi-stage production `Dockerfile` (Next.js `output: "standalone"`), `.dockerignore`, `docker-compose.yml` sample, `/api/health` route | *(base)* | `monitoring` |
+| `i18n` | `next-intl` configuration, locale routing/request setup, message catalogs (`en`/`tr`), typed translation helpers | — | `seo`, `layouts`, `forms`, `ui`, `monitoring` |
+| `seo` | Metadata builder utilities, dynamic `sitemap.ts`, `robots.ts`, canonical/hreflang helpers, JSON-LD structured data helpers | — | `i18n` |
+| `testing` | Vitest + React Testing Library + Playwright + MSW setup, test utilities (`renderWithProviders`), sample unit/E2E specs | — | `api`, `auth`, `query`, `i18n` |
+| `storybook` | *(P16 stub)* Storybook Next.js configuration planned; no files yet | `ui` | `theme`, `testing` |
+| `openapi` | *(P16 stub)* OpenAPI TypeScript codegen planned; no files yet | `api` | `query` |
+| `monitoring` | Next.js `instrumentation.ts` with OpenTelemetry setup, structured server logger, optional Sentry adapter, API metric hooks | `api` | `docker` |
+| `docker` | Multi-stage production `Dockerfile` (Next.js `output: "standalone"`), `.dockerignore`, `docker-compose.yml` sample, `/api/health` route | — | `monitoring` |
 
 ### `ui` and `theme` boundaries (implemented in P4)
 

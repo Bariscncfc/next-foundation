@@ -73,8 +73,11 @@ describe("monitoring structure", () => {
   });
 
   test("HTTP clients attach monitoring hooks", () => {
-    assert.match(read("src/lib/api/server.ts"), /createApiMonitoringHooks/);
-    assert.match(read("src/lib/api/client.ts"), /createApiMonitoringHooks/);
+    assert.match(read("src/lib/api/server.ts"), /hooks: resolveServerApiHooks\(\)/);
+    assert.match(read("src/lib/api/client.ts"), /hooks: resolveClientApiHooks\(\)/);
+    for (const runtime of ["server", "client"]) {
+      assert.match(read(`src/lib/api/hooks.${runtime}.ts`), /return createApiMonitoringHooks\(/);
+    }
     assert.match(read("src/lib/auth/server/api.ts"), /createApiMonitoringHooks/);
   });
 

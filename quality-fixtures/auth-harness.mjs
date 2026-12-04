@@ -1,7 +1,7 @@
 // Shared setup for the authentication & authorization tests (auth-*.test.mjs).
 //
 // Follows the same Node.js native type-stripping approach as `state-harness.mjs`:
-// copies `.ts` modules from `templates/base/src` (and `playground-overlay/src` when
+// copies `.ts` modules from `the composed application source` (and `playground-overlay/src` when
 // running inside the monorepo) into a temporary directory with a symlinked `node_modules`,
 // maps `@/` and extensionless relative imports, maps `server-only` to its RSC no-op stub
 // inside server-unit tests, and provides deterministic test doubles for `next/headers`,
@@ -25,12 +25,12 @@ import path from "node:path";
 import { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { templateRoot } from "./composed-template.mjs";
+
 export const repoRoot = path.resolve(import.meta.dirname, "..");
 const override = process.env.NEXT_FOUNDATION_API_TEMPLATE;
 
-export const templateRoot = override
-  ? path.resolve(override)
-  : path.join(repoRoot, "templates/base");
+export { templateRoot };
 export const modulesRoot = override
   ? path.resolve(override)
   : path.join(repoRoot, "apps/playground");

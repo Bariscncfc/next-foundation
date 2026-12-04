@@ -1,0 +1,267 @@
+{
+  "id": "i18n",
+  "version": "0.4.0",
+  "name": "Internationalization",
+  "description": "Locale routing, request configuration, message catalogs and localized App Router routes.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": ["seo", "layouts", "forms", "ui", "monitoring"],
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "next-intl": "^4.16.2",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/messages/en/auth.json",
+      "target": "messages/en/auth.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/common.json",
+      "target": "messages/en/common.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/data-table.json",
+      "target": "messages/en/data-table.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/errors.json",
+      "target": "messages/en/errors.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/forms.json",
+      "target": "messages/en/forms.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/home.json",
+      "target": "messages/en/home.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/metadata.json",
+      "target": "messages/en/metadata.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/navigation.json",
+      "target": "messages/en/navigation.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/en/validation.json",
+      "target": "messages/en/validation.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/auth.json",
+      "target": "messages/tr/auth.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/common.json",
+      "target": "messages/tr/common.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/data-table.json",
+      "target": "messages/tr/data-table.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/errors.json",
+      "target": "messages/tr/errors.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/forms.json",
+      "target": "messages/tr/forms.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/home.json",
+      "target": "messages/tr/home.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/metadata.json",
+      "target": "messages/tr/metadata.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/navigation.json",
+      "target": "messages/tr/navigation.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/messages/tr/validation.json",
+      "target": "messages/tr/validation.json",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/[...rest]/page.tsx",
+      "target": "src/app/[locale]/[...rest]/page.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/error.tsx",
+      "target": "src/app/[locale]/error.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/layout.tsx",
+      "target": "src/app/[locale]/layout.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/not-found.tsx",
+      "target": "src/app/[locale]/not-found.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/opengraph-image.tsx",
+      "target": "src/app/[locale]/opengraph-image.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/page.tsx",
+      "target": "src/app/[locale]/page.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/language-switcher.tsx",
+      "target": "src/components/shared/language-switcher.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/cache.server.ts",
+      "target": "src/i18n/cache.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/config.ts",
+      "target": "src/i18n/config.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/date-locale.ts",
+      "target": "src/i18n/date-locale.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/formats.ts",
+      "target": "src/i18n/formats.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/global-error-messages.ts",
+      "target": "src/i18n/global-error-messages.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/labels.ts",
+      "target": "src/i18n/labels.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/messages.ts",
+      "target": "src/i18n/messages.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/navigation.ts",
+      "target": "src/i18n/navigation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/next-intl.d.ts",
+      "target": "src/i18n/next-intl.d.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/paths.test.ts",
+      "target": "src/i18n/paths.test.ts",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/paths.ts",
+      "target": "src/i18n/paths.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/proxy.ts",
+      "target": "src/i18n/proxy.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/request.ts",
+      "target": "src/i18n/request.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/routing.ts",
+      "target": "src/i18n/routing.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/server.ts",
+      "target": "src/i18n/server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/validation.ts",
+      "target": "src/i18n/validation.ts",
+      "condition": "has:forms",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/client-messages-provider.tsx",
+      "target": "src/providers/client-messages-provider.tsx",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [
+    {
+      "type": "next-config",
+      "patchId": "next-intl-plugin",
+      "options": {
+        "requestConfig": "./src/i18n/request.ts"
+      }
+    }
+  ],
+  "envVars": [],
+  "integrations": [
+    {
+      "kind": "provider",
+      "id": "locale",
+      "importPath": "next-intl",
+      "exportName": "NextIntlClientProvider",
+      "order": 10,
+      "slot": "locale"
+    },
+    {
+      "kind": "proxy",
+      "id": "locale-routing",
+      "importPath": "@/i18n/proxy",
+      "exportName": "createLocaleProxy",
+      "order": 10,
+      "role": "locale"
+    }
+  ],
+  "validation": {
+    "requiredFiles": ["src/i18n/routing.ts", "src/i18n/request.ts", "messages/en/common.json"],
+    "requiredPackages": ["date-fns", "next-intl", "server-only"],
+    "typecheck": true
+  }
+}

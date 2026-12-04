@@ -1,4 +1,4 @@
-// Behavior of the HTTP client (templates/base/src/lib/api): requests, URLs, headers, bodies, response
+// Behavior of the HTTP client (modules/api/files/src/lib/api): requests, URLs, headers, bodies, response
 // parsing, validation, errors, timeouts, cancellation, retries, hooks, isolation, and Next.js fetch
 // options. All tests use an injected `fetch`; no network is involved. Timeouts use short real
 // timers (tens of milliseconds) together with fetches that observe their abort signal.

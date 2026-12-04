@@ -78,10 +78,11 @@ next-foundation/
 ### `scripts/`
 
 - Internal, dependency-free Node.js maintenance scripts for the repository (never published).
-- **`scripts/materialize-playground.mjs`** — generates `apps/playground` from `templates/base` plus the add-only `playground-overlay/` (see [ADR-0012](../adr/0012-generated-playground-from-base-template.md)). Deliberately minimal; it is not the module composition engine (P16–P20).
+- **`scripts/compose-template.mjs`** — stages `templates/base` alone (`minimal`) or base + all modules + `templates/integrations/full` (`full`) using `@next-foundation/generator-core` (see [ADR-0026](../adr/0026-p16-composed-playground.md)). Not the general-purpose P18 merger.
+- **`scripts/materialize-playground.mjs`** — generates `apps/playground` from a full composition plus the add-only `playground-overlay/` (see [ADR-0012](../adr/0012-generated-playground-from-base-template.md), [ADR-0026](../adr/0026-p16-composed-playground.md)).
 - **`scripts/check-workspace-deps.mjs`** — validates the dependency direction between workspace packages and that the template stays standalone.
 - **`scripts/smoke-cli.mjs`** — runs the built CLIs' `--help`, `--version`, and unknown-option paths.
-- **`scripts/validate-standalone-template.mjs`** — installs a copy of `templates/base` outside the repository and runs every quality gate and hook scenario, starts the production server, and checks the home page, the absence of the showcase, and the shadcn paths (network required).
+- **`scripts/validate-standalone-template.mjs`** — composes the full template (and a minimal smoke), installs outside the repository, and runs quality gates, production checks, and hook scenarios (network required).
 - **`scripts/prepare-hooks.mjs`** — the root `prepare` lifecycle: installs Husky hooks and never fails installation.
 
 ### `quality-fixtures/`

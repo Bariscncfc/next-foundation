@@ -2,7 +2,8 @@
 "use client";
 
 import { PermissionGuard } from "@/components/shared/auth/permission-guard";
-import { useAuth, usePermission } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
+import { usePermission } from "@/hooks/use-rbac";
 
 export function ClientAuthWidget() {
   const { user } = useAuth();

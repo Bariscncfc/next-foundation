@@ -2,7 +2,7 @@
   "name": "@next-foundation/generator-core",
   "version": "0.0.0",
   "private": true,
-  "description": "Shared generation engine for Next Foundation CLIs (foundation stub; engine is not implemented yet).",
+  "description": "Shared generation engine for Next Foundation CLIs (manifests, resolution, staging).",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,7 +22,11 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test \"../../quality-fixtures/generator-*.test.mjs\"",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@next-foundation/config": "workspace:*",

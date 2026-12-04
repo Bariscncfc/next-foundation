@@ -1,0 +1,174 @@
+{
+  "id": "layouts",
+  "version": "0.4.0",
+  "name": "Layouts and navigation",
+  "description": "Responsive app shells, navigation, feedback and shared content components.",
+  "requires": ["ui"],
+  "conflicts": [],
+  "enhances": ["theme", "auth", "rbac", "i18n"],
+  "dependencies": {},
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/layouts/app-header.tsx",
+      "target": "src/components/layouts/app-header.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/app-shell.tsx",
+      "target": "src/components/layouts/app-shell.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/auth-layout.tsx",
+      "target": "src/components/layouts/auth-layout.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/dashboard-layout.tsx",
+      "target": "src/components/layouts/dashboard-layout.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/public-layout.tsx",
+      "target": "src/components/layouts/public-layout.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/public-nav.tsx",
+      "target": "src/components/layouts/public-nav.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/layouts/sidebar-nav.tsx",
+      "target": "src/components/layouts/sidebar-nav.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/confirm-dialog.tsx",
+      "target": "src/components/shared/confirm-dialog.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/content/content-card.tsx",
+      "target": "src/components/shared/content/content-card.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/content/page-container.tsx",
+      "target": "src/components/shared/content/page-container.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/content/page-header.tsx",
+      "target": "src/components/shared/content/page-header.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/content/section-header.tsx",
+      "target": "src/components/shared/content/section-header.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/empty-state.tsx",
+      "target": "src/components/shared/feedback/empty-state.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/error-state.test.tsx",
+      "target": "src/components/shared/feedback/error-state.test.tsx",
+      "condition": "has:testing",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/error-state.tsx",
+      "target": "src/components/shared/feedback/error-state.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/forbidden-state.tsx",
+      "target": "src/components/shared/feedback/forbidden-state.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/loading-state.tsx",
+      "target": "src/components/shared/feedback/loading-state.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/page-skeleton.tsx",
+      "target": "src/components/shared/feedback/page-skeleton.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/feedback/route-error.tsx",
+      "target": "src/components/shared/feedback/route-error.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/navigation/breadcrumbs.tsx",
+      "target": "src/components/shared/navigation/breadcrumbs.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/navigation/skip-to-content.tsx",
+      "target": "src/components/shared/navigation/skip-to-content.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/navigation/user-menu.tsx",
+      "target": "src/components/shared/navigation/user-menu.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/ui/breadcrumb.tsx",
+      "target": "src/components/ui/breadcrumb.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/ui/collapsible.tsx",
+      "target": "src/components/ui/collapsible.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/ui/sidebar.tsx",
+      "target": "src/components/ui/sidebar.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/types/navigation.ts",
+      "target": "src/types/navigation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/utils/navigation.ts",
+      "target": "src/utils/navigation.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [
+    {
+      "kind": "layout",
+      "id": "dashboard",
+      "importPath": "@/components/layouts/dashboard-layout",
+      "exportName": "DashboardLayout",
+      "slot": "shell"
+    }
+  ],
+  "validation": {
+    "requiredFiles": [
+      "src/components/layouts/app-shell.tsx",
+      "src/components/layouts/dashboard-layout.tsx",
+      "src/types/navigation.ts"
+    ],
+    "requiredPackages": [],
+    "typecheck": true
+  }
+}

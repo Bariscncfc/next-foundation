@@ -1,0 +1,126 @@
+{
+  "id": "data-table",
+  "version": "0.4.0",
+  "name": "Data tables",
+  "description": "Accessible TanStack tables with pagination, filtering, sorting and URL state.",
+  "requires": ["ui"],
+  "conflicts": [],
+  "enhances": ["query"],
+  "dependencies": {
+    "@tanstack/react-table": "^8.21.3"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/data-table/data-table-column-header.tsx",
+      "target": "src/components/shared/data-table/data-table-column-header.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-column-visibility.tsx",
+      "target": "src/components/shared/data-table/data-table-column-visibility.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-date-range-filter.tsx",
+      "target": "src/components/shared/data-table/data-table-date-range-filter.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-faceted-filter.tsx",
+      "target": "src/components/shared/data-table/data-table-faceted-filter.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-pagination.tsx",
+      "target": "src/components/shared/data-table/data-table-pagination.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-row-actions.tsx",
+      "target": "src/components/shared/data-table/data-table-row-actions.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-search.tsx",
+      "target": "src/components/shared/data-table/data-table-search.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-selection-actions.tsx",
+      "target": "src/components/shared/data-table/data-table-selection-actions.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-selection-column.tsx",
+      "target": "src/components/shared/data-table/data-table-selection-column.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-skeleton.tsx",
+      "target": "src/components/shared/data-table/data-table-skeleton.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table-toolbar.tsx",
+      "target": "src/components/shared/data-table/data-table-toolbar.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/data-table.tsx",
+      "target": "src/components/shared/data-table/data-table.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/data-table/use-data-table.ts",
+      "target": "src/components/shared/data-table/use-data-table.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/hooks/use-search-param-updates.ts",
+      "target": "src/hooks/use-search-param-updates.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/data-table/search-params.ts",
+      "target": "src/lib/data-table/search-params.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/data-table/state.ts",
+      "target": "src/lib/data-table/state.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/data-table/table-options.ts",
+      "target": "src/lib/data-table/table-options.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/data-table/types.ts",
+      "target": "src/lib/data-table/types.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/utils/search-params.ts",
+      "target": "src/utils/search-params.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "src/lib/data-table/state.ts",
+      "src/components/shared/data-table/data-table.tsx"
+    ],
+    "requiredPackages": ["@tanstack/react-table"],
+    "typecheck": true
+  }
+}

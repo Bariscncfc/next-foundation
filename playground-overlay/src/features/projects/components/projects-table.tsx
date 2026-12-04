@@ -22,7 +22,7 @@ import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { usePermission } from "@/hooks/use-auth";
+import { usePermission } from "@/hooks/use-rbac";
 import { getSelectedRowIds, retainVisibleSelection } from "@/lib/data-table/state";
 import type { ServerPaginationInfo } from "@/lib/data-table/types";
 import { describeQueryError } from "@/lib/query/errors";

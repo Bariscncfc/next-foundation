@@ -26,7 +26,9 @@ function importsOf(source) {
 const sourceFiles = readdirSync(apiSourceDir).filter(
   (name) => name.endsWith(".ts") && !/\.(test|spec)\.ts$/.test(name),
 );
-const coreFiles = sourceFiles.filter((name) => name !== "client.ts" && name !== "server.ts");
+// The two composition slots are entry-point adapters, not part of the environment-neutral core.
+const adapters = new Set(["client.ts", "server.ts", "hooks.client.ts", "hooks.server.ts"]);
+const coreFiles = sourceFiles.filter((name) => !adapters.has(name));
 
 describe("HTTP core", () => {
   test("only relative modules and a type-only zod import are used (no React, Next.js, state, or auth)", () => {
@@ -74,15 +76,12 @@ describe("entry points", () => {
     const imports = importsOf(read("src/lib/api/client.ts")).map(({ specifier }) => specifier);
     assert.deepEqual(
       imports.sort(),
-      [
-        "./errors.ts",
-        "./http-client.ts",
-        "@/config/env.client",
-        "@/lib/monitoring/api-hooks",
-        "@/lib/monitoring/logger.client",
-      ].sort(),
+      ["./errors.ts", "./hooks.client.ts", "./http-client.ts", "@/config/env.client"].sort(),
     );
-    for (const specifier of imports) {
+    const hookImports = importsOf(read("src/lib/api/hooks.client.ts")).map(
+      ({ specifier }) => specifier,
+    );
+    for (const specifier of [...imports, ...hookImports]) {
       assert.ok(!/server/.test(specifier), `client.ts imports ${specifier}`);
     }
     assert.ok(

@@ -1,0 +1,50 @@
+{
+  "id": "theme",
+  "version": "0.4.0",
+  "name": "Color theme",
+  "description": "Light, dark and system theme provider and switcher.",
+  "requires": ["ui"],
+  "conflicts": [],
+  "enhances": ["layouts"],
+  "dependencies": {
+    "next-themes": "^0.4.6"
+  },
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/components/shared/theme-switcher.tsx",
+      "target": "src/components/shared/theme-switcher.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/providers/theme-provider.tsx",
+      "target": "src/providers/theme-provider.tsx",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [
+    {
+      "kind": "provider",
+      "id": "theme",
+      "importPath": "@/providers/theme-provider",
+      "exportName": "ThemeProvider",
+      "order": 20,
+      "slot": "root"
+    }
+  ],
+  "validation": {
+    "requiredFiles": [
+      "src/providers/theme-provider.tsx",
+      "src/components/shared/theme-switcher.tsx"
+    ],
+    "requiredPackages": ["next-themes"],
+    "typecheck": true
+  }
+}

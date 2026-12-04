@@ -18,7 +18,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | ID | Title | Status |
 | :--- | :--- | :--- |
 | [ADR-0001](./0001-monorepo-and-pnpm-workspaces.md) | Monorepo and pnpm Workspaces | Accepted (Verified in P1) |
-| [ADR-0002](./0002-single-base-template-and-composable-modules.md) | Single Base Template and Composable Modules | Accepted (Manifest Schema Pending Validation in P16) |
+| [ADR-0002](./0002-single-base-template-and-composable-modules.md) | Single Base Template and Composable Modules | Accepted (Verified in P16; composition merger in P18) |
 | [ADR-0003](./0003-feature-based-application-architecture.md) | Feature-Based Application Architecture | Accepted |
 | [ADR-0004](./0004-server-first-nextjs-architecture.md) | Server-First Next.js Architecture | Accepted (Next.js 16 Compatibility Verified in P2) |
 | [ADR-0005](./0005-native-fetch-networking.md) | Native Fetch-Based Networking | Accepted |
@@ -42,6 +42,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0023](./0023-application-testing-harness.md) | Application Testing Harness (Vitest, RTL, MSW, Playwright) | Accepted (Verified in P13) |
 | [ADR-0024](./0024-observability-and-monitoring.md) | Observability, Structured Logging, and Optional Exporters | Accepted (Verified in P14) |
 | [ADR-0025](./0025-devops-containerization-and-ci-templates.md) | Containerization, Health Probes, and CI Templates | Accepted (Verified in P15) |
+| [ADR-0026](./0026-p16-composed-playground.md) | Composed Playground and Full Integration Overlay | Accepted in P16 |
 
 ---
 

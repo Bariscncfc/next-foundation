@@ -218,7 +218,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Every module manifest validates against schema; DAG topological sort is deterministic and cycle-free; `templates/base` contains zero unselected module residue.
 - **Expected branch:** `feat/p16-module-architecture`
 - **Explicit out-of-scope items:** Interactive CLI prompts, npm publishing.
-- **Status:** Planned
+- **Status:** Completed (on `feat/p16-module-architecture`; merge pending)
+- **Delivery notes:** Minimal `templates/base` (five runtime deps) builds and serves `/` with security-only Proxy. Seventeen manifests validate against the catalog; Storybook/OpenAPI are stubs. API monitoring hooks, RBAC hooks, and graceful shutdown were decoupled to break `api↔monitoring`, `auth↔rbac`, and `docker↔monitoring` require-cycles. Full-feature playground/standalone compose via generator staging + `templates/integrations/full` ([ADR-0026](../adr/0026-p16-composed-playground.md)). Profiles, structured config merger, and CLI deferred to P17–P21. Residual optional cross-imports in some module sources still assume the full overlay (P18 bridges).
 
 ### P17 — Project Profiles
 - **Phase identifier:** `P17`
@@ -234,7 +235,7 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 ### P18 — Template Composition & Validation
 - **Phase identifier:** `P18`
 - **Objective:** Implement the file staging, structured config merging (`package.json`, `env.ts`, `next.config.ts`, `app-providers.tsx`), and automated composition matrix test suite.
-- **Scope:** Composition & config-merge engine in `@next-foundation/generator-core`, cross-module conditional bridges (`i18n + seo`, `api + auth`, `testing + query`), `next-foundation.json` emitter, and integration tests compiling & building all 4 profiles plus key custom combinations.
+- **Scope:** Composition & config-merge engine in `@next-foundation/generator-core`, cross-module conditional bridges (`i18n + seo`, `api + auth`, `testing + query`, plus the residual optional imports listed in [ADR-0026](../adr/0026-p16-composed-playground.md#p18-requirements--residual-optional-cross-imports)), `next-foundation.json` emitter, and integration tests compiling & building all 4 profiles plus key custom combinations.
 - **Dependencies:** `P17`
 - **Expected deliverables:** Complete template composer in `@next-foundation/generator-core`, `tests/integration/` composition matrix suite.
 - **Acceptance criteria:** All 4 profiles and tested custom module combinations pass `tsc --noEmit`, `eslint`, `vitest`, and `next build` in isolated temp directories with deterministic byte-identical output.

@@ -1,4 +1,4 @@
-// Behavior of the canonical template's navigation helpers (templates/base/src/utils/navigation.ts):
+// Behavior of the canonical template's navigation helpers (modules/layouts/files/src/utils/navigation.ts):
 // route matching, the single most specific active link, and navigation filtering.
 //
 // The module runs through Node.js type stripping (it only has type-only imports). It is copied to a
@@ -10,7 +10,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const source = path.join(import.meta.dirname, "../templates/base/src/utils/navigation.ts");
+const source = path.join(import.meta.dirname, "../modules/layouts/files/src/utils/navigation.ts");
 const tempDir = realpathSync(mkdtempSync(path.join(os.tmpdir(), "next-foundation-navigation-")));
 after(() => rmSync(tempDir, { recursive: true, force: true }));
 const modulePath = path.join(tempDir, "navigation.mts");

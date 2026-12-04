@@ -1,0 +1,25 @@
+{
+  "id": "storybook",
+  "version": "0.4.0",
+  "name": "Storybook",
+  "description": "Reserved module contract for component workshops; no Storybook files or packages are installed.",
+  "requires": ["ui"],
+  "conflicts": [],
+  "enhances": ["theme", "testing"],
+  "dependencies": {},
+  "devDependencies": {},
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [],
+  "configOperations": [],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [],
+    "requiredPackages": [],
+    "typecheck": true
+  }
+}

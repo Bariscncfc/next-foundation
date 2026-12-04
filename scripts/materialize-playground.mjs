@@ -1,32 +1,31 @@
 #!/usr/bin/env node
-// Materializes apps/playground from the canonical templates/base template, then adds the
-// playground-only files from playground-overlay/ (for example the design system showcase).
-// Overlay files may only add new paths: replacing a template file is an error, so templates/base
-// stays the single source of truth for everything generated applications receive.
+// Materializes the full module composition plus add-only playground showcases.
 //
 // Usage: node scripts/materialize-playground.mjs [--force]
 //
 // The playground is generated output (ignored by Git). A manifest of content
 // hashes is written next to the generated files; later runs refuse to touch the
 // playground when generated files were edited or unexpected files were added,
-// unless --force is passed. Dependency-free on purpose: it runs before
-// `pnpm install`.
+// unless --force is passed. Build generator-core first (see README for fresh checkouts).
 
 import { createHash } from "node:crypto";
 import {
   existsSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { composeTemplate } from "./compose-template.mjs";
+
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const templateDir = path.join(repoRoot, "templates", "base");
 const overlayDir = path.join(repoRoot, "playground-overlay");
 const playgroundDir = path.join(repoRoot, "apps", "playground");
 const manifestName = ".materialized.json";
@@ -113,9 +112,9 @@ function hash(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-function renderFile(relativePath, sourceDir = templateDir) {
+function renderFile(relativePath, sourceDir) {
   const content = readFileSync(path.join(sourceDir, ...relativePath.split("/")));
-  if (sourceDir !== templateDir || relativePath !== "package.json") return content;
+  if (relativePath !== "package.json") return content;
 
   const manifest = JSON.parse(content.toString("utf8"));
   manifest.name = playgroundPackageName;
@@ -153,7 +152,7 @@ function formatList(paths) {
   return shown.join("\n");
 }
 
-function main(args) {
+async function main(args, templateDir) {
   const force = args.includes("--force");
   const unknown = args.filter((arg) => arg !== "--force" && arg !== "--");
   if (unknown.length > 0) {
@@ -163,16 +162,14 @@ function main(args) {
     return 2;
   }
 
-  if (!existsSync(path.join(templateDir, "package.json"))) {
-    throw new Error("templates/base/package.json not found; run from a complete checkout.");
-  }
+  await composeTemplate(templateDir);
 
   if (existsSync(playgroundDir) && !lstatSync(playgroundDir).isDirectory()) {
     throw new Error("apps/playground exists but is not a directory.");
   }
 
   const desired = new Map(
-    listFiles(templateDir, { allowSymlinks: false }).map((p) => [p, renderFile(p)]),
+    listFiles(templateDir, { allowSymlinks: false }).map((p) => [p, renderFile(p, templateDir)]),
   );
   const overlayFiles = existsSync(overlayDir)
     ? listFiles(overlayDir, { allowSymlinks: false })
@@ -180,7 +177,7 @@ function main(args) {
   const collisions = overlayFiles.filter((relativePath) => desired.has(relativePath));
   if (collisions.length > 0) {
     throw new Error(
-      `playground-overlay must only add files; these paths also exist in templates/base:\n` +
+      `playground-overlay must only add files; these paths also exist in the full composition:\n` +
         collisions.map((p) => `  - ${p}`).join("\n"),
     );
   }
@@ -221,7 +218,7 @@ function main(args) {
     if (modified.length > 0) sections.push(`Modified generated files:\n${formatList(modified)}`);
     if (unexpected.length > 0) sections.push(`Unexpected files:\n${formatList(unexpected)}`);
     sections.push(
-      "The playground is generated from templates/base; make lasting changes there.\n" +
+      "Make lasting changes in the base, modules, integrations, or playground-overlay.\n" +
         "Re-run with --force to discard these changes.",
     );
     process.stderr.write(`${sections.join("\n\n")}\n`);
@@ -260,25 +257,33 @@ function main(args) {
   writeFileSync(
     path.join(playgroundDir, manifestName),
     `${JSON.stringify(
-      { source: "templates/base", overlay: "playground-overlay", files: manifestFiles },
+      {
+        source: "templates/base",
+        profile: "full",
+        overlay: "playground-overlay",
+        files: manifestFiles,
+      },
       null,
       2,
     )}\n`,
   );
 
   process.stdout.write(
-    `apps/playground materialized from templates/base` +
+    `apps/playground materialized from the full composition` +
       ` (+ ${overlayFiles.length} playground-overlay file(s)): ` +
       `${stats.created} created, ${stats.updated} updated, ${stats.removed} removed, ${stats.unchanged} unchanged.\n`,
   );
   return 0;
 }
 
+const stagingDir = mkdtempSync(path.join(os.tmpdir(), "nf-playground-"));
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2), stagingDir);
 } catch (error) {
   process.stderr.write(
     `materialize-playground: ${error instanceof Error ? error.message : String(error)}\n`,
   );
   process.exitCode = 1;
+} finally {
+  rmSync(stagingDir, { recursive: true, force: true });
 }

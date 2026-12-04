@@ -1,0 +1,110 @@
+{
+  "id": "seo",
+  "version": "0.4.0",
+  "name": "Search engine optimization",
+  "description": "Trusted metadata, indexing policy, robots, sitemaps and JSON-LD with optional locale support.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": ["i18n"],
+  "dependencies": {
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "schema-dts": "^2.1.0"
+  },
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/src/app/robots.ts",
+      "target": "src/app/robots.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/sitemap.ts",
+      "target": "src/app/sitemap.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/json-ld.tsx",
+      "target": "src/components/shared/json-ld.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/seo.server.ts",
+      "target": "src/i18n/seo.server.ts",
+      "condition": "has:i18n",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/indexing.server.ts",
+      "target": "src/lib/seo/indexing.server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/indexing.ts",
+      "target": "src/lib/seo/indexing.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/metadata.ts",
+      "target": "src/lib/seo/metadata.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/sitemap.ts",
+      "target": "src/lib/seo/sitemap.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/structured-data.ts",
+      "target": "src/lib/seo/structured-data.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/seo/urls.ts",
+      "target": "src/lib/seo/urls.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [],
+  "envVars": [
+    {
+      "key": "NEXT_PUBLIC_APP_URL",
+      "scope": "client",
+      "zodExpression": "z.url({ protocol: /^https?$/ }).refine((value) => { const url = new URL(value); return !url.username && !url.password && (value === url.origin || value === `${url.origin}/`); }).optional()",
+      "exampleValue": "https://example.com",
+      "description": "Canonical deployment origin for absolute URLs.",
+      "required": false
+    },
+    {
+      "key": "DEPLOYMENT_ENV",
+      "scope": "server",
+      "zodExpression": "z.enum([\"development\", \"preview\", \"staging\", \"production\"]).optional()",
+      "exampleValue": "development",
+      "description": "Only production deployments can be indexed.",
+      "required": false
+    },
+    {
+      "key": "SITE_INDEXING",
+      "scope": "server",
+      "zodExpression": "z.enum([\"index\", \"noindex\"]).optional()",
+      "exampleValue": "noindex",
+      "description": "Opt a production deployment into indexing.",
+      "required": false
+    }
+  ],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": [
+      "src/lib/seo/metadata.ts",
+      "src/app/robots.ts",
+      "src/components/shared/json-ld.tsx"
+    ],
+    "requiredPackages": ["schema-dts", "server-only"],
+    "typecheck": true
+  }
+}

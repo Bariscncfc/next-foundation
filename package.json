@@ -31,6 +31,7 @@
     "test:monitoring": "node --test \"quality-fixtures/monitoring-*.test.mjs\"",
     "test:devops": "node --test \"quality-fixtures/devops-*.test.mjs\"",
     "test:testing": "node --test \"quality-fixtures/testing-*.test.mjs\"",
+    "test:generator": "pnpm --filter @next-foundation/generator-core run build && node --test \"quality-fixtures/generator-*.test.mjs\"",
     "test": "pnpm --filter @next-foundation/playground --fail-if-no-match run test",
     "test:coverage": "pnpm --filter @next-foundation/playground --fail-if-no-match run test:coverage",
     "test:e2e": "pnpm --filter @next-foundation/playground --fail-if-no-match run test:e2e",

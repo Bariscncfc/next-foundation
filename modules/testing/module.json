@@ -1,0 +1,120 @@
+{
+  "id": "testing",
+  "version": "0.4.0",
+  "name": "Testing",
+  "description": "Vitest, Testing Library, MSW and Playwright application test infrastructure.",
+  "requires": [],
+  "conflicts": [],
+  "enhances": ["api", "auth", "query", "i18n"],
+  "dependencies": {},
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@vitejs/plugin-react": "^5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "^26.1.0",
+    "msw": "^2.12.4",
+    "vite": "^7.1.12",
+    "vitest": "5.1.2"
+  },
+  "compatibility": {
+    "foundationVersion": "^0.4.0",
+    "nextjs": "^16.0.0",
+    "node": ">=24.11.0"
+  },
+  "files": [
+    {
+      "source": "files/e2e/home.spec.ts",
+      "target": "e2e/home.spec.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/e2e/locale-routing.spec.ts",
+      "target": "e2e/locale-routing.spec.ts",
+      "condition": "has:i18n",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/playwright.config.ts",
+      "target": "playwright.config.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/errors/normalize.test.ts",
+      "target": "src/lib/errors/normalize.test.ts",
+      "condition": "has:api",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/fixtures/session.ts",
+      "target": "src/test/fixtures/session.ts",
+      "condition": "has:auth",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/msw/data.ts",
+      "target": "src/test/msw/data.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/msw/handlers.ts",
+      "target": "src/test/msw/handlers.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/msw/server.ts",
+      "target": "src/test/msw/server.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/render.tsx",
+      "target": "src/test/render.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/test/setup.ts",
+      "target": "src/test/setup.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/vitest.config.ts",
+      "target": "vitest.config.ts",
+      "overwritePolicy": "error"
+    }
+  ],
+  "configOperations": [
+    {
+      "type": "package-json-scripts",
+      "scripts": {
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "test:e2e": "playwright test"
+      }
+    },
+    {
+      "type": "gitignore-append",
+      "entries": ["/coverage/", "/playwright-report/", "/test-results/", "/playwright/.cache/"]
+    }
+  ],
+  "envVars": [],
+  "integrations": [],
+  "validation": {
+    "requiredFiles": ["vitest.config.ts", "playwright.config.ts", "src/test/setup.ts"],
+    "requiredPackages": [
+      "@playwright/test",
+      "@testing-library/jest-dom",
+      "@testing-library/react",
+      "@testing-library/user-event",
+      "@vitejs/plugin-react",
+      "@vitest/coverage-v8",
+      "jsdom",
+      "msw",
+      "vite",
+      "vitest"
+    ],
+    "typecheck": true
+  }
+}
