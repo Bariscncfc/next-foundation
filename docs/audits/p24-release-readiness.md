@@ -40,10 +40,10 @@ Legend: **PASS** · **PASS with notes** · **BLOCKER** (must clear before/during
 | `bin` shebang | **PASS** | `#!/usr/bin/env node` on both CLIs |
 | `engines` / `exports` | **PASS** | Node `>=24.11.0`; export maps present |
 | `license` / `repository` / `bugs` / `homepage` | **PASS** | Added in P24 |
-| `private: true` / `0.0.0` | **N/A → P25** | Intentional until publish |
-| `publishConfig` / Changesets `access: public` | **N/A → P25** | Still `restricted` + private packages |
-| npm scope & name ownership | **BLOCKER** | Must verify `@next-foundation`, `create-next-foundation`, `next-foundation-cli` before publish |
-| Release workflow + provenance | **BLOCKER** | No `.github/workflows/release.yml` yet (P25) |
+| `private: true` / `0.0.0` | **Cleared in P25** | Three packages publishable; versions still `0.0.0` until Version Packages |
+| `publishConfig` / Changesets `access: public` | **Cleared in P25** | See [p25-release-pipeline.md](./p25-release-pipeline.md) |
+| npm scope & name ownership | **BLOCKER → P25 manual** | Names available; org/Trusted Publisher still required |
+| Release workflow + provenance | **Cleared in P25 (config)** | `.github/workflows/release.yml` present; env approval still manual |
 
 ## 5. Production readiness & coupling
 

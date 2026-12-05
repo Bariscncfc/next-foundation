@@ -4,12 +4,12 @@
   "commit": false,
   "fixed": [["create-next-foundation", "next-foundation-cli", "@next-foundation/generator-core"]],
   "linked": [],
-  "access": "restricted",
+  "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": [],
+  "ignore": ["@next-foundation/config"],
   "privatePackages": {
-    "version": true,
+    "version": false,
     "tag": false
   }
 }

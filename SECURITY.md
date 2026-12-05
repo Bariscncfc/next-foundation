@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Next Foundation has not published a stable npm release yet. Security fixes land on `main` and will ship with the first public `v1.0.0` (P25) and subsequent semver releases.
+Next Foundation has not published a stable npm release yet. Security fixes land on `main` and will ship with the first public `v1.0.0` (after the approved P25 Version Packages cut) and subsequent semver releases.
 
 | Line | Support |
 | :--- | :--- |

@@ -20,7 +20,7 @@ pnpm install --frozen-lockfile
 
 1. Branch from latest `main` using the prefixes in [Git Workflow](./docs/guides/git-workflow.md) (`feat/`, `fix/`, `docs/`, …). Never commit directly to `main`.
 2. Prefer Conventional Commits (`feat`, `fix`, `docs`, …). Husky + Commitlint enforce the header.
-3. For publishable package or template/module changes, add a Changeset (`pnpm changeset`) when user-facing impact warrants it.
+3. For publishable package or template/module changes, add a Changeset (`pnpm changeset`) when user-facing impact warrants it. Releases follow [Release Strategy](./docs/guides/release-strategy.md) (Version Packages PR + `npm-publish` environment approval). Never `npm publish` from a laptop without explicit maintainer approval.
 4. Open a PR against `main`. CI must pass.
 
 ## Checks
