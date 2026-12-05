@@ -269,9 +269,15 @@ test("packed next-foundation-cli tarball runs add outside monorepo", async () =>
   const installDir = mkdtempSync(path.join(tmpdir(), "nf-p21-install-"));
   const outside = mkdtempSync(path.join(tmpdir(), "nf-p21-outside-"));
   try {
+    // Assets are gitignored and prepared by build. Skip lifecycle scripts so
+    // parallel suites are not racing a mid-pack `bundle:assets` wipe/rebuild.
+    assert.ok(
+      existsSync(path.join(repoRoot, "packages/generator-core/assets/templates/base/package.json")),
+      "run `pnpm --filter @next-foundation/generator-core run build` before packing",
+    );
     // pnpm pack rewrites workspace:* to concrete versions; npm pack does not.
     for (const pkg of ["generator-core", "next-foundation-cli"]) {
-      const pack = spawnSync("pnpm", ["pack", "--pack-destination", packDir], {
+      const pack = spawnSync("pnpm", ["pack", "--pack-destination", packDir, "--ignore-scripts"], {
         cwd: path.join(repoRoot, "packages", pkg),
         encoding: "utf8",
         shell: false,

@@ -217,11 +217,18 @@ test("package manager adapters never use shell strings", () => {
 test("packed generator-core tarball includes assets and runs outside monorepo", async () => {
   const { spawnSync } = await import("node:child_process");
 
+  // Assets are gitignored and prepared by build; packing must not run prepack/bundle
+  // while parallel quality-fixture suites read packages/generator-core/assets.
+  assert.ok(
+    existsSync(path.join(repoRoot, "packages/generator-core/assets/templates/base/package.json")),
+    "run `pnpm --filter @next-foundation/generator-core run build` before packing",
+  );
+
   const packDir = mkdtempSync(path.join(tmpdir(), "nf-pack-"));
   const installDir = mkdtempSync(path.join(tmpdir(), "nf-install-"));
   const outsideCwd = mkdtempSync(path.join(tmpdir(), "nf-outside-"));
   try {
-    const pack = spawnSync("npm", ["pack", "--pack-destination", packDir], {
+    const pack = spawnSync("npm", ["pack", "--pack-destination", packDir, "--ignore-scripts"], {
       cwd: path.join(repoRoot, "packages/generator-core"),
       encoding: "utf8",
       shell: false,

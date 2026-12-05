@@ -4,20 +4,28 @@
  * for offline packaging (ADR-0009). Renames `.gitignore` → `_gitignore` so `npm pack`
  * does not strip template ignore files.
  *
+ * Builds into a staging directory first, then swaps into `assets/` so concurrent
+ * readers (parallel quality-fixture suites) never observe a half-deleted tree.
+ *
  * Usage: node scripts/bundle-generator-assets.mjs
  */
 
+import { randomBytes } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outRoot = path.join(repoRoot, "packages/generator-core/assets");
+const packageRoot = path.join(repoRoot, "packages/generator-core");
+const outRoot = path.join(packageRoot, "assets");
+const token = `${process.pid}-${randomBytes(4).toString("hex")}`;
+const stagingRoot = path.join(packageRoot, `.assets-staging-${token}`);
+const backupRoot = path.join(packageRoot, `.assets-backup-${token}`);
 
 const SOURCES = [
-  { from: path.join(repoRoot, "templates/base"), to: path.join(outRoot, "templates/base") },
-  { from: path.join(repoRoot, "modules"), to: path.join(outRoot, "modules") },
-  { from: path.join(repoRoot, "profiles"), to: path.join(outRoot, "profiles") },
+  { from: path.join(repoRoot, "templates/base"), relativeTo: "templates/base" },
+  { from: path.join(repoRoot, "modules"), relativeTo: "modules" },
+  { from: path.join(repoRoot, "profiles"), relativeTo: "profiles" },
 ];
 
 const COPY_EXCLUDED = new Set([
@@ -72,31 +80,59 @@ function renameGitignoreFiles(directory) {
   }
 }
 
-rmSync(outRoot, { recursive: true, force: true });
-mkdirSync(outRoot, { recursive: true });
-
-for (const { from, to } of SOURCES) {
-  assertSource(from);
-  mkdirSync(path.dirname(to), { recursive: true });
-  cpSync(from, to, {
-    recursive: true,
-    filter(source) {
-      return shouldCopy(from, source);
-    },
-  });
-  renameGitignoreFiles(to);
+function cleanup(directory) {
+  rmSync(directory, { recursive: true, force: true });
 }
 
-const required = [
-  path.join(outRoot, "templates/base/package.json"),
-  path.join(outRoot, "modules/ui/module.json"),
-  path.join(outRoot, "profiles/minimal.json"),
-  path.join(outRoot, "templates/base/_gitignore"),
-];
-for (const file of required) {
-  if (!existsSync(file)) {
-    throw new Error(`Asset bundle incomplete: missing ${file}`);
+try {
+  cleanup(stagingRoot);
+  mkdirSync(stagingRoot, { recursive: true });
+
+  for (const { from, relativeTo } of SOURCES) {
+    assertSource(from);
+    const to = path.join(stagingRoot, relativeTo);
+    mkdirSync(path.dirname(to), { recursive: true });
+    cpSync(from, to, {
+      recursive: true,
+      filter(source) {
+        return shouldCopy(from, source);
+      },
+    });
+    renameGitignoreFiles(to);
   }
+
+  const required = [
+    path.join(stagingRoot, "templates/base/package.json"),
+    path.join(stagingRoot, "modules/ui/module.json"),
+    path.join(stagingRoot, "profiles/minimal.json"),
+    path.join(stagingRoot, "templates/base/_gitignore"),
+  ];
+  for (const file of required) {
+    if (!existsSync(file)) {
+      throw new Error(`Asset bundle incomplete: missing ${file}`);
+    }
+  }
+
+  // Swap staging into place. Brief gap is unavoidable without a symlink indirection;
+  // pack tests also use --ignore-scripts so concurrent suites do not rebuild mid-run.
+  cleanup(backupRoot);
+  if (existsSync(outRoot)) {
+    renameSync(outRoot, backupRoot);
+  }
+  renameSync(stagingRoot, outRoot);
+  cleanup(backupRoot);
+} catch (error) {
+  cleanup(stagingRoot);
+  if (existsSync(backupRoot) && !existsSync(outRoot)) {
+    try {
+      renameSync(backupRoot, outRoot);
+    } catch {
+      // Prefer surfacing the original failure.
+    }
+  } else {
+    cleanup(backupRoot);
+  }
+  throw error;
 }
 
 process.stdout.write(`Bundled generator assets → ${path.relative(repoRoot, outRoot)}\n`);
