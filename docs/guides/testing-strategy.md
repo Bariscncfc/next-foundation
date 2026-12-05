@@ -77,6 +77,8 @@ Scripts in generated apps: `test`, `test:watch`, `test:coverage`, `test:e2e`. `c
 | `pnpm test:e2e` | Playwright (requires build + browser install) |
 | `pnpm test:testing` | Structure checks for the harness |
 | `pnpm test:api` … `test:performance` | Existing Node contract suites (preserved) |
+| `pnpm test:cli-integration` | Packed CLI offline/lifecycle/security contracts (P23) |
+| `pnpm validate:cli-integration` | Risk-tier CLI compatibility harness (P23 CI) |
 | `pnpm validate:standalone` | Includes harness structure checks and `pnpm test` in a standalone copy |
 
 CI: Quality gates run contract suites + Vitest; a separate **E2E (Playwright)** job builds and runs Chromium specs.
@@ -85,4 +87,11 @@ CI: Quality gates run contract suites + Vitest; a separate **E2E (Playwright)** 
 
 ## 4. Ecosystem, Template & CLI Testing
 
-Unchanged from earlier phases for module manifests, composition matrices, and CLI failure/rollback scenarios (P16–P23). Generated apps must keep working as ordinary Next.js projects with **no playground or monorepo runtime dependency**.
+Module manifests, composition matrices, and CLI failure/rollback scenarios remain in `quality-fixtures/` and `tests/integration/` (P16–P22). **P23** adds packed-tarball integration:
+
+| Command | Purpose |
+| :--- | :--- |
+| `pnpm test:cli-integration` | Offline pack/lifecycle/security contracts (`quality-fixtures/cli-integration.test.mjs`) |
+| `pnpm validate:cli-integration` | Risk-tier harness (`package` / `offline` / `smoke` / `full` / `pm`) used by CI |
+
+Cross-OS / Node / package-manager cells are documented in [CLI compatibility](./cli-compatibility.md). Generated apps must keep working as ordinary Next.js projects with **no playground or monorepo runtime dependency**.

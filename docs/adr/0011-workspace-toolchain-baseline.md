@@ -14,7 +14,7 @@ Phase P1 verified the concrete toolchain versions for the monorepo against autho
 
 ## Decision
 
-- **Node.js:** develop and run CI on Node.js **`24.15.0`** (`.node-version`); workspace `engines.node` is `>=24.11.0`. Broader Node.js support for the published CLIs is deferred to the cross-OS/Node compatibility matrix in P23.
+- **Node.js:** develop and run monorepo CI on Node.js **`24.15.0`** (`.node-version`); workspace and CLI `engines.node` is `>=24.11.0`. P23 verifies published CLIs on Node.js **24.15.0** and **26.x** across Linux/macOS/Windows ([CLI compatibility](../guides/cli-compatibility.md)); Node.js 22 and earlier remain unsupported.
 - **pnpm:** pin **`pnpm@12.23.0`** via the root `packageManager` field and require `>=12.23.0 <13` in `engines`. Contributors and CI provision it with **Corepack** (`corepack enable`). `engine-strict=true` in `.npmrc` turns unsupported Node.js/pnpm versions into install errors.
 - **Dependency build scripts:** denied by default via `allowBuilds` in `pnpm-workspace.yaml`. Only `esbuild` is affected; its postinstall merely validates a binary already shipped through its optional platform packages, and builds were verified with the script denied.
 - **TypeScript:** pin **`~6.0.3`** for workspace tooling (through the pnpm `catalog:`). Revisit TypeScript 7 once `tsup` (or a replacement declaration bundler) supports it, or by adding the `@typescript/typescript6` compatibility package explicitly.
@@ -39,7 +39,7 @@ Phase P1 verified the concrete toolchain versions for the monorepo against autho
 ## Trade-offs
 
 - Not tracking `typescript@latest` for tooling delays native-compiler speedups in the monorepo (negligible at current package size).
-- A narrow Node.js `engines` range excludes Node 22 contributors until P23 verifies broader support.
+- A narrow Node.js `engines` range (`>=24.11.0`) excludes Node 22 and earlier; P23 confirmed 24.x/26.x rather than expanding downward.
 
 ## P3 Update
 

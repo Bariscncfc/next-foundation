@@ -310,7 +310,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Packed CLI tarballs pass full creation, build, test, and day-2 mutation suites across Linux, macOS, and Windows.
 - **Expected branch:** `test/p23-cli-integration-tests`
 - **Explicit out-of-scope items:** Public npm registry publishing.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `test/p23-cli-integration` (task branch name). Harness packs `generator-core` / `create-next-foundation` / `next-foundation-cli`, installs outside the monorepo, and runs risk-tiered suites (`package` / `offline` / `smoke` / `full` / `pm`). CI workflow `.github/workflows/cli-compatibility.yml` covers Ubuntu Node 24 full + offline, Node 26 smoke, npm/yarn pm cells, macOS smoke, Windows npm smoke. Docs: [cli-compatibility.md](../guides/cli-compatibility.md). Bun remains adapter-covered without a required CI cell; Yarn Berry PnP excluded.
 
 ### P24 — Documentation & Production Audit
 - **Phase identifier:** `P24`

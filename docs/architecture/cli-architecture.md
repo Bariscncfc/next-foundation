@@ -137,7 +137,7 @@ npx next-foundation-cli doctor --json
 1. **Explicit Flag:** `--pm pnpm|npm|yarn|bun` always wins.
 2. **Existing Project Lockfile (`next-foundation-cli`):** Detects `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, or `bun.lock` / `bun.lockb` (plus `packageManager` field in `package.json`).
 3. **Invoking User Agent (`create-next-foundation`):** Parses `process.env.npm_config_user_agent` (so `pnpm create next-foundation` defaults to `pnpm`, `npx` defaults to `npm` or prompts if interactive, `bunx` defaults to `bun`).
-4. **Compatibility Goal:** `pnpm` is the primary reference package manager; `npm`, `yarn` (Classic & Berry `nodeLinker: node-modules`), and `bun` are supported through an abstracted `PackageManagerAdapter` (`install`, `add`, `runScript` formatting) verified in P23 integration matrices.
+4. **Compatibility Goal:** `pnpm` is the primary reference package manager; `npm`, `yarn` (Classic & Berry `nodeLinker: node-modules`), and `bun` are supported through an abstracted `PackageManagerAdapter` (`install`, `add`, `runScript` formatting). Verified matrix and CI cells: [CLI compatibility guide](../guides/cli-compatibility.md) (P23).
 
 ### OS Compatibility (Windows, macOS, Linux)
 
@@ -183,6 +183,7 @@ Generated projects contain a small, human-readable manifest at the repository ro
 
 During monorepo development (P19–P23):
 
-1. Build/watch CLI packages with fast TypeScript bundling (`tsup` / `unbuild` or native TS execution in dev).
+1. Build/watch CLI packages with fast TypeScript bundling (`tsup` / native TS execution in dev).
 2. Execute CLIs locally against disposable temp directories (outside the monorepo workspace root so `pnpm` workspace hoisting does not mask missing dependencies in generated apps!).
-3. Automated integration tests (`tests/integration/`) invoke the compiled CLI binary via `execFile` in both non-interactive flag mode and simulated TTY prompt streams, asserting exit codes, stdout/stderr, file hashes, `tsc --noEmit`, and `next build`.
+3. Contract suites in `quality-fixtures/create-cli*.test.mjs` and `dev-cli.test.mjs` cover parsing, dry-run, failure/rollback, and focused packed-tarball checks.
+4. P23 harness: `pnpm test:cli-integration` (offline pack/lifecycle) and `pnpm validate:cli-integration` (install/build/runtime smoke + CI matrix). Interactive prompts are gated by TTY/`CI`; cancellation is covered via `AbortSignal` (exit `130`) and non-interactive missing-input failures that must not hang.

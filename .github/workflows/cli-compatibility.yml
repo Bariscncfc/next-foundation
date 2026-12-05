@@ -1,0 +1,129 @@
+name: CLI compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-compat-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  HUSKY: "0"
+
+# Bounded, risk-based matrix (not OS × Node × PM × profile). See docs/guides/cli-compatibility.md.
+jobs:
+  cli-integration:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Primary full lifecycle (pack → create → lint/typecheck/build → smoke → day-2)
+          - name: "Ubuntu · Node 24 · pnpm · full"
+            os: ubuntu-latest
+            node: "24.15.0"
+            suite: full
+            pm: pnpm
+            profile: minimal
+            timeout: 45
+
+          # Secondary supported Node line (engines >=24.11.0)
+          - name: "Ubuntu · Node 26 · pnpm · smoke"
+            os: ubuntu-latest
+            node: "26"
+            suite: smoke
+            pm: pnpm
+            profile: minimal
+            timeout: 35
+
+          # npm create + install + build
+          - name: "Ubuntu · Node 24 · npm · pm"
+            os: ubuntu-latest
+            node: "24.15.0"
+            suite: pm
+            pm: npm
+            profile: minimal
+            timeout: 35
+
+          # yarn adapter + create --skip-install (install matrix covered by pnpm/npm)
+          - name: "Ubuntu · Node 24 · yarn · pm"
+            os: ubuntu-latest
+            node: "24.15.0"
+            suite: pm
+            pm: yarn
+            profile: minimal
+            timeout: 20
+
+          # macOS path/spawn smoke
+          - name: "macOS · Node 24 · pnpm · smoke"
+            os: macos-latest
+            node: "24.15.0"
+            suite: smoke
+            pm: pnpm
+            profile: minimal
+            timeout: 45
+
+          # Windows path/.cmd resolution (npm is the native default)
+          - name: "Windows · Node 24 · npm · smoke"
+            os: windows-latest
+            node: "24.15.0"
+            suite: smoke
+            pm: npm
+            profile: minimal
+            timeout: 45
+
+          # Offline packaging + lifecycle without generated-app install
+          - name: "Ubuntu · Node 24 · offline"
+            os: ubuntu-latest
+            node: "24.15.0"
+            suite: offline
+            pm: pnpm
+            profile: minimal
+            timeout: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
+
+      - name: Enable Yarn (Classic) via Corepack
+        if: matrix.pm == 'yarn'
+        run: corepack prepare yarn@1.22.22 --activate
+
+      - name: Install workspace and build CLIs
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @next-foundation/generator-core run build
+          pnpm --filter create-next-foundation run build
+          pnpm --filter next-foundation-cli run build
+
+      - name: Configure Git identity for create --skip-git=false paths
+        run: |
+          git config --global user.email "ci@example.invalid"
+          git config --global user.name "CI"
+
+      - name: Run packed CLI integration suite
+        run: >
+          node scripts/validate-cli-integration.mjs
+          --suite ${{ matrix.suite }}
+          --pm ${{ matrix.pm }}
+          --profile ${{ matrix.profile }}
