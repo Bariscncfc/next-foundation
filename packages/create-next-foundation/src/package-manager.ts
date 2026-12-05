@@ -1,7 +1,9 @@
+import { isPackageManager as coreIsPackageManager } from "@next-foundation/generator-core";
+
 import { PACKAGE_MANAGERS, type PackageManager } from "./types.js";
 
 export function isPackageManager(value: string): value is PackageManager {
-  return (PACKAGE_MANAGERS as readonly string[]).includes(value);
+  return coreIsPackageManager(value) && (PACKAGE_MANAGERS as readonly string[]).includes(value);
 }
 
 /**

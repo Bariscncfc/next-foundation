@@ -1,6 +1,6 @@
 # CLI Architecture
 
-> **Status:** `create-next-foundation` interactive/non-interactive UX implemented in P19 (typed `GenerationRequest`; filesystem generation, install, and git init land in P20). `next-foundation-cli` remains planned for P21–P22. Both CLIs sit on `@next-foundation/generator-core`.
+> **Status:** `create-next-foundation` end-to-end in P19–P20 (interactive/non-interactive UX, bundled assets, `composeProject` writes, package-manager install, optional `git init`). `next-foundation-cli` remains planned for P21–P22. Both CLIs sit on `@next-foundation/generator-core`.
 
 ## 1. Two-Package CLI Model
 
@@ -109,7 +109,7 @@ npx next-foundation-cli doctor
   - Module files planned for creation
   - `package.json` dependencies and devDependencies to merge
 - Performs **zero** file writes, directory creations, or package manager calls.
-- Outside `--dry-run`, P19 still stops after producing a typed `GenerationRequest` (and confirmation summary); P20 performs writes/install/git.
+- Outside `--dry-run`, the CLI confirms the plan (unless `--yes`), then runs `composeProject` writes, optional package-manager install, and optional `git init`.
 
 ### Error Reporting
 

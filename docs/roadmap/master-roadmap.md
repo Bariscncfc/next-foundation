@@ -270,7 +270,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** `create-next-foundation` scaffolds runnable Next.js apps offline (with `--skip-install` or warm cache) without touching GitHub; cleans up partial directory on install error without ever deleting pre-existing user files.
 - **Expected branch:** `feat/p20-project-generator`
 - **Explicit out-of-scope items:** In-place mutation of existing projects (`next-foundation-cli`).
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `feat/p20-project-generator`. Assets sync into `packages/generator-core/assets` on build/prepack with `.gitignore` → `_gitignore`; runtime restores ignore names and resolves roots from the package (cwd/monorepo-independent). Generation uses existing `composeProject` staging + atomic rename; install failures preserve the published tree and print recovery steps (never delete pre-existing user files; non-empty targets rejected). Verified: create-cli + generator unit/integration tests; packed tarball compose outside the monorepo; minimal (pnpm) and public-web (npm) generated apps build.
 
 ### P21 — Development CLI & Module Installer
 - **Phase identifier:** `P21`

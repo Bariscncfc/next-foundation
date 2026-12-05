@@ -10,9 +10,11 @@ coverage
 # Generated: apps/playground is materialized from templates/base and checked by its own scripts.
 # templates/base and playground-overlay are formatted with the template's Prettier config
 # (Tailwind plugin) through that copy.
+# packages/generator-core/assets is the build/prepack mirror of those sources (ADR-0009).
 apps/playground
 templates/
 modules/*/files/
+packages/generator-core/assets/
 playground-overlay
 
 # Intentionally invalid inputs for the quality-tooling test suites

@@ -2,8 +2,8 @@
 
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
-- **Last Completed Phase:** `P19 — Create CLI & Interactive Setup` *(implemented on `feat/p19-create-cli`; not yet merged)*
-- **Next Scheduled Phase:** `P20 — Project Generator & Installer` *(awaiting explicit user approval)*
+- **Last Completed Phase:** `P20 — Project Generator & Installer` *(implemented on `feat/p20-project-generator`; not yet merged)*
+- **Next Scheduled Phase:** `P21 — Development CLI & Module Installer` *(awaiting explicit user approval)*
 
 ---
 
@@ -15,7 +15,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **M2 — Application Infrastructure** | `v0.2.0` | `P4` – `P9` | Completed (`6 / 6` completed) |
 | **M3 — Production Engineering** | `v0.3.0` | `P10` – `P15` | Completed (`6 / 6` completed; P15 merged via PR #16) |
 | **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | Completed (`3 / 3` completed) |
-| **M5 — CLI Engineering** | `v0.5.0` | `P19` – `P22` | In progress (`1 / 4` completed) |
+| **M5 — CLI Engineering** | `v0.5.0` | `P19` – `P22` | In progress (`2 / 4` completed) |
 | **M6 — Release & Distribution** | `v1.0.0` | `P23` – `P25` | Planned (`0 / 3` completed) |
 
 ---
@@ -43,8 +43,8 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **P16** | Module Architecture | M4 | `feat/p16-module-architecture` | **Completed** (merged, PR #22) | Extracted 17 `modules/*/module.json` packages; generator-core manifests/DAG/staging; minimal base + full compose overlay ([ADR-0026](../adr/0026-p16-composed-playground.md)). Acceptance: minimal compose/typecheck/build; `validate:standalone` 111/111; `validate:docker` health+/en. Storybook/OpenAPI stubs; residual optional cross-imports are explicit P18 bridges in ADR-0026 |
 | **P17** | Project Profiles | M4 | `feat/p17-project-profiles` | **Completed** (merged, PR #23) | Four Zod-validated `profiles/*.json` manifests; `loadProfileCatalog` + `resolveProfile` (include/exclude over P16 `resolveModules`); `storybook`/`openapi` non-selectable; matrix-aligned unit tests in `quality-fixtures/generator-profiles.test.mjs` |
 | **P18** | Template Composition & Validation | M4 | `feat/p18-template-composition` | **Completed** (merged, PR #24) | Canonical `composeProject` in generator-core: deterministic file assembly, package/env/next/proxy/provider synthesis, `next-foundation.json`, collision/dependency validation, P16 residual bridges resolved; `templates/integrations/full` retired; matrix tests for bare/four profiles/full/partials; standalone typecheck/lint/build verified. Branch was `feat/p18-template-composition` per the P18 task instead of the originally planned `test/p18-template-validation`. Storybook/OpenAPI stubs excluded; CLI deferred to P19 |
-| **P19** | Create CLI & Interactive Setup | M5 | `feat/p19-create-cli` | **Completed** (on branch; merge pending) | `create-next-foundation` Commander.js + `@clack/prompts` wizard; non-interactive flags (`--template`, `--features`, `--pm`, `--yes`, `--dry-run`, `--skip-install`, `--skip-git`); TTY/CI detection; exit codes `0/1/2/3/4/130`; typed `GenerationRequest` for P20; `composeProject({ dryRun: true })` plan summary; rejects Storybook/OpenAPI; focused `quality-fixtures/create-cli.test.mjs`. Filesystem generation, install, and git init deferred to P20 |
-| **P20** | Project Generator & Installer | M5 | `feat/p20-project-generator` | Planned | Versioned asset bundling, PM adapters, offline & rollback safety |
+| **P19** | Create CLI & Interactive Setup | M5 | `feat/p19-create-cli` | **Completed** (merged, PR #25) | `create-next-foundation` Commander.js + `@clack/prompts` wizard; non-interactive flags (`--template`, `--features`, `--pm`, `--yes`, `--dry-run`, `--skip-install`, `--skip-git`); TTY/CI detection; exit codes `0/1/2/3/4/130`; typed `GenerationRequest` for P20; `composeProject({ dryRun: true })` plan summary; rejects Storybook/OpenAPI; focused `quality-fixtures/create-cli.test.mjs` |
+| **P20** | Project Generator & Installer | M5 | `feat/p20-project-generator` | **Completed** (on branch; merge pending) | End-to-end `create-next-foundation`: bundled assets in `@next-foundation/generator-core` (`prepack` + `_gitignore`), `composeProject` staging/atomic publish, `PackageManagerAdapter` (pnpm/npm/yarn/bun), `--skip-install` / optional `git init`, install-failure preserves files with recovery instructions, non-empty/path-safety guards; `quality-fixtures/create-cli-generator.test.mjs` (spaces, packed tarball, failure recovery); representative generated apps typecheck/build outside the monorepo |
 | **P21** | Development CLI & Module Installer | M5 | `feat/p21-dev-cli` | Planned | `next-foundation-cli add` with idempotency & user-file protection |
 | **P22** | Code Generators & Doctor | M5 | `feat/p22-code-generators-doctor` | Planned | `generate {feature,component,hook,service}` and `doctor` checks |
 | **P23** | CLI Integration & Compatibility Tests | M6 | `test/p23-cli-integration-tests` | Planned | Cross-OS (Linux/macOS/Windows) & multi-PM tarball test matrix |

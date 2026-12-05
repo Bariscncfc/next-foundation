@@ -1,5 +1,5 @@
 /**
- * Public library surface for create-next-foundation (tests + P20 handoff).
+ * Public library surface for create-next-foundation (tests + programmatic use).
  * The user-facing binary remains `dist/cli.js`.
  */
 
@@ -11,6 +11,8 @@ export {
   parseFeaturesList,
   selectableAddonModuleIds,
 } from "./features.js";
+export { formatNextSteps, generateProject, type GenerateProjectResult } from "./generate.js";
+export { initGitRepository } from "./git.js";
 export { canUseInteractivePrompts } from "./interactive.js";
 export { detectPackageManager, isPackageManager } from "./package-manager.js";
 export { type ParseArgsResult, parseCreateArgs } from "./parse-args.js";

@@ -25,7 +25,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0006](./0006-server-and-client-state-separation.md) | Server State and Client State Separation | Accepted |
 | [ADR-0007](./0007-backend-independent-authentication.md) | Backend-Independent Authentication | Accepted (Verified in P8; see ADR-0018) |
 | [ADR-0008](./0008-cli-and-generator-separation.md) | CLI and Generator Separation | Accepted |
-| [ADR-0009](./0009-template-versioning-and-distribution.md) | Template Versioning and Distribution | Accepted (Bundling Mechanics Pending Validation in P19/P20) |
+| [ADR-0009](./0009-template-versioning-and-distribution.md) | Template Versioning and Distribution | Accepted (Bundling Mechanics Validated in P20) |
 | [ADR-0010](./0010-github-flow-and-release-strategy.md) | GitHub Flow and Release Strategy | Accepted (npm Scope Ownership Pending Verification Before P25) |
 | [ADR-0011](./0011-workspace-toolchain-baseline.md) | Workspace Toolchain Baseline (Node.js, pnpm, TypeScript, tsup) | Accepted |
 | [ADR-0012](./0012-generated-playground-from-base-template.md) | Generated Playground Derived from the Canonical Base Template | Accepted (Verified in P2) |

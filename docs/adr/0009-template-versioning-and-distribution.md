@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Bundling Mechanics Pending Validation in P19/P20)
+Accepted (Bundling Mechanics Validated in P20)
 
 ## Context
 
@@ -21,7 +21,7 @@ Distribute **explicitly versioned template, profile, module, and schematic asset
 - Package `templates/base`, `profiles/`, `modules/`, and `generators/` directly into the published `@next-foundation/generator-core` npm tarball during the `prepack` build pipeline (handling `.gitignore` → `_gitignore` file-renaming so `npm pack` never strips template `.gitignore` files).
 - Lock `create-next-foundation`, `next-foundation-cli`, and `@next-foundation/generator-core` to exact matching versions per release via Changesets fixed groups.
 - Record `foundationVersion` and per-module versions inside the generated project's `next-foundation.json` so `next-foundation-cli` can detect version skew and warn clearly if an incompatible CLI version is invoked.
-- Exact `npm pack` tarball size and asset-copy mechanics will be verified in **P19–P20**.
+- Exact `npm pack` tarball size and asset-copy mechanics were verified in **P20** (`scripts/bundle-generator-assets.mjs`, `packages/generator-core/assets`, packed-tarball tests).
 
 ## Alternatives Considered
 

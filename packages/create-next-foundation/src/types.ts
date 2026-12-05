@@ -4,16 +4,16 @@ export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
-/** Absolute asset roots used until P20 bundles versioned templates into the package. */
+/** Absolute bundled asset roots resolved from `@next-foundation/generator-core`. */
 export type AssetRoots = {
-  repoRoot: string;
+  packageRoot: string;
   modulesRoot: string;
   profilesRoot: string;
   baseRoot: string;
 };
 
 /**
- * Fully resolved greenfield creation plan handed to P20 for filesystem generation,
+ * Fully resolved greenfield creation plan used for filesystem generation,
  * dependency installation, and optional git initialization.
  */
 export type GenerationRequest = {

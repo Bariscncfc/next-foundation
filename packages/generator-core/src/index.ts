@@ -4,10 +4,12 @@
  * P16: manifest validation, dependency catalog, DAG resolution, thin file staging.
  * P17: declarative project profiles and profile-plus-override resolution.
  * P18: deterministic template composition, config merging, and validation.
+ * P20: bundled assets, package-manager adapters.
  */
 
 export const GENERATOR_CORE_PACKAGE_NAME = "@next-foundation/generator-core";
 
+export { type BundledAssetRoots, resolveBundledAssetRoots } from "./assets.js";
 export {
   composeProject,
   type ComposeProjectInput,
@@ -50,6 +52,18 @@ export {
   safeParseModuleManifest,
 } from "./manifest.js";
 export { type EnvMergeResult, mergeEnvFromModules } from "./merge-env.js";
+export {
+  getPackageManagerAdapter,
+  installDependencies,
+  isPackageManager,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+  type PackageManagerAdapter,
+  runPackageManager,
+  type RunPackageManagerInput,
+  type RunPackageManagerResult,
+} from "./package-manager.js";
+export { restorePackedGitignoreNames } from "./packed-gitignore.js";
 export { toPosixProjectPath } from "./path-safety.js";
 export { assertSafeProjectPath } from "./path-safety.js";
 export {
