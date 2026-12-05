@@ -25,6 +25,7 @@ export {
   type FoundationFileRecord,
   type NextFoundationJson,
   sha256Hex,
+  stringifyNextFoundationJson,
 } from "./emit-foundation-json.js";
 export {
   assertCatalogReferences,

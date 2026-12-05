@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { buildNextFoundationJson } from "./emit-foundation-json.js";
+import { buildNextFoundationJson, stringifyNextFoundationJson } from "./emit-foundation-json.js";
 import type { LoadedModuleCatalog } from "./load-catalog.js";
 import type { LoadedProfileCatalog } from "./load-profiles.js";
 import type { ModuleManifest } from "./manifest.js";
@@ -429,10 +429,14 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
       createdAt: input.createdAt,
     });
     // Recompute hash list excluding next-foundation.json itself for stability, then write.
-    writeJson(path.join(staging, "next-foundation.json"), {
-      ...foundation,
-      files: foundation.files.filter((file) => file.path !== "next-foundation.json"),
-    });
+    writeFileSync(
+      path.join(staging, "next-foundation.json"),
+      stringifyNextFoundationJson({
+        ...foundation,
+        files: foundation.files.filter((file) => file.path !== "next-foundation.json"),
+      }),
+      "utf8",
+    );
 
     // Ensure no path escapes (defense in depth after staging).
     for (const relative of stagedFiles) {

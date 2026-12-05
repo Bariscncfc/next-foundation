@@ -46,24 +46,49 @@ function needsSentryHelper(vars: readonly ModuleEnvVar[]): boolean {
 }
 
 function fieldLine(envVar: ModuleEnvVar): string {
-  // Prefer curated expressions for validators that need shared helpers in the generated file.
+  // Prefer curated, Prettier-stable expressions for validators that need shared helpers.
   if (envVar.key === "AUTH_TRUSTED_ORIGINS") {
-    return `  ${envVar.key}: z.string().refine(isOriginList, { error: "Must be a comma-separated list of http(s) origins without paths or credentials" }).optional(),`;
+    return `  ${envVar.key}: z
+    .string()
+    .refine(isOriginList, {
+      error: "Must be a comma-separated list of http(s) origins without paths or credentials",
+    })
+    .optional(),`;
   }
   if (envVar.key === "NEXT_PUBLIC_APP_URL") {
-    return `  ${envVar.key}: z.string().refine(isOrigin, { error: "Must be an http(s) origin without a path, for example https://example.com" }).optional(),`;
+    return `  ${envVar.key}: z
+    .string()
+    .refine(isOrigin, {
+      error: "Must be an http(s) origin without a path, for example https://example.com",
+    })
+    .optional(),`;
   }
   if (envVar.key === "NEXT_PUBLIC_API_BASE_URL") {
-    return `  ${envVar.key}: z.string().refine(isApiBaseUrl, { error: "Must be an absolute http(s) URL or a root-relative path such as /api" }).optional(),`;
+    return `  ${envVar.key}: z
+    .string()
+    .refine(isApiBaseUrl, {
+      error: "Must be an absolute http(s) URL or a root-relative path such as /api",
+    })
+    .optional(),`;
   }
   if (envVar.key === "NEXT_PUBLIC_WEB_VITALS_ENDPOINT") {
-    return `  ${envVar.key}: z.string().refine(isVitalsEndpoint, { error: "Must be a root-relative path or an absolute https URL without credentials" }).optional(),`;
+    return `  ${envVar.key}: z
+    .string()
+    .refine(isVitalsEndpoint, {
+      error: "Must be a root-relative path or an absolute https URL without credentials",
+    })
+    .optional(),`;
   }
   if (envVar.key === "SENTRY_DSN") {
-    return `  ${envVar.key}: z.string().refine(isSentryDsn, { error: "Must be an https Sentry DSN URL" }).optional(),`;
+    return `  ${envVar.key}: z
+    .string()
+    .refine(isSentryDsn, { error: "Must be an https Sentry DSN URL" })
+    .optional(),`;
   }
   if (envVar.key === "API_BASE_URL" || envVar.key === "AUTH_API_BASE_URL") {
-    return `  ${envVar.key}: z.url({ protocol: /^https?$/, error: "Must be an absolute http(s) URL" }).optional(),`;
+    return `  ${envVar.key}: z
+    .url({ protocol: /^https?$/, error: "Must be an absolute http(s) URL" })
+    .optional(),`;
   }
   return `  ${envVar.key}: ${envVar.zodExpression},`;
 }

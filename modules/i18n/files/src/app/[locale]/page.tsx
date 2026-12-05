@@ -50,7 +50,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
           {capabilities.map((capability) => (
             <li key={capability} className="flex">
               <article className="w-full rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm">
-                <h3 className="font-semibold leading-none tracking-tight">
+                <h3 className="leading-none font-semibold tracking-tight">
                   {t(`capabilities.${capability}.title`)}
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">

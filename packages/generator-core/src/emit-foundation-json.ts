@@ -40,3 +40,16 @@ export function buildNextFoundationJson(input: {
     files,
   };
 }
+
+/**
+ * Serialize `next-foundation.json` with Prettier-compatible layout: 2-space indent and short
+ * string-only arrays collapsed onto one line (matches `prettier --write` for this file).
+ */
+export function stringifyNextFoundationJson(value: NextFoundationJson): string {
+  const text = JSON.stringify(value, null, 2).replace(/\[(?:\n\s*"[^"\n]*",?\s*)+\]/g, (match) => {
+    const items = [...match.matchAll(/"((?:\\.|[^"\\])*)"/g)].map((entry) => `"${entry[1]}"`);
+    const collapsed = `[${items.join(", ")}]`;
+    return collapsed.length <= 100 ? collapsed : match;
+  });
+  return `${text}\n`;
+}
