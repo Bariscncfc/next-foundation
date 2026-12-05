@@ -86,6 +86,8 @@ out
 
 # Bundled into @next-foundation/generator-core at build/prepack (ADR-0009)
 /packages/generator-core/assets/
+/packages/generator-core/.assets-staging-*/
+/packages/generator-core/.assets-backup-*/
 
 # Nuxt.js build / generate output
 .nuxt

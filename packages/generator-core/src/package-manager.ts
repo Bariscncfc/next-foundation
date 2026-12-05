@@ -89,10 +89,31 @@ export type RunPackageManagerInput = {
 };
 
 /**
+ * Resolve package-manager spawn argv.
+ *
+ * On Windows, Node refuses to spawn `.cmd`/`.bat` without a shell (CVE-2024-27980 →
+ * `EINVAL`). Prefer `cmd.exe /d /s /c <manager> …` over `shell: true` to avoid DEP0190
+ * on Node 24+. Arguments must stay program-authored (no unsanitized user shell text).
+ */
+export function resolvePackageManagerSpawn(
+  manager: PackageManager,
+  args: readonly string[] = [],
+  platform: NodeJS.Platform = process.platform,
+): { command: string; args: string[] } {
+  if (platform === "win32") {
+    return {
+      command: process.env.ComSpec || "cmd.exe",
+      args: ["/d", "/s", "/c", manager, ...args],
+    };
+  }
+  return { command: manager, args: [...args] };
+}
+
+/**
  * Spawn a package manager with an argv array (never a shell string) to avoid injection.
  */
 export function runPackageManager(input: RunPackageManagerInput): Promise<RunPackageManagerResult> {
-  const command = resolveBinaryName(input.manager);
+  const invocation = resolvePackageManagerSpawn(input.manager, input.args);
   const options: SpawnOptions = {
     cwd: input.cwd,
     env: input.env ?? process.env,
@@ -109,7 +130,7 @@ export function runPackageManager(input: RunPackageManagerInput): Promise<RunPac
       return;
     }
 
-    const child = spawn(command, [...input.args], options);
+    const child = spawn(invocation.command, invocation.args, options);
     let stdout = "";
     let stderr = "";
 
@@ -168,11 +189,4 @@ export async function installDependencies(input: {
     signal: input.signal,
     inheritStdio: input.inheritStdio,
   });
-}
-
-function resolveBinaryName(manager: PackageManager): string {
-  if (process.platform === "win32") {
-    return `${manager}.cmd`;
-  }
-  return manager;
 }

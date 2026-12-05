@@ -2,8 +2,8 @@
 
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
-- **Last Completed Phase:** `P22 — Code Generators & Doctor` *(implemented on `feat/p22-code-generators`; not yet merged)*
-- **Next Scheduled Phase:** `P23 — CLI Integration & Compatibility Tests` *(awaiting explicit user approval)*
+- **Last Completed Phase:** `P23 — CLI Integration & Compatibility Tests` *(implemented on `test/p23-cli-integration`; not yet merged)*
+- **Next Scheduled Phase:** `P24 — Documentation & Production Audit` *(awaiting explicit user approval)*
 
 ---
 
@@ -16,7 +16,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **M3 — Production Engineering** | `v0.3.0` | `P10` – `P15` | Completed (`6 / 6` completed; P15 merged via PR #16) |
 | **M4 — Modular Template System** | `v0.4.0` | `P16` – `P18` | Completed (`3 / 3` completed) |
 | **M5 — CLI Engineering** | `v0.5.0` | `P19` – `P22` | Completed (`4 / 4` completed) |
-| **M6 — Release & Distribution** | `v1.0.0` | `P23` – `P25` | Planned (`0 / 3` completed) |
+| **M6 — Release & Distribution** | `v1.0.0` | `P23` – `P25` | In progress (`1 / 3` completed on branch) |
 
 ---
 
@@ -46,7 +46,7 @@ Single source of truth for execution progress across the [Master Roadmap](./mast
 | **P19** | Create CLI & Interactive Setup | M5 | `feat/p19-create-cli` | **Completed** (merged, PR #25) | `create-next-foundation` Commander.js + `@clack/prompts` wizard; non-interactive flags (`--template`, `--features`, `--pm`, `--yes`, `--dry-run`, `--skip-install`, `--skip-git`); TTY/CI detection; exit codes `0/1/2/3/4/130`; typed `GenerationRequest` for P20; `composeProject({ dryRun: true })` plan summary; rejects Storybook/OpenAPI; focused `quality-fixtures/create-cli.test.mjs` |
 | **P20** | Project Generator & Installer | M5 | `feat/p20-project-generator` | **Completed** (merged, PR #26) | End-to-end `create-next-foundation`: bundled assets in `@next-foundation/generator-core` (`prepack` + `_gitignore`), `composeProject` staging/atomic publish, `PackageManagerAdapter` (pnpm/npm/yarn/bun), `--skip-install` / optional `git init`, install-failure preserves files with recovery instructions, non-empty/path-safety guards; `quality-fixtures/create-cli-generator.test.mjs` (spaces, packed tarball, failure recovery); representative generated apps typecheck/build outside the monorepo |
 | **P21** | Development CLI & Module Installer | M5 | `feat/p21-dev-cli` | **Completed** (merged, PR #27) | `next-foundation-cli` `add`/`list`: project detection + `next-foundation.json` validation, transitive module resolution, dry-run/confirm, managed-file SHA protection, snapshot rollback, PM detection/install; generator-core `planModuleAdd`/`applyModuleAdd`; Storybook/OpenAPI rejected; `quality-fixtures/dev-cli.test.mjs` + `generator-add-modules.test.mjs` (idempotency, modified files, conflicts, dry-run, rollback, packed CLI) |
-| **P22** | Code Generators & Doctor | M5 | `feat/p22-code-generators-doctor` | **Completed** (on branch; merge pending) | `generate` schematics (`feature`,`component`,`hook`,`service`,`store`,`schema`,`query`,`page`) + read-only `doctor` (`--json`); module-aware templates; naming/path/collision safety; generator-core `planGenerate`/`applyGenerate`/`runDoctor`; `quality-fixtures/generator-codegen.test.mjs`, `generator-doctor.test.mjs`, extended `dev-cli.test.mjs` (packed CLI). Branch was `feat/p22-code-generators` per the P22 task |
-| **P23** | CLI Integration & Compatibility Tests | M6 | `test/p23-cli-integration-tests` | Planned | Cross-OS (Linux/macOS/Windows) & multi-PM tarball test matrix |
+| **P22** | Code Generators & Doctor | M5 | `feat/p22-code-generators-doctor` | **Completed** (merged, PR #28) | `generate` schematics (`feature`,`component`,`hook`,`service`,`store`,`schema`,`query`,`page`) + read-only `doctor` (`--json`); module-aware templates; naming/path/collision safety; generator-core `planGenerate`/`applyGenerate`/`runDoctor`; `quality-fixtures/generator-codegen.test.mjs`, `generator-doctor.test.mjs`, extended `dev-cli.test.mjs` (packed CLI). Branch was `feat/p22-code-generators` per the P22 task |
+| **P23** | CLI Integration & Compatibility Tests | M6 | `test/p23-cli-integration-tests` | **Completed** (on branch) | Packed-tarball E2E harness (`scripts/validate-cli-integration.mjs`, `quality-fixtures/cli-integration.test.mjs`); create/add/generate/doctor lifecycle; Node 24/26, pnpm/npm/yarn, Linux/macOS/Windows risk matrix (`.github/workflows/cli-compatibility.yml`); profile dry-runs; cancel/conflict/idempotency/security regressions; generated-app lint/typecheck/build/smoke. Branch was `test/p23-cli-integration` per the P23 task. Guide: [cli-compatibility.md](../guides/cli-compatibility.md) |
 | **P24** | Documentation & Production Audit | M6 | `docs/p24-docs-production-audit` | Planned | Final user docs, ADR updates, license/security/tarball audit |
 | **P25** | NPM Publishing & Automated Releases | M6 | `chore/p25-npm-publishing-releases` | Planned | Verify npm scope ownership, Changesets CI release & provenance |

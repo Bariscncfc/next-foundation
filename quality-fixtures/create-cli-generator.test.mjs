@@ -15,6 +15,7 @@ import {
 import {
   getPackageManagerAdapter,
   resolveBundledAssetRoots,
+  resolvePackageManagerSpawn,
 } from "../packages/generator-core/dist/index.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -212,6 +213,15 @@ test("package manager adapters never use shell strings", () => {
     assert.ok(args.every((part) => typeof part === "string"));
     assert.ok(!args.some((part) => part.includes(";") || part.includes("|")));
   }
+});
+
+test("package manager Windows spawn uses cmd.exe /d /s /c (CVE-2024-27980)", () => {
+  const win = resolvePackageManagerSpawn("npm", ["install"], "win32");
+  assert.match(win.command, /cmd\.exe$/i);
+  assert.deepEqual(win.args, ["/d", "/s", "/c", "npm", "install"]);
+  const unix = resolvePackageManagerSpawn("pnpm", ["install"], "linux");
+  assert.equal(unix.command, "pnpm");
+  assert.deepEqual(unix.args, ["install"]);
 });
 
 test("packed generator-core tarball includes assets and runs outside monorepo", async () => {

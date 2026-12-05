@@ -50,6 +50,6 @@ Architecture, security, and quality details are **not** duplicated here—follow
 | Metadata / SEO (`P10`+) | `docs/guides/seo.md` |
 | Unit / MSW / Playwright (`P3`+) | `docs/guides/testing-strategy.md` |
 | Modules / profiles (`P16`–`P18`) | `docs/architecture/module-system.md`, `docs/architecture/project-profiles.md` |
-| CLI / generators (`P19`–`P23`) | `docs/architecture/cli-architecture.md` |
+| CLI / generators (`P19`–`P23`) | `docs/architecture/cli-architecture.md`, `docs/guides/cli-compatibility.md` (P23) |
 | Branches / PRs / Changesets (`P25`) | `docs/guides/git-workflow.md`, `docs/guides/release-strategy.md` |
 | Historical decisions | `docs/adr/README.md` → relevant ADR only |

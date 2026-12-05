@@ -34,6 +34,8 @@
     "test:generator": "pnpm --filter @next-foundation/generator-core run build && node --test \"quality-fixtures/generator-*.test.mjs\"",
     "test:create-cli": "pnpm --filter @next-foundation/generator-core run build && pnpm --filter create-next-foundation run test",
     "test:dev-cli": "pnpm --filter @next-foundation/generator-core run build && pnpm --filter next-foundation-cli run test",
+    "test:cli-integration": "pnpm --filter @next-foundation/generator-core run build && pnpm --filter create-next-foundation run build && pnpm --filter next-foundation-cli run build && node --test \"quality-fixtures/cli-integration.test.mjs\"",
+    "validate:cli-integration": "node scripts/validate-cli-integration.mjs",
     "test": "pnpm --filter @next-foundation/playground --fail-if-no-match run test",
     "test:coverage": "pnpm --filter @next-foundation/playground --fail-if-no-match run test:coverage",
     "test:e2e": "pnpm --filter @next-foundation/playground --fail-if-no-match run test:e2e",

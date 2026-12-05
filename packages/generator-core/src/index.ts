@@ -109,6 +109,7 @@ export {
   PACKAGE_MANAGERS,
   type PackageManager,
   type PackageManagerAdapter,
+  resolvePackageManagerSpawn,
   runPackageManager,
   type RunPackageManagerInput,
   type RunPackageManagerResult,
