@@ -23,8 +23,9 @@ const clis = [
   {
     name: "next-foundation-cli",
     directory: "packages/next-foundation-cli",
-    helpPattern: /^next-foundation-cli\n[\s\S]*Usage:/,
-    unknownPattern: /unknown option or command "--unknown"/,
+    // Commander help does not use the stub "Name\n\nUsage:" layout.
+    helpPattern: /Usage: next-foundation-cli/,
+    unknownPattern: /unknown option/i,
   },
 ];
 

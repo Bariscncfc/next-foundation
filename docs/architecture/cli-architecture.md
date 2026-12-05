@@ -1,6 +1,6 @@
 # CLI Architecture
 
-> **Status:** `create-next-foundation` end-to-end in P19–P20 (interactive/non-interactive UX, bundled assets, `composeProject` writes, package-manager install, optional `git init`). `next-foundation-cli` remains planned for P21–P22. Both CLIs sit on `@next-foundation/generator-core`.
+> **Status:** `create-next-foundation` end-to-end in P19–P20. `next-foundation-cli add` / `list` delivered in P21 (idempotent module install with managed-file protection and rollback). `generate` / `doctor` remain P22. Both CLIs sit on `@next-foundation/generator-core`.
 
 ## 1. Two-Package CLI Model
 
@@ -152,18 +152,14 @@ Generated projects contain a small, human-readable manifest at the repository ro
 
 ```json
 {
-  "$schema": "https://unpkg.com/@next-foundation/generator-core@0.5.0/schema/project.json",
-  "foundationVersion": "0.5.0",
+  "version": "0.5.0",
   "profile": "saas",
   "packageManager": "pnpm",
-  "installedModules": {
-    "ui": { "version": "0.5.0" },
-    "theme": { "version": "0.5.0" },
-    "auth": { "version": "0.5.0" }
-  },
-  "managedFiles": {
-    "src/providers/app-providers.tsx": "sha256:..."
-  }
+  "modules": ["auth", "theme", "ui"],
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "files": [
+    { "path": "src/providers/app-providers.tsx", "sha256": "…" }
+  ]
 }
 ```
 

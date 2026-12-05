@@ -142,6 +142,15 @@ export function runPackageManager(input: RunPackageManagerInput): Promise<RunPac
   });
 }
 
+export type InstallDependencies = (input: {
+  manager: PackageManager;
+  cwd: string;
+  offline?: boolean;
+  env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
+  inheritStdio?: boolean;
+}) => Promise<RunPackageManagerResult>;
+
 export async function installDependencies(input: {
   manager: PackageManager;
   cwd: string;

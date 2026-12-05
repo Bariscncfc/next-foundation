@@ -21,7 +21,7 @@ Residual optional cross-imports from P16 are resolved with conditional `has:<mod
 Copying the full application into a second template would duplicate module sources. Keeping a hand-maintained full overlay drifted from subset compositions.
 
 ## Consequences
-Fresh checkouts install with the frozen lockfile, build generator-core, materialize the playground, and reinstall to link playground dependencies. Neither generated apps nor the playground depend on generator-core at runtime. Day-2 CLI installers (P19–P21) reuse `composeProject` / staging primitives.
+Fresh checkouts install with the frozen lockfile, build generator-core, materialize the playground, and reinstall to link playground dependencies. Neither generated apps nor the playground depend on generator-core at runtime. Day-2 `next-foundation-cli add` (P21) reuses composition synthesis plus `planModuleAdd` / `applyModuleAdd` over the same staging primitives.
 
 ## P18 residual optional cross-imports — resolved
 
