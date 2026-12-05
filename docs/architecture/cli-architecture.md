@@ -1,6 +1,6 @@
 # CLI Architecture
 
-> **Status:** Planned public CLI specification (Phase P0). CLI packages (`create-next-foundation` and `next-foundation-cli`) will be implemented in Milestone 5 (P19–P22) on top of `@next-foundation/generator-core`.
+> **Status:** `create-next-foundation` interactive/non-interactive UX implemented in P19 (typed `GenerationRequest`; filesystem generation, install, and git init land in P20). `next-foundation-cli` remains planned for P21–P22. Both CLIs sit on `@next-foundation/generator-core`.
 
 ## 1. Two-Package CLI Model
 
@@ -32,7 +32,7 @@ npx create-next-foundation my-project --template enterprise --pm pnpm
 npx create-next-foundation my-project --template minimal --features auth,i18n,query,docker
 ```
 
-#### Planned Options (`create-next-foundation`)
+#### Options (`create-next-foundation`) — P19
 
 | Flag | Alias | Description | Default |
 | :--- | :--- | :--- | :--- |
@@ -103,13 +103,13 @@ npx next-foundation-cli doctor
 
 ### Dry-Run Behavior (`--dry-run`)
 
-- Runs full manifest discovery, DAG dependency resolution, compatibility checks, and target collision checks against the real filesystem **read-only**.
+- Runs full manifest discovery, DAG dependency resolution, compatibility checks, and target collision checks against the real filesystem **read-only** (P19 uses `composeProject({ dryRun: true })`).
 - Outputs a categorized summary:
   - Modules to be installed (explicit + transitive `requires`)
-  - Files to create (`+`), update (`~`), or conflicting (`!`)
-  - `package.json` dependencies, devDependencies, and scripts to merge
-  - Environment variables to register
+  - Module files planned for creation
+  - `package.json` dependencies and devDependencies to merge
 - Performs **zero** file writes, directory creations, or package manager calls.
+- Outside `--dry-run`, P19 still stops after producing a typed `GenerationRequest` (and confirmation summary); P20 performs writes/install/git.
 
 ### Error Reporting
 

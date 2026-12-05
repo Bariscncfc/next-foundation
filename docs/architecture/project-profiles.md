@@ -1,6 +1,6 @@
 # Project Profiles
 
-> **Status:** P17–P18 implemented — Zod-validated manifests in `profiles/{minimal,enterprise,saas,public-web}.json`, catalog loading, `resolveProfile`, and `composeProject` live in `@next-foundation/generator-core`. Unfinished `storybook` and `openapi` stubs are non-selectable. CLI prompts remain P19.
+> **Status:** P17–P19 implemented — Zod-validated manifests in `profiles/{minimal,enterprise,saas,public-web}.json`, catalog loading, `resolveProfile`, and `composeProject` live in `@next-foundation/generator-core`. Unfinished `storybook` and `openapi` stubs are non-selectable. `create-next-foundation` exposes profile selection via `--template` / interactive prompts (P19); filesystem generation remains P20.
 
 ## 1. Design Philosophy
 

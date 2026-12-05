@@ -41,6 +41,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @next-foundation/generator-core build
+          pnpm --filter create-next-foundation build
 
       - name: Materialize all modules for the playground
         run: node scripts/materialize-playground.mjs

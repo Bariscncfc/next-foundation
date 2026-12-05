@@ -2,10 +2,19 @@
   "name": "create-next-foundation",
   "version": "0.0.0",
   "private": true,
-  "description": "Next Foundation project scaffolder (foundation stub; project generation is not implemented yet).",
+  "description": "Interactive and non-interactive Next Foundation project scaffolder (generation writes land in P20).",
   "type": "module",
   "bin": {
     "create-next-foundation": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
@@ -16,7 +25,13 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test \"../../quality-fixtures/create-cli*.test.mjs\"",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@next-foundation/generator-core": "workspace:*",
+    "commander": "^14.0.3"
   },
   "devDependencies": {
     "@next-foundation/config": "workspace:*",
