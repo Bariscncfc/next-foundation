@@ -6,7 +6,9 @@ import {
 
 import { runAddCommand } from "./add.js";
 import { resolveAssetRoots } from "./assets.js";
+import { runDoctorCommand } from "./doctor.js";
 import { CliError, EXIT, type ExitCode } from "./exit-codes.js";
+import { runGenerateCommand } from "./generate.js";
 import { parseDevCliArgs } from "./parse-args.js";
 import { formatListSummary } from "./plan.js";
 import { resolveProjectManifest } from "./project.js";
@@ -40,10 +42,6 @@ export async function runDevCli(
       stdout.write(parsed.output);
       return { exitCode: EXIT.SUCCESS };
     }
-    if (parsed.kind === "deferred") {
-      stderr.write(`${parsed.message}\n`);
-      return { exitCode: EXIT.VALIDATION };
-    }
     if (parsed.kind === "list") {
       const manifest = resolveProjectManifest(parsed.flags.cwd);
       const assets = resolveAssetRoots();
@@ -57,6 +55,14 @@ export async function runDevCli(
         })}\n`,
       );
       return { exitCode: EXIT.SUCCESS };
+    }
+    if (parsed.kind === "generate") {
+      const generate = runGenerateCommand(parsed.flags, io);
+      return { exitCode: generate.exitCode };
+    }
+    if (parsed.kind === "doctor") {
+      const doctor = runDoctorCommand(parsed.flags, io);
+      return { exitCode: doctor.exitCode };
     }
 
     const add = await runAddCommand(parsed.flags, io);
