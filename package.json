@@ -60,6 +60,8 @@
     "playground:materialize": "node scripts/materialize-playground.mjs",
     "clean": "pnpm -r run clean",
     "changeset": "changeset",
+    "validate:release": "node scripts/validate-release-packaging.mjs",
+    "smoke:published": "node scripts/smoke-published-cli.mjs",
     "prepare": "node scripts/prepare-hooks.mjs"
   },
   "devDependencies": {

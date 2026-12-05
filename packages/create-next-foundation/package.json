@@ -1,7 +1,6 @@
 {
   "name": "create-next-foundation",
   "version": "0.0.0",
-  "private": true,
   "description": "Interactive and non-interactive Next Foundation project scaffolder.",
   "license": "MIT",
   "type": "module",
@@ -18,8 +17,14 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "README.md"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Bariscncfc/next-foundation.git",

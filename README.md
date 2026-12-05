@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Status:** P24 documentation and production audit complete on `docs/p24-production-audit`. CLI surface through P23 is verified from packed tarballs. Packages remain `private` at `0.0.0` until **P25** publishes `v1.0.0`.
+> **Status:** P25 release pipeline is configured on `chore/p25-npm-release` (Trusted Publishing + Changesets). Packages are publishable at `0.0.0` until the approved **Version Packages** cut to `v1.0.0`. No registry publish has occurred yet.
 
 **Next Foundation** is a modular Next.js ecosystem: a canonical App Router base template, composable modules, curated profiles, and day-2 CLIs. Every generated app is a **standard, independently maintainable Next.js application** with **zero runtime dependency** on Next Foundation packages.
 
@@ -11,13 +11,13 @@
 Requires **Node.js `>=24.11.0`** (verified 24.15 / 26.x) and a package manager (`pnpm` recommended; `npm`, `yarn`, and `bun` are supported adapters).
 
 ```bash
-# After P25 publish (not available yet):
+# After the approved v1.0.0 publish:
 npx create-next-foundation@latest my-app
 cd my-app
 pnpm dev
 ```
 
-Until publish, use the monorepo CLIs after `pnpm install` and `pnpm build`:
+Until the first npm release, use the monorepo CLIs after `pnpm install` and `pnpm build`:
 
 ```bash
 node packages/create-next-foundation/dist/cli.js my-app --template minimal --pm pnpm

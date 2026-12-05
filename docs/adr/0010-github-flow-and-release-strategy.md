@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (npm Scope Ownership Pending Verification Before P25)
+Accepted (Release automation configured in P25; npm org / Trusted Publisher binding still required before first publish — see [ADR-0028](./0028-npm-trusted-publishing.md))
 
 ## Context
 
@@ -17,7 +17,7 @@ Adopt **GitHub Flow** paired with **Conventional Commits**, **Squash Merges**, *
 - All changes merge into `main` via Pull Requests using **Squash Merge** with Conventional Commit titles; merged branches are deleted immediately.
 - Required automated CI checks gate merges without requiring a second human approver in solo-maintainer operation.
 - Releases follow SemVer (`v0.1.0` through `v1.0.0`) orchestrated by Changesets (`Version Packages` PR → automated npm publish + GitHub Release).
-- Ownership and availability of npm package names (`create-next-foundation`, `next-foundation-cli`, `@next-foundation/*`) remain provisional until verified prior to **Phase P25**.
+- Ownership and availability of npm package names (`create-next-foundation`, `next-foundation-cli`, `@next-foundation/*`) were probed in **P25** (names available; `@next-foundation` org must still be created). Publishing uses Trusted Publishing per [ADR-0028](./0028-npm-trusted-publishing.md).
 
 ## Alternatives Considered
 

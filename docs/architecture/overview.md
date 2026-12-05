@@ -1,6 +1,6 @@
 # Architecture Overview
 
-> **Status:** Implemented through P23; P24 production/docs audit. CLIs and modules ship in-repo; public npm publish is P25. Core independence guarantee below remains normative.
+> **Status:** Implemented through P25 release automation. CLIs and modules ship in-repo; public `v1.0.0` registry cut awaits maintainer npm/GitHub setup and approval. Core independence guarantee below remains normative.
 
 ## 1. Vision & Purpose
 
@@ -42,7 +42,7 @@ Generated applications **must remain standard, idiomatic, independently maintain
 | Generator Engine | `packages/generator-core` | `@next-foundation/generator-core` | Manifests, composition, bundled assets, PM adapters |
 | Shared Config | `packages/shared-config` | `@next-foundation/config` | Internal TypeScript, ESLint, and Prettier presets (not used by generated apps) |
 
-> **Package Naming Note:** Names remain provisional until npm scope/ownership verification in P25 ([Release Strategy](../guides/release-strategy.md), [P24 checklist](../audits/p24-release-readiness.md)). User CLI docs: [CLI Reference](../guides/cli-reference.md).
+> **Package Naming Note:** Public names are `create-next-foundation`, `next-foundation-cli`, and `@next-foundation/generator-core` ([Release Strategy](../guides/release-strategy.md), [ADR-0028](../adr/0028-npm-trusted-publishing.md)). The `@next-foundation` npm org must still be created before the first scoped publish. User CLI docs: [CLI Reference](../guides/cli-reference.md).
 
 ---
 

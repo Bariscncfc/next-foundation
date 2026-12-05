@@ -334,4 +334,5 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** `pnpm changeset status` and `pnpm -r publish --dry-run` succeed cleanly; CI release pipeline is ready for maintainer-approved `v1.0.0` cut.
 - **Expected branch:** `chore/p25-npm-publishing-releases`
 - **Explicit out-of-scope items:** Unapproved automatic publishing without maintainer merge of the release PR.
-- **Status:** Planned
+- **Status:** Completed (on `chore/p25-npm-release`; merge and first registry publish pending)
+- **Delivery notes:** Implemented on `chore/p25-npm-release` (task branch name). Registry probes: unscoped CLIs and `@next-foundation/generator-core` available (404); `@next-foundation` org missing (**blocker**). Cleared `private` on three packages with `publishConfig.access/provenance`; kept `@next-foundation/config` private + Changesets-ignored. Release workflow uses changesets/action v2 select-mode/version/pack/publish with OIDC and Environment `npm-publish`. Docs: [release-strategy](../guides/release-strategy.md), [ADR-0028](../adr/0028-npm-trusted-publishing.md), [v1.0.0 draft notes](../releases/v1.0.0-draft.md), [p25 checklist](../audits/p25-release-pipeline.md). Validation via `pnpm validate:release` (no publish).
