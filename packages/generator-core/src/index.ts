@@ -5,10 +5,23 @@
  * P17: declarative project profiles and profile-plus-override resolution.
  * P18: deterministic template composition, config merging, and validation.
  * P20: bundled assets, package-manager adapters.
+ * P21: incremental module add with managed-file protection and rollback.
  */
 
 export const GENERATOR_CORE_PACKAGE_NAME = "@next-foundation/generator-core";
 
+export {
+  applyModuleAdd,
+  type ApplyModuleAddInput,
+  type ApplyModuleAddResult,
+  type FileConflict,
+  listAvailableModules,
+  ModuleAddError,
+  type ModuleAddPlan,
+  planModuleAdd,
+  type PlanModuleAddInput,
+  type PlannedChange,
+} from "./add-modules.js";
 export { type BundledAssetRoots, resolveBundledAssetRoots } from "./assets.js";
 export {
   composeProject,
@@ -54,6 +67,7 @@ export {
 export { type EnvMergeResult, mergeEnvFromModules } from "./merge-env.js";
 export {
   getPackageManagerAdapter,
+  type InstallDependencies,
   installDependencies,
   isPackageManager,
   PACKAGE_MANAGERS,
@@ -78,6 +92,17 @@ export {
   profileManifestSchema,
   safeParseProfileManifest,
 } from "./profile.js";
+export {
+  assertCompatibleFoundationVersion,
+  detectProjectPackageManager,
+  fileMatchesManagedHash,
+  findProjectRoot,
+  type LoadedProjectManifest,
+  loadProjectManifest,
+  nextFoundationJsonSchema,
+  ProjectManifestError,
+  serializeProjectManifest,
+} from "./project-manifest.js";
 export {
   ModuleResolutionError,
   resolveModules,

@@ -496,6 +496,16 @@ importers:
         version: 6.0.3
 
   packages/next-foundation-cli:
+    dependencies:
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
+      '@next-foundation/generator-core':
+        specifier: workspace:*
+        version: link:../generator-core
+      commander:
+        specifier: ^14.0.3
+        version: 14.0.3
     devDependencies:
       '@next-foundation/config':
         specifier: workspace:*

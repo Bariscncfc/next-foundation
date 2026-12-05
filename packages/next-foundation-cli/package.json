@@ -2,10 +2,19 @@
   "name": "next-foundation-cli",
   "version": "0.0.0",
   "private": true,
-  "description": "Next Foundation day-2 development CLI (foundation stub; add, generate, and doctor are not implemented yet).",
+  "description": "Next Foundation day-2 development CLI (add modules; generate/doctor deferred to P22).",
   "type": "module",
   "bin": {
     "next-foundation-cli": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
@@ -14,9 +23,16 @@
     "node": ">=24.11.0"
   },
   "scripts": {
+    "prepack": "pnpm run build",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test \"../../quality-fixtures/dev-cli*.test.mjs\"",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@next-foundation/generator-core": "workspace:*",
+    "commander": "^14.0.3"
   },
   "devDependencies": {
     "@next-foundation/config": "workspace:*",

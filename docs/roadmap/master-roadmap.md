@@ -282,7 +282,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Re-running `add auth` is an idempotent no-op (`exit 0`); user-edited files are never overwritten silently; simulated install error restores exact prior working tree.
 - **Expected branch:** `feat/p21-dev-cli`
 - **Explicit out-of-scope items:** `generate` schematics and `doctor` diagnostics (delivered in P22).
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `feat/p21-dev-cli`. `planModuleAdd` / `applyModuleAdd` in generator-core reuse composition synthesis, `resolveModules({ alreadyInstalled })`, package-manager adapters, and bundled assets. CLI supports `add` (multi-module, `--dry-run` / `--yes` / `--skip-install` / `--pm`) and `list`; Storybook/OpenAPI rejected; `generate`/`doctor` deferred with exit `2`. Managed-file SHA mismatches abort with exit `3`; install failures restore the prior tree. Verified: `quality-fixtures/generator-add-modules.test.mjs`, `quality-fixtures/dev-cli.test.mjs` (including packed tarball outside the monorepo).
 
 ### P22 — Code Generators & Doctor
 - **Phase identifier:** `P22`
