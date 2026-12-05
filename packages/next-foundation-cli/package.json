@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Next Foundation day-2 development CLI (add modules, generate code, doctor diagnostics).",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "next-foundation-cli": "./dist/cli.js"
@@ -19,6 +20,15 @@
   "files": [
     "dist"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bariscncfc/next-foundation.git",
+    "directory": "packages/next-foundation-cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Bariscncfc/next-foundation/issues"
+  },
+  "homepage": "https://github.com/Bariscncfc/next-foundation/tree/main/packages/next-foundation-cli#readme",
   "engines": {
     "node": ">=24.11.0"
   },

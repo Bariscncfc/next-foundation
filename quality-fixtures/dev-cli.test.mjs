@@ -47,6 +47,22 @@ test("parseDevCliArgs help and version", () => {
   assert.equal(help.kind, "help");
   assert.match(help.output, /Usage: next-foundation-cli/);
 
+  const addHelp = parseDevCliArgs(["add", "--help"]);
+  assert.equal(addHelp.kind, "help");
+  assert.match(addHelp.output, /Usage: next-foundation-cli add/);
+  assert.match(addHelp.output, /--dry-run/);
+  assert.match(addHelp.output, /--skip-install/);
+
+  const generateHelp = parseDevCliArgs(["generate", "--help"]);
+  assert.equal(generateHelp.kind, "help");
+  assert.match(generateHelp.output, /Usage: next-foundation-cli generate\|g/);
+  assert.match(generateHelp.output, /--feature/);
+
+  const doctorHelp = parseDevCliArgs(["doctor", "--help"]);
+  assert.equal(doctorHelp.kind, "help");
+  assert.match(doctorHelp.output, /Usage: next-foundation-cli doctor/);
+  assert.match(doctorHelp.output, /--json/);
+
   const version = parseDevCliArgs(["--version"]);
   assert.equal(version.kind, "version");
   assert.match(version.output, /^\d+\.\d+\.\d+\n$/);
