@@ -31,7 +31,7 @@ test("commandExists finds node and rejects missing binaries", () => {
   assert.equal(commandExists("definitely-not-a-real-nf-binary-9f3a2"), false);
 });
 
-test("Windows PM spawn uses cmd.exe /d /s /c; file: deps use URL form", () => {
+test("Windows PM spawn uses cmd.exe /d /s /c; file: deps avoid percent-encoding", () => {
   const win = resolvePmSpawn("pnpm", ["pack", "--ignore-scripts"], "win32");
   assert.match(win.command, /cmd\.exe$/i);
   assert.deepEqual(win.args.slice(0, 4), ["/d", "/s", "/c", "pnpm"]);
@@ -45,6 +45,18 @@ test("Windows PM spawn uses cmd.exe /d /s /c; file: deps use URL form", () => {
   const dep = toFileDependency(sample);
   assert.ok(dep.startsWith("file:"), `expected file: URL, got ${dep}`);
   assert.ok(!dep.includes("\\"), `file: deps must not use backslashes: ${dep}`);
+  assert.ok(!dep.includes("%"), `npm mishandles percent-encoded file: paths: ${dep}`);
+
+  // GitHub Actions Windows temp roots often use 8.3 names (`C:\Users\RUNNER~1\…`).
+  // pathToFileURL().href percent-encodes `~` as %7E; npm then ENOENTs the literal %7E path.
+  const shortTemp =
+    process.platform === "win32"
+      ? "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\nf-core-0.0.0.tgz"
+      : "/Users/RUNNER~1/AppData/Local/Temp/nf-core-0.0.0.tgz";
+  const shortDep = toFileDependency(shortTemp);
+  assert.ok(shortDep.includes("RUNNER~1"), `expected literal ~ in file: dep, got ${shortDep}`);
+  assert.ok(!shortDep.includes("%7E"), `must not percent-encode ~: ${shortDep}`);
+  assert.ok(!shortDep.includes("\\"), `file: deps must not use backslashes: ${shortDep}`);
 });
 
 test("packed CLI tarballs: contents, shebang, executable bits, workspace independence", async () => {

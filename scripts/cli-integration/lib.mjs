@@ -20,7 +20,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -45,9 +45,18 @@ export function resolvePmSpawn(manager, args = [], platform = process.platform) 
   return { command: manager, args: [...args] };
 }
 
-/** Absolute path as an npm `file:` dependency (forward-slash form works on Windows). */
+/**
+ * Absolute path as an npm `file:` dependency.
+ *
+ * Prefer a plain `file:` + forward-slash absolute path over `pathToFileURL().href`.
+ * npm on Windows does not decode percent-encoded path segments in `file:` deps, so
+ * Windows 8.3 temp roots (`…/RUNNER~1/…`) become `RUNNER%7E1` and fail with ENOENT.
+ * Expand existing paths with `realpathSync` so short names resolve when possible.
+ */
 export function toFileDependency(absolutePath) {
-  return pathToFileURL(path.resolve(absolutePath)).href;
+  const resolved = path.resolve(absolutePath);
+  const concrete = existsSync(resolved) ? realpathSync(resolved) : resolved;
+  return `file:${concrete.replace(/\\/g, "/")}`;
 }
 
 function formatSpawnFailure(result) {
