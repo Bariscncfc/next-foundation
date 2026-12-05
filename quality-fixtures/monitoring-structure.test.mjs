@@ -78,11 +78,12 @@ describe("monitoring structure", () => {
     for (const runtime of ["server", "client"]) {
       assert.match(read(`src/lib/api/hooks.${runtime}.ts`), /return createApiMonitoringHooks\(/);
     }
-    assert.match(read("src/lib/auth/server/api.ts"), /createApiMonitoringHooks/);
+    assert.match(read("src/lib/auth/server/api.ts"), /createAuthApiMonitoringHooks/);
+    assert.match(read("src/lib/auth/server/auth-api-monitoring.ts"), /createApiMonitoringHooks/);
   });
 
   test("Web Vitals are gated and the template has no vitals intake route", () => {
-    assert.match(read("src/app/[locale]/layout.tsx"), /WebVitalsGate/);
+    assert.match(read("src/providers/app-providers.tsx"), /WebVitalsGate/);
     assert.match(read("src/components/shared/web-vitals-gate.tsx"), /NEXT_PUBLIC_WEB_VITALS/);
     assert.ok(existsSync(path.join(templateRoot, "src/app/api/health/route.ts")));
     assert.ok(!existsSync(path.join(templateRoot, "src/app/api/monitoring")));

@@ -287,8 +287,18 @@ function buildEnvExample(vars: readonly ModuleEnvVar[]): string {
     "#",
     "# Server-only variables are validated in `src/config/env.server.ts`.",
     "# Public variables are validated in `src/config/env.client.ts`.",
+    "# CSP settings are validated in `src/config/security.ts` (base template).",
     "",
     "# --- Server-only -------------------------------------------------------------",
+    "",
+    "# Use the same CSP settings for build and start. Static mode preserves prerendering;",
+    "# nonce mode renders each request dynamically and sets a fresh script nonce.",
+    "CSP_MODE=",
+    "CSP_REPORT_ONLY=",
+    "CSP_REPORT_URI=",
+    "",
+    "# Set true only for isolated build steps that cannot supply server configuration.",
+    "SKIP_ENV_VALIDATION=",
     "",
   ];
 

@@ -130,6 +130,12 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/app/[locale]/layout.seo.tsx",
+      "target": "src/app/[locale]/layout.tsx",
+      "condition": "has:seo",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/app/[locale]/not-found.tsx",
       "target": "src/app/[locale]/not-found.tsx",
       "overwritePolicy": "error"

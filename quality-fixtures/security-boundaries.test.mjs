@@ -59,7 +59,8 @@ describe("security header wiring", () => {
       layout,
       /const nonce = securityConfig\.cspMode === "nonce" \? await getCspNonce\(\) : undefined;/,
     );
-    assert.match(layout, /<ThemeProvider nonce=\{nonce\}>/);
+    assert.match(layout, /<AppProviders[^>]*nonce=\{nonce\}/);
+    assert.match(readTemplate("providers/app-providers.tsx"), /<ThemeProvider nonce=\{nonce\}>/);
     assert.match(readTemplate("providers/theme-provider.tsx"), /nonce=\{nonce\}/);
   });
 

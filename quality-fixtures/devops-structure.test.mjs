@@ -18,7 +18,8 @@ describe("devops structure", () => {
     assert.match(health, /status:\s*"ok"/);
     assert.doesNotMatch(health, /process\.env/);
     assert.doesNotMatch(health, /serverEnv|AUTH_SECRET|SENTRY_DSN/);
-    assert.match(readTemplate("src/instrumentation.ts"), /registerGracefulShutdown/);
+    assert.match(readTemplate("src/instrumentation.ts"), /registerDockerShutdown/);
+    assert.match(readTemplate("src/instrumentation.shutdown.ts"), /registerGracefulShutdown/);
   });
 
   test("Docker assets are non-root, secret-free, and extractable from the app root", () => {

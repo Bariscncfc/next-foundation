@@ -1,3 +1,5 @@
+import "server-only";
+
 import { monitoringConfig } from "@/config/monitoring";
 import type { HttpHooks } from "@/lib/api/types";
 import { createApiMonitoringHooks } from "@/lib/monitoring/api-hooks";

@@ -1,20 +1,47 @@
 // Behavior of the canonical template's navigation helpers (modules/layouts/files/src/utils/navigation.ts):
 // route matching, the single most specific active link, and navigation filtering.
 //
-// The module runs through Node.js type stripping (it only has type-only imports). It is copied to a
-// temporary `.mts` file so Node.js loads it as an ES module without a package.json "type" field.
+// The module runs through Node.js type stripping. Runtime deps (`@/utils/pathname`) and type-only
+// imports (`@/types/navigation`) are staged beside it; a resolve hook maps the `@/` alias.
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { registerHooks } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const source = path.join(import.meta.dirname, "../modules/layouts/files/src/utils/navigation.ts");
+const repoRoot = path.resolve(import.meta.dirname, "..");
+const layoutsSrc = path.join(repoRoot, "modules/layouts/files/src");
 const tempDir = realpathSync(mkdtempSync(path.join(os.tmpdir(), "next-foundation-navigation-")));
 after(() => rmSync(tempDir, { recursive: true, force: true }));
-const modulePath = path.join(tempDir, "navigation.mts");
-copyFileSync(source, modulePath);
+
+mkdirSync(path.join(tempDir, "utils"), { recursive: true });
+mkdirSync(path.join(tempDir, "types"), { recursive: true });
+copyFileSync(
+  path.join(layoutsSrc, "utils/navigation.ts"),
+  path.join(tempDir, "utils/navigation.ts"),
+);
+copyFileSync(
+  path.join(layoutsSrc, "types/navigation.ts"),
+  path.join(tempDir, "types/navigation.ts"),
+);
+copyFileSync(
+  path.join(repoRoot, "templates/base/src/utils/pathname.ts"),
+  path.join(tempDir, "utils/pathname.ts"),
+);
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (!specifier.startsWith("@/")) return nextResolve(specifier, context);
+    const base = path.join(tempDir, specifier.slice(2));
+    const resolved = [base, `${base}.ts`, path.join(base, "index.ts")].find((candidate) =>
+      existsSync(candidate),
+    );
+    if (resolved === undefined) return nextResolve(specifier, context);
+    return { url: pathToFileURL(resolved).href, shortCircuit: true };
+  },
+});
 
 const {
   containsActiveLink,
@@ -23,7 +50,7 @@ const {
   isExternalHref,
   isPathActive,
   normalizePathname,
-} = await import(pathToFileURL(modulePath).href);
+} = await import(pathToFileURL(path.join(tempDir, "utils/navigation.ts")).href);
 
 test("normalizePathname strips query, hash, and trailing slashes", () => {
   assert.equal(normalizePathname("/users/"), "/users");
