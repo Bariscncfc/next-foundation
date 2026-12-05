@@ -8,9 +8,9 @@ import { siteConfig } from "@/config/site";
 import { getLocaleDirection, isLocale, locales } from "@/i18n/config";
 import { pickMessages, rootClientNamespaces } from "@/i18n/messages";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
+import { getCspNonce } from "@/lib/security/nonce.server";
 import { robotsMetadata } from "@/lib/seo/indexing";
 import { getIndexingPolicy } from "@/lib/seo/indexing.server";
-import { getCspNonce } from "@/lib/security/nonce.server";
 import { AppProviders } from "@/providers/app-providers";
 
 import "@/styles/globals.css";
