@@ -5,9 +5,10 @@
 // and `fromBackendPage`.
 import type { RowSelectionState, SortingState, VisibilityState } from "@tanstack/react-table";
 
-import type { SortDirection } from "@/types/pagination";
-
 import type { ServerPaginationInfo } from "./types";
+
+/** Local sort direction — mirrors api `SortDirection` without requiring the api module. */
+export type SortDirection = "asc" | "desc";
 
 /** Zero-based table page index -> one-based backend/URL page. */
 export function toBackendPage(pageIndex: number): number {

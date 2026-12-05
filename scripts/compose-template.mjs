@@ -1,100 +1,119 @@
 #!/usr/bin/env node
 // Repository tooling only: no composer or generator imports are shipped in generated apps.
-import {
-  cpSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-} from "node:fs";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
 const root = path.resolve(import.meta.dirname, "..");
 const base = path.join(root, "templates/base");
-const integration = path.join(root, "templates/integrations/full");
-const excluded = new Set([
-  "node_modules",
-  ".next",
-  "out",
-  "build",
-  "coverage",
-  ".turbo",
-  ".vercel",
-  ".DS_Store",
-  "next-env.d.ts",
-  "AGENTS.md",
-  "pnpm-lock.yaml",
-  "package-lock.json",
-  "yarn.lock",
-  "bun.lock",
-  "bun.lockb",
-]);
+const modulesRoot = path.join(root, "modules");
+const profilesRoot = path.join(root, "profiles");
 
-function copyLayer(from, out, omit = []) {
-  cpSync(from, out, {
-    recursive: true,
-    filter(source) {
-      const name = path.basename(source);
-      const relative = path.relative(from, source).split(path.sep).join("/");
-      if (
-        excluded.has(name) ||
-        relative === ".husky/_" ||
-        omit.includes(relative) ||
-        (name !== ".env.example" && /^\.env(?:\.|$)/.test(name)) ||
-        /\.(tsbuildinfo|log|pem)$/.test(name)
-      )
-        return false;
-      if (lstatSync(source).isSymbolicLink())
-        throw new Error(`Unexpected template symlink: ${source}`);
-      return true;
-    },
-  });
-}
+/**
+ * Compose a project via the canonical P18 engine.
+ * @param {string} out Absolute or relative empty output directory.
+ * @param {"minimal" | "full" | "bare" | "enterprise" | "saas" | "public-web"} [profile]
+ * @param {{ modules?: string[]; include?: string[]; exclude?: string[] }} [options]
+ */
+export async function composeTemplate(out, profile = "full", options = {}) {
+  const {
+    composeProject,
+    loadModuleCatalog,
+    assertCatalogReferences,
+    loadProfileCatalog,
+    assertProfileModuleReferences,
+  } = await import("../packages/generator-core/dist/index.js");
 
-async function stage(out, profile) {
-  // The full app's home is [locale]/page.tsx; "/" negotiates a locale in the proxy.
-  copyLayer(base, out, profile === "full" ? ["src/app/page.tsx"] : []);
-  if (profile === "minimal") return;
-  const { loadModuleCatalog, assertCatalogReferences, stageModuleFiles } =
-    await import("../packages/generator-core/dist/index.js");
-  const catalog = loadModuleCatalog(path.join(root, "modules"));
+  const catalog = loadModuleCatalog(modulesRoot);
   assertCatalogReferences(catalog);
-  stageModuleFiles({ targetRoot: out, catalog, requested: [...catalog.manifests.keys()] });
-  copyLayer(integration, out);
-}
+  const profiles = loadProfileCatalog(profilesRoot);
+  assertProfileModuleReferences(profiles, catalog.manifests);
 
-/** Publish only a complete composition; a failed module or overlay leaves the destination alone. */
-export async function composeTemplate(out, profile = "full") {
-  if (profile !== "minimal" && profile !== "full") throw new Error(`Unknown profile: ${profile}`);
-  const existing = lstatSync(out, { throwIfNoEntry: false });
-  if (existing && (!existing.isDirectory() || readdirSync(out).length)) {
-    throw new Error(`Composition requires an empty output directory: ${out}`);
+  const targetRoot = path.resolve(out);
+  mkdirSync(path.dirname(targetRoot), { recursive: true });
+
+  if (profile === "bare") {
+    return composeProject({
+      targetRoot,
+      baseRoot: base,
+      catalog,
+      modules: [],
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
   }
-  const parent = path.dirname(path.resolve(out));
-  mkdirSync(parent, { recursive: true });
-  const staging = mkdtempSync(path.join(parent, ".nf-compose-"));
-  try {
-    await stage(staging, profile);
-    // Windows cannot rename over an existing directory. rmdir never removes a nonempty one.
-    if (existing) rmdirSync(out);
-    renameSync(staging, out);
-  } finally {
-    rmSync(staging, { recursive: true, force: true });
+
+  if (
+    profile === "minimal" ||
+    profile === "enterprise" ||
+    profile === "saas" ||
+    profile === "public-web"
+  ) {
+    return composeProject({
+      targetRoot,
+      baseRoot: base,
+      catalog,
+      profiles,
+      profile,
+      include: options.include,
+      exclude: options.exclude,
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
   }
+
+  if (profile === "full") {
+    return composeProject({
+      targetRoot,
+      baseRoot: base,
+      catalog,
+      profiles,
+      // All selectable modules (storybook/openapi excluded inside composeProject default).
+      modules: options.modules,
+      include: options.include,
+      exclude: options.exclude,
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
+  }
+
+  // Custom module list passed as profile alias "custom" via options.modules
+  if (options.modules) {
+    return composeProject({
+      targetRoot,
+      baseRoot: base,
+      catalog,
+      profiles,
+      modules: options.modules,
+      include: options.include,
+      exclude: options.exclude,
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
+  }
+
+  throw new Error(`Unknown profile: ${profile}`);
 }
 
 if (import.meta.main) {
   const { values } = parseArgs({
-    options: { minimal: { type: "boolean" }, profile: { type: "string" }, out: { type: "string" } },
+    options: {
+      minimal: { type: "boolean" },
+      bare: { type: "boolean" },
+      profile: { type: "string" },
+      modules: { type: "string" },
+      out: { type: "string" },
+    },
   });
-  if (!values.out || (values.minimal && values.profile)) {
+  if (!values.out) {
     throw new Error(
-      "Usage: node scripts/compose-template.mjs [--minimal | --profile full] --out <empty-directory>",
+      "Usage: node scripts/compose-template.mjs [--minimal | --bare | --profile <id> | --modules a,b] --out <empty-directory>",
     );
   }
-  await composeTemplate(path.resolve(values.out), values.minimal ? "minimal" : values.profile);
+  const moduleList = values.modules
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  let profile = values.profile ?? "full";
+  if (values.minimal) profile = "minimal";
+  if (values.bare) profile = "bare";
+  await composeTemplate(path.resolve(values.out), profile, {
+    modules: moduleList,
+  });
 }

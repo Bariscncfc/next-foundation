@@ -28,7 +28,7 @@ const { sanitizeRedirectPath, buildLoginRedirectUrl } = await importSource("lib/
 const validation = await importSource("i18n/validation.ts");
 const { dateOnlyToUtcDate } = await importSource("utils/dates.ts");
 const { formatFileSize, validateFiles } = await importSource("lib/forms/files.ts");
-const { mapFieldErrors } = await importSource("lib/forms/field-errors.ts");
+const { mapFieldErrors } = await importSource("lib/forms/field-errors.api.ts");
 const { nextIntl, nextServer, z } = await loadI18nPackages();
 const { NextRequest } = nextServer;
 

@@ -1,6 +1,6 @@
 # Modular Template Architecture
 
-> **Status:** P16 implemented — Zod `ModuleManifest` validation, dependency catalog, deterministic DAG/cycle/conflict resolution, and thin file staging live in `@next-foundation/generator-core`. Seventeen `modules/*/module.json` packages are extracted; Storybook and OpenAPI are manifest stubs. P17 adds declarative `profiles/*.json` and `resolveProfile` (include/exclude over `resolveModules`); those stubs are non-selectable in profiles. Full structured config merging and multi-profile composition builds remain P18; CLI installers remain P19–P21.
+> **Status:** P16–P18 implemented — Zod `ModuleManifest` validation, dependency catalog, deterministic DAG/cycle/conflict resolution, thin file staging, declarative profiles, and canonical `composeProject` (package/env/next/proxy/provider synthesis, `next-foundation.json`, collision validation) live in `@next-foundation/generator-core`. Seventeen `modules/*/module.json` packages are extracted; Storybook and OpenAPI are non-selectable stubs. CLI installers remain P19–P21.
 
 ## 1. Canonical Base + Composable Modules
 

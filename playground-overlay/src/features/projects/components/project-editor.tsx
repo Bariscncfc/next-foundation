@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
-import { handleSubmitError } from "@/lib/forms/field-errors";
+import { handleSubmitError } from "@/lib/forms/field-errors.api";
 
 import { projectMutations, projectQueries } from "../api/projects.client";
 import type { ProjectsScope } from "../api/projects.keys";

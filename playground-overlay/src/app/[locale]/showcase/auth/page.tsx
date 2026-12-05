@@ -8,7 +8,8 @@ import { PageHeader } from "@/components/shared/content/page-header";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { AuthHeaderAccountSlot, AuthShowcaseConsole } from "@/features/auth-showcase";
 import { playgroundAuthRuntime } from "@/features/auth-showcase/server";
-import { localizeBreadcrumbs, localizeHref, localizeNavGroups } from "@/i18n/navigation";
+import { localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs, localizeNavGroups } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 import { filterNavigationByAccess } from "@/lib/auth/navigation";
 

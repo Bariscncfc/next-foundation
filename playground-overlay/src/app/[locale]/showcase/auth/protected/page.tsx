@@ -15,7 +15,8 @@ import {
   type ProtectedActionOutcome,
 } from "@/features/auth-showcase";
 import { playgroundAuthorization, playgroundAuthRuntime } from "@/features/auth-showcase/server";
-import { Link, localizeBreadcrumbs, localizeHref, localizeNavGroups } from "@/i18n/navigation";
+import { Link, localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs, localizeNavGroups } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 import { isAuthenticationError } from "@/lib/auth/errors";
 import { filterNavigationByAccess } from "@/lib/auth/navigation";

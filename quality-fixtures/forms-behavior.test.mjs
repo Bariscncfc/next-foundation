@@ -13,7 +13,7 @@ import { hasOverlay, importSource, makeApiErrors } from "./state-harness.mjs";
 
 const validation = await importSource("lib/forms/validation.ts");
 const files = await importSource("lib/forms/files.ts");
-const fieldErrors = await importSource("lib/forms/field-errors.ts");
+const fieldErrors = await importSource("lib/forms/field-errors.api.ts");
 const submission = await importSource("lib/forms/submission.ts");
 const dates = await importSource("utils/dates.ts");
 const { createHttpClient } = await importSource("lib/api/http-client.ts");

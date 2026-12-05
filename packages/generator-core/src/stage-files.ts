@@ -49,8 +49,8 @@ function assertSafeTarget(targetRoot: string, relativeTarget: string): string {
 
 /**
  * Copy module files into a target project in deterministic install order.
- * This is a thin file-staging helper for playground materialization and tests;
- * structured config merging and provider synthesis remain P18 work.
+ * Prefer `composeProject` for full compositions (config merge + synthesis).
+ * This helper remains for targeted staging and lower-level tests.
  */
 export function stageModuleFiles(options: StageModulesOptions): StagedFile[] {
   const resolved = resolveModules({

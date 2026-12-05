@@ -3,7 +3,7 @@
 // Policy: URLs are built from the trusted site origin (never the request's Host header), paths have
 // no trailing slash (Next.js `trailingSlash: false`, the root stays `/`), and query parameters are
 // dropped unless a page explicitly declares them meaningful. Tracking parameters are never kept.
-import { normalizePathname } from "@/utils/navigation";
+import { normalizePathname } from "@/utils/pathname";
 
 const TRACKING_PARAMETER =
   /^(?:utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|_ga|_gl|ref)$/i;

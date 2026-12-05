@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Manifest schema, dependency catalog, and DAG resolution verified in P16; declarative profiles and `resolveProfile` verified in P17; full composition merger deferred to P18 — see [ADR-0026](./0026-p16-composed-playground.md))
+Accepted (Manifest schema, dependency catalog, and DAG resolution verified in P16; declarative profiles and `resolveProfile` verified in P17; canonical `composeProject` merger verified in P18 — see [ADR-0026](./0026-p16-composed-playground.md))
 
 ## Context
 

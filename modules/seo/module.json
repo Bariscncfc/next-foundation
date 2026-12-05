@@ -29,6 +29,12 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/app/sitemap.localized.ts",
+      "target": "src/app/sitemap.ts",
+      "condition": "has:i18n",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/components/shared/json-ld.tsx",
       "target": "src/components/shared/json-ld.tsx",
       "overwritePolicy": "error"

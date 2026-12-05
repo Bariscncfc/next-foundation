@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { Breadcrumbs } from "@/components/shared/navigation/breadcrumbs";
-import { localizeBreadcrumbs, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import type { BreadcrumbEntry } from "@/types/navigation";
 
 import { dashboardBase, demoUsers, settingsSections } from "../_data/demo";

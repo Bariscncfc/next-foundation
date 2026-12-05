@@ -4,11 +4,31 @@
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 
-import { ensureRequestIdHeader, REQUEST_ID_HEADER } from "@/lib/monitoring/correlation";
-
 import type { Locale } from "./config";
 import { localizePathname, splitLocaleFromPathname } from "./paths";
 import { routing } from "./routing";
+
+/** Incoming and outgoing correlation header. Matches the HTTP client / monitoring default. */
+const REQUEST_ID_HEADER = "x-request-id";
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
+
+function parseRequestId(value: string | null | undefined): string | undefined {
+  if (value === null || value === undefined) return undefined;
+  const trimmed = value.trim();
+  return REQUEST_ID_PATTERN.test(trimmed) ? trimmed : undefined;
+}
+
+/**
+ * Ensures the request carries a valid `x-request-id` without requiring the monitoring module.
+ * When monitoring is present, its correlation helpers share the same header grammar.
+ */
+function ensureRequestIdHeader(request: { readonly headers: Headers }): string {
+  const existing = parseRequestId(request.headers.get(REQUEST_ID_HEADER));
+  if (existing !== undefined) return existing;
+  const id = crypto.randomUUID();
+  request.headers.set(REQUEST_ID_HEADER, id);
+  return id;
+}
 
 export interface ProxyAuthorizationRequest {
   /** Pathname without the locale prefix (`/dashboard`), for matching route prefixes. */

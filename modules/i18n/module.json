@@ -119,6 +119,12 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/app/[locale]/error.layouts.tsx",
+      "target": "src/app/[locale]/error.tsx",
+      "condition": "has:layouts",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/app/[locale]/layout.tsx",
       "target": "src/app/[locale]/layout.tsx",
       "overwritePolicy": "error"
@@ -139,8 +145,30 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/app/[locale]/page.seo.tsx",
+      "target": "src/app/[locale]/page.tsx",
+      "condition": "has:seo",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/app/global-error.tsx",
+      "target": "src/app/global-error.tsx",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/app/layout.tsx",
+      "target": "src/app/layout.tsx",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/app/not-found.tsx",
+      "target": "src/app/not-found.tsx",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/components/shared/language-switcher.tsx",
       "target": "src/components/shared/language-switcher.tsx",
+      "condition": "has:ui",
       "overwritePolicy": "error"
     },
     {
@@ -181,6 +209,12 @@
     {
       "source": "files/src/i18n/navigation.ts",
       "target": "src/i18n/navigation.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/i18n/navigation.layouts.ts",
+      "target": "src/i18n/navigation.layouts.ts",
+      "condition": "has:layouts",
       "overwritePolicy": "error"
     },
     {

@@ -22,7 +22,8 @@ import {
   SelectionStoreProvider,
 } from "@/features/people";
 import { prefetchPeopleList } from "@/features/people/server";
-import { Link, localizeBreadcrumbs, localizeHref } from "@/i18n/navigation";
+import { Link, localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 import { getServerQueryClient } from "@/lib/query/server";
 

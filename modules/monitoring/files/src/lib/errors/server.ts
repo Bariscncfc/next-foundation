@@ -2,10 +2,10 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
-import { readRequestId } from "../api/errors.ts";
-import { REQUEST_ID_HEADER } from "../monitoring/correlation.ts";
-import { reportServerError } from "../monitoring/report-error.ts";
-import { type SafeError, toSafeError } from "./normalize.ts";
+import { readRequestId } from "@/lib/api/errors";
+import { type SafeError, toSafeError } from "@/lib/errors/normalize";
+import { REQUEST_ID_HEADER } from "@/lib/monitoring/correlation";
+import { reportServerError } from "@/lib/monitoring/report-error";
 
 export { REQUEST_ID_HEADER };
 

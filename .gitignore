@@ -81,6 +81,9 @@ out
 # Generated from templates/base by `pnpm playground:materialize` (see ADR-0012)
 /apps/playground/
 
+# Local composition / validation scratch trees
+.tmp/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

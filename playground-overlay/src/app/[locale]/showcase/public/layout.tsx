@@ -8,7 +8,8 @@ import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { layoutLabels, themeSwitcherLabels } from "@/i18n/labels";
-import { Link, localizeNavLinks } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { localizeNavLinks } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 
 import { publicBase, publicNavigation } from "../_data/demo";

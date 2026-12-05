@@ -1,6 +1,6 @@
 # Project Profiles
 
-> **Status:** P17 implemented — Zod-validated manifests in `profiles/{minimal,enterprise,saas,public-web}.json`, catalog loading, and `resolveProfile` (include/exclude overrides over P16 `resolveModules`) live in `@next-foundation/generator-core`. Unfinished `storybook` and `openapi` stubs are non-selectable. CLI prompts and full template composition remain P18–P19.
+> **Status:** P17–P18 implemented — Zod-validated manifests in `profiles/{minimal,enterprise,saas,public-web}.json`, catalog loading, `resolveProfile`, and `composeProject` live in `@next-foundation/generator-core`. Unfinished `storybook` and `openapi` stubs are non-selectable. CLI prompts remain P19.
 
 ## 1. Design Philosophy
 

@@ -1,21 +1,21 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
+import {
+  type AuthCacheGuard,
+  clearPrivateQueryCache,
+  createAuthCacheGuard,
+  useAuthQueryClient,
+} from "@/lib/auth/client/auth-cache";
 import {
   AuthContext,
   type AuthContextValue,
   type ClientLoginRequest,
   type ClientLogoutOptions,
 } from "@/lib/auth/client/auth-context";
-import {
-  type AuthCacheGuard,
-  clearPrivateQueryCache,
-  createAuthCacheGuard,
-} from "@/lib/auth/client/query-isolation";
 import type { LoginOperationResult, LogoutOperationResult } from "@/lib/auth/contracts";
 import { AuthenticationError, type SerializedAuthenticationError } from "@/lib/auth/errors";
 import { sanitizeRedirectPath } from "@/lib/auth/redirects";
@@ -205,7 +205,7 @@ export function AuthProvider({
   resetStores,
   navigateOnAuthChange = false,
 }: AuthProviderProps) {
-  const queryClient = useQueryClient();
+  const queryClient = useAuthQueryClient();
   const router = useRouter();
 
   const sessionEndpoint = endpoints?.session;

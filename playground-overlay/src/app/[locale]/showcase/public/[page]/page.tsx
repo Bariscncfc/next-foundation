@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PageContainer } from "@/components/shared/content/page-container";
 import { PageHeader } from "@/components/shared/content/page-header";
-import { localizeBreadcrumbs } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 
 import { publicBase, publicPages } from "../../_data/demo";

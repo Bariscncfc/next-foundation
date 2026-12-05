@@ -3,7 +3,7 @@
 // a second line of defense against an accidental entry.
 import type { MetadataRoute } from "next";
 
-import { normalizePathname } from "@/utils/navigation";
+import { normalizePathname } from "@/utils/pathname";
 
 import type { IndexingPolicy } from "./indexing";
 import { absoluteUrl, isInternalPath } from "./urls";
