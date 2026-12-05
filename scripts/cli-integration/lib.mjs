@@ -20,7 +20,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,6 +29,23 @@ export const PACKAGES = [
   { dir: "packages/create-next-foundation", name: "create-next-foundation" },
   { dir: "packages/next-foundation-cli", name: "next-foundation-cli" },
 ];
+
+/** Resolve package-manager argv0 for spawnSync (Windows needs the `.cmd` shim). */
+export function pmCommand(manager) {
+  return process.platform === "win32" ? `${manager}.cmd` : manager;
+}
+
+/** Absolute path as an npm `file:` dependency (forward-slash form works on Windows). */
+export function toFileDependency(absolutePath) {
+  return pathToFileURL(path.resolve(absolutePath)).href;
+}
+
+function formatSpawnFailure(result) {
+  const parts = [result.stderr, result.stdout, result.error?.message].filter(
+    (value) => typeof value === "string" && value.trim().length > 0,
+  );
+  return parts.join("\n") || `exit ${result.status ?? "null"}`;
+}
 
 export function assertBundledAssetsReady() {
   const marker = path.join(repoRoot, "packages/generator-core/assets/templates/base/package.json");
@@ -50,13 +67,18 @@ export function packCliPackages(packDir) {
 
   for (const pkg of PACKAGES) {
     // pnpm pack rewrites workspace:* to concrete versions; npm pack does not.
-    const result = spawnSync("pnpm", ["pack", "--pack-destination", packDir, "--ignore-scripts"], {
-      cwd: path.join(repoRoot, pkg.dir),
-      encoding: "utf8",
-      shell: false,
-    });
+    const result = spawnSync(
+      pmCommand("pnpm"),
+      ["pack", "--pack-destination", packDir, "--ignore-scripts"],
+      {
+        cwd: path.join(repoRoot, pkg.dir),
+        encoding: "utf8",
+        shell: false,
+        windowsHide: true,
+      },
+    );
     if (result.status !== 0) {
-      throw new Error(`pnpm pack failed for ${pkg.name}:\n${result.stderr || result.stdout}`);
+      throw new Error(`pnpm pack failed for ${pkg.name}:\n${formatSpawnFailure(result)}`);
     }
   }
 
@@ -81,7 +103,7 @@ export function packCliPackages(packDir) {
  */
 export function installPackedClis(installDir, tarballs) {
   mkdirSync(installDir, { recursive: true });
-  const coreFile = `file:${tarballs.core}`;
+  const coreFile = toFileDependency(tarballs.core);
   writeFileSync(
     path.join(installDir, "package.json"),
     `${JSON.stringify(
@@ -91,8 +113,8 @@ export function installPackedClis(installDir, tarballs) {
         type: "module",
         dependencies: {
           "@next-foundation/generator-core": coreFile,
-          "create-next-foundation": `file:${tarballs.create}`,
-          "next-foundation-cli": `file:${tarballs.dev}`,
+          "create-next-foundation": toFileDependency(tarballs.create),
+          "next-foundation-cli": toFileDependency(tarballs.dev),
         },
         overrides: {
           "@next-foundation/generator-core": coreFile,
@@ -103,13 +125,14 @@ export function installPackedClis(installDir, tarballs) {
     )}\n`,
   );
 
-  const install = spawnSync("npm", ["install", "--ignore-scripts"], {
+  const install = spawnSync(pmCommand("npm"), ["install", "--ignore-scripts"], {
     cwd: installDir,
     encoding: "utf8",
     shell: false,
+    windowsHide: true,
   });
   if (install.status !== 0) {
-    throw new Error(`npm install of packed CLIs failed:\n${install.stderr || install.stdout}`);
+    throw new Error(`npm install of packed CLIs failed:\n${formatSpawnFailure(install)}`);
   }
 
   const coreRoot = path.join(installDir, "node_modules/@next-foundation/generator-core");
@@ -157,8 +180,7 @@ export function runNodeBin(binPath, args, options = {}) {
 }
 
 export function runPm(manager, args, options = {}) {
-  const command = process.platform === "win32" ? `${manager}.cmd` : manager;
-  const result = spawnSync(command, args, {
+  const result = spawnSync(pmCommand(manager), args, {
     cwd: options.cwd,
     encoding: "utf8",
     env: {
@@ -210,7 +232,7 @@ export function listTarballContents(tarballPath) {
     shell: false,
   });
   if (result.status !== 0) {
-    throw new Error(`tar -tzf failed for ${tarballPath}:\n${result.stderr || result.stdout}`);
+    throw new Error(`tar -tzf failed for ${tarballPath}:\n${formatSpawnFailure(result)}`);
   }
   return result.stdout
     .split("\n")

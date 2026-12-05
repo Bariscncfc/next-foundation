@@ -18,10 +18,21 @@ import {
   listTarballContents,
   makeTemp,
   packCliPackages,
+  pmCommand,
   readShebang,
   repoRoot,
   runNodeBin,
+  toFileDependency,
 } from "../scripts/cli-integration/lib.mjs";
+
+test("Windows spawn helpers use .cmd shims and file: URL deps", () => {
+  assert.equal(pmCommand("pnpm"), process.platform === "win32" ? "pnpm.cmd" : "pnpm");
+  assert.equal(pmCommand("npm"), process.platform === "win32" ? "npm.cmd" : "npm");
+  const sample = path.join(repoRoot, "packages/generator-core/package.json");
+  const dep = toFileDependency(sample);
+  assert.ok(dep.startsWith("file:"), `expected file: URL, got ${dep}`);
+  assert.ok(!dep.includes("\\"), `file: deps must not use backslashes: ${dep}`);
+});
 
 test("packed CLI tarballs: contents, shebang, executable bits, workspace independence", async () => {
   const packDir = makeTemp("nf-p23-pack-");
