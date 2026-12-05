@@ -1,8 +1,14 @@
+import { isSchematicId, SCHEMATIC_IDS } from "@next-foundation/generator-core";
 import { Command, CommanderError } from "commander";
 
 import { CliError, EXIT } from "./exit-codes.js";
 import { isPackageManager } from "./package-manager.js";
-import type { ParsedAddFlags, ParsedListFlags } from "./types.js";
+import type {
+  ParsedAddFlags,
+  ParsedDoctorFlags,
+  ParsedGenerateFlags,
+  ParsedListFlags,
+} from "./types.js";
 import { readPackageVersion } from "./version.js";
 
 export type ParseArgsResult =
@@ -10,7 +16,8 @@ export type ParseArgsResult =
   | { kind: "version"; output: string }
   | { kind: "add"; flags: ParsedAddFlags }
   | { kind: "list"; flags: ParsedListFlags }
-  | { kind: "deferred"; command: "generate" | "doctor"; message: string };
+  | { kind: "generate"; flags: ParsedGenerateFlags }
+  | { kind: "doctor"; flags: ParsedDoctorFlags };
 
 /**
  * Parse argv with Commander. Help/version are returned as data so callers control IO + exit codes.
@@ -21,7 +28,9 @@ export function parseDevCliArgs(argv: readonly string[]): ParseArgsResult {
   const program = new Command();
   program
     .name("next-foundation-cli")
-    .description("Day-2 Next Foundation CLI (add modules into an existing project)")
+    .description(
+      "Day-2 Next Foundation CLI (add modules, generate code, and run doctor diagnostics)",
+    )
     .option("--verbose", "Enable detailed diagnostic output", false)
     .version(readPackageVersion(), "-v, --version", "Show CLI version")
     .helpOption("-h, --help", "Show help")
@@ -94,29 +103,56 @@ export function parseDevCliArgs(argv: readonly string[]): ParseArgsResult {
   program
     .command("generate")
     .alias("g")
-    .description("Scaffold feature/component/hook/service (planned for P22)")
-    .argument("[schematic]")
-    .argument("[name]")
-    .allowUnknownOption(true)
-    .action(() => {
+    .description(`Scaffold code (${SCHEMATIC_IDS.join(", ")}) following project conventions`)
+    .argument("<schematic>", `One of: ${SCHEMATIC_IDS.join(", ")}`)
+    .argument("<name>", "Name of the artifact to generate")
+    .option("--feature <feature>", "Colocate under src/features/<feature>/")
+    .option("--client", 'Emit a Client Component ("use client")', false)
+    .option("--path <route>", "App Router path segments for page (e.g. dashboard/settings)")
+    .option("--dry-run", "Print the plan without writing files", false)
+    .option("--cwd <path>", "Project directory (defaults to walking up from cwd)")
+    .option("--verbose", "Enable detailed diagnostic output", false)
+    .action((schematic: string, name: string, opts: Record<string, unknown>, command: Command) => {
+      const globalVerbose = Boolean(command.parent?.opts<{ verbose?: boolean }>().verbose);
+      if (!isSchematicId(schematic)) {
+        throw new CliError(
+          `Unknown schematic "${schematic}". Choose one of: ${SCHEMATIC_IDS.join(", ")}.`,
+          EXIT.VALIDATION,
+        );
+      }
+      if (typeof name !== "string" || name.trim().length === 0) {
+        throw new CliError("A non-empty name is required.", EXIT.VALIDATION);
+      }
       selected = {
-        kind: "deferred",
-        command: "generate",
-        message:
-          "The generate command is not implemented yet (planned for P22 — Code Generators & Doctor).",
+        kind: "generate",
+        flags: {
+          schematic,
+          name: name.trim(),
+          feature: typeof opts.feature === "string" ? opts.feature : undefined,
+          client: Boolean(opts.client),
+          path: typeof opts.path === "string" ? opts.path : undefined,
+          dryRun: Boolean(opts.dryRun),
+          verbose: Boolean(opts.verbose) || globalVerbose,
+          cwd: typeof opts.cwd === "string" ? opts.cwd : undefined,
+        },
       };
     });
 
   program
     .command("doctor")
-    .description("Project health diagnostics (planned for P22)")
-    .allowUnknownOption(true)
-    .action(() => {
+    .description("Read-only project health diagnostics")
+    .option("--json", "Emit machine-readable JSON", false)
+    .option("--cwd <path>", "Project directory (defaults to walking up from cwd)")
+    .option("--verbose", "Enable detailed diagnostic output", false)
+    .action((opts: Record<string, unknown>, command: Command) => {
+      const globalVerbose = Boolean(command.parent?.opts<{ verbose?: boolean }>().verbose);
       selected = {
-        kind: "deferred",
-        command: "doctor",
-        message:
-          "The doctor command is not implemented yet (planned for P22 — Code Generators & Doctor).",
+        kind: "doctor",
+        flags: {
+          json: Boolean(opts.json),
+          verbose: Boolean(opts.verbose) || globalVerbose,
+          cwd: typeof opts.cwd === "string" ? opts.cwd : undefined,
+        },
       };
     });
 

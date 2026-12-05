@@ -2,7 +2,7 @@
   "name": "next-foundation-cli",
   "version": "0.0.0",
   "private": true,
-  "description": "Next Foundation day-2 development CLI (add modules; generate/doctor deferred to P22).",
+  "description": "Next Foundation day-2 development CLI (add modules, generate code, doctor diagnostics).",
   "type": "module",
   "bin": {
     "next-foundation-cli": "./dist/cli.js"

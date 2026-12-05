@@ -1,6 +1,6 @@
 # Modular Template Architecture
 
-> **Status:** P16–P21 implemented — Zod `ModuleManifest` validation, dependency catalog, deterministic DAG/cycle/conflict resolution, thin file staging, declarative profiles, canonical `composeProject`, and incremental `planModuleAdd` / `applyModuleAdd` (managed-file SHA protection + snapshot rollback) live in `@next-foundation/generator-core`. Seventeen `modules/*/module.json` packages are extracted; Storybook and OpenAPI are non-selectable stubs. Greenfield create is P19–P20; day-2 `next-foundation-cli add` is P21 (`generate` / `doctor` remain P22).
+> **Status:** P16–P22 implemented — Zod `ModuleManifest` validation, dependency catalog, deterministic DAG/cycle/conflict resolution, thin file staging, declarative profiles, canonical `composeProject`, incremental `planModuleAdd` / `applyModuleAdd`, day-2 `planGenerate` / `applyGenerate`, and read-only `runDoctor` live in `@next-foundation/generator-core`. Seventeen `modules/*/module.json` packages are extracted; Storybook and OpenAPI are non-selectable stubs. Greenfield create is P19–P20; day-2 `add` is P21; `generate` / `doctor` are P22.
 
 ## 1. Canonical Base + Composable Modules
 

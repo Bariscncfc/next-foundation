@@ -1,6 +1,6 @@
 # CLI Architecture
 
-> **Status:** `create-next-foundation` end-to-end in P19–P20. `next-foundation-cli add` / `list` delivered in P21 (idempotent module install with managed-file protection and rollback). `generate` / `doctor` remain P22. Both CLIs sit on `@next-foundation/generator-core`.
+> **Status:** `create-next-foundation` end-to-end in P19–P20. `next-foundation-cli add` / `list` delivered in P21. `generate` / `doctor` delivered in P22 (module-aware schematics + read-only diagnostics). Both CLIs sit on `@next-foundation/generator-core`.
 
 ## 1. Two-Package CLI Model
 
@@ -62,9 +62,14 @@ npx next-foundation-cli generate feature users
 npx next-foundation-cli generate component ProductCard
 npx next-foundation-cli generate hook useProducts
 npx next-foundation-cli generate service productService
+npx next-foundation-cli generate store sidebar --feature users
+npx next-foundation-cli generate schema order --feature users
+npx next-foundation-cli generate query items --feature users
+npx next-foundation-cli generate page about --path marketing/about
 
 # Validate project structure, env schema, boundaries, and installed module health
 npx next-foundation-cli doctor
+npx next-foundation-cli doctor --json
 ```
 
 #### Subcommand Specifications
@@ -73,13 +78,19 @@ npx next-foundation-cli doctor
   - Resolves one or more module IDs (e.g., `add auth rbac`), checks `next-foundation.json`, computes missing transitive `requires`, checks conflicts and modified files, applies staged file/config updates, installs new packages, and updates `next-foundation.json`.
   - Supports `--dry-run`, `--skip-install`, `--pm <manager>`, `--yes` (never overrides modified user files; fails safely on conflict).
 - **`generate <schematic> <name>`** (alias: `g`)
-  - `feature <name>` — Normalizes `<name>` to `kebab-case` (`users` or `user-groups`) and scaffolds `src/features/<name>/` (`components/`, `api/`, `schemas/`, `types/`, `index.ts`), adapting templates to installed modules (e.g., TanStack Query hooks if `query` is installed; unit test stub if `testing` is installed).
-  - `component <Name>` — Scaffolds a typed component (`kebab-case.tsx` exporting `PascalCase` `ProductCard`) inside `src/components/shared/` by default, or `--feature <feature>` to colocate inside `src/features/<feature>/components/`. Server Component by default unless `--client` is specified.
-  - `hook <useName>` — Enforces `use` prefix, scaffolds `src/hooks/<use-name>.ts` (or `--feature <feature>` → `src/features/<feature>/hooks/`), plus colocated test stub if `testing` is present.
-  - `service <serviceName>` — Scaffolds typed service module in `src/services/<name>.service.ts` integrating with `src/lib/api` when `api` module is installed.
+  - Schematics: `feature`, `component`, `hook`, `service`, `store`, `schema`, `query`, `page` (see [`generators/README.md`](../../generators/README.md)).
+  - `feature <name>` — Normalizes `<name>` to `kebab-case` and scaffolds `src/features/<name>/` (`components/`, `schemas/`, `types/`, `index.ts`), adapting to `api` / `query` / `testing` when installed.
+  - `component <Name>` — `kebab-case.tsx` exporting `PascalCase` in `src/components/shared/` (or `--feature`); Server Component by default (`--client` for Client Components).
+  - `hook <useName>` — Enforces `use*` prefix; `src/hooks/` or `--feature` colocated; optional testing stub.
+  - `service <serviceName>` — `src/services/<name>.service.ts`; binds `HttpClient` when `api` is installed.
+  - `store <name>` — Requires `zustand`; `src/stores/` or `--feature`.
+  - `schema <name>` — Zod schema under `src/schemas/` or `--feature`.
+  - `query <name>` — Requires `query` + `--feature`; emits keys + `queryOptions` under the feature `api/` folder.
+  - `page <name>` — App Router `page.tsx` (`[locale]/` when `i18n` is installed); optional `--path` and `--feature`.
+  - Shared flags: `--dry-run`, `--cwd`, `--feature`, `--client` (component), `--path` (page). Never overwrites existing files; path traversal is rejected (`exit 3`).
 - **`doctor`**
-  - Read-only diagnostic command (supports `--json` for CI consumption).
-  - Checks: Node.js & package manager compatibility, `next-foundation.json` schema integrity, presence of required files/packages for installed modules, TypeScript `strict` settings, `NEXT_PUBLIC_` vs server environment separation, `.env.example` completeness, and architectural boundary violations.
+  - Read-only diagnostic command (`--json` for CI). Exit `0` when healthy (warnings allowed); exit `2` when errors are present. No automatic fixes; never prints env secret values.
+  - Checks: Node.js & package manager compatibility, `next-foundation.json` integrity / CLI version skew, required files & packages for installed modules, TypeScript `strict`, `.env.example` key coverage + `NEXT_PUBLIC_` scope, lightweight cross-feature import scan.
 
 ---
 

@@ -26,6 +26,7 @@ const SOURCES = [
   { from: path.join(repoRoot, "templates/base"), relativeTo: "templates/base" },
   { from: path.join(repoRoot, "modules"), relativeTo: "modules" },
   { from: path.join(repoRoot, "profiles"), relativeTo: "profiles" },
+  { from: path.join(repoRoot, "generators"), relativeTo: "generators" },
 ];
 
 const COPY_EXCLUDED = new Set([

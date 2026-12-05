@@ -294,7 +294,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Every generated artifact adheres strictly to naming, barrel, and RSC conventions and compiles/lints with zero warnings; `doctor` accurately flags broken configs with `exit 2`.
 - **Expected branch:** `feat/p22-code-generators-doctor`
 - **Explicit out-of-scope items:** Cross-OS CI matrix and npm registry publishing.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `feat/p22-code-generators` (task branch; roadmap expected `feat/p22-code-generators-doctor`). Extended schematics also cover `store`, `schema`, `query`, and `page`. `planGenerate` / `applyGenerate` + `runDoctor` in generator-core; CLI `generate`/`g` and `doctor` (`--json`). Safety: naming validation, path sandboxing, never overwrite, module gates (`zustand`/`query`), no env secret printing, lightweight doctor (no auto-fix). Verified: `quality-fixtures/generator-codegen.test.mjs`, `generator-doctor.test.mjs`, `dev-cli.test.mjs` (including packed CLI outside the monorepo); representative generated apps typecheck/lint.
 
 ---
 

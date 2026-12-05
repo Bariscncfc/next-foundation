@@ -71,22 +71,127 @@ test("parseDevCliArgs add flags", () => {
   assert.equal(parsed.flags.packageManager, "npm");
 });
 
-test("generate and doctor are deferred with exit 2", async () => {
-  const out = collectStream();
-  const err = collectStream();
-  const generate = await runDevCli(["generate", "feature", "users"], {
-    stdout: out.stream,
-    stderr: err.stream,
-  });
-  assert.equal(generate.exitCode, EXIT.VALIDATION);
-  assert.match(err.text(), /P22/);
+test("parseDevCliArgs generate and doctor flags", () => {
+  const generate = parseDevCliArgs([
+    "generate",
+    "component",
+    "ProductCard",
+    "--client",
+    "--feature",
+    "users",
+    "--dry-run",
+  ]);
+  assert.equal(generate.kind, "generate");
+  assert.equal(generate.flags.schematic, "component");
+  assert.equal(generate.flags.name, "ProductCard");
+  assert.equal(generate.flags.client, true);
+  assert.equal(generate.flags.feature, "users");
+  assert.equal(generate.flags.dryRun, true);
 
-  const err2 = collectStream();
-  const doctor = await runDevCli(["doctor"], { stdout: out.stream, stderr: err2.stream });
-  assert.equal(doctor.exitCode, EXIT.VALIDATION);
-  assert.match(err2.text(), /doctor/i);
+  const doctor = parseDevCliArgs(["doctor", "--json"]);
+  assert.equal(doctor.kind, "doctor");
+  assert.equal(doctor.flags.json, true);
 });
 
+test("generate feature and doctor succeed on minimal project", async () => {
+  const parent = mkdtempSync(path.join(tmpdir(), "nf-p22-cli-"));
+  try {
+    const project = scaffoldMinimal(parent);
+    const out = collectStream();
+    const err = collectStream();
+    const generate = await runDevCli(["generate", "feature", "inventory", "--cwd", project], {
+      stdout: out.stream,
+      stderr: err.stream,
+    });
+    assert.equal(generate.exitCode, EXIT.SUCCESS, err.text());
+    assert.ok(existsSync(path.join(project, "src/features/inventory/index.ts")));
+
+    const out2 = collectStream();
+    const err2 = collectStream();
+    const doctor = await runDevCli(["doctor", "--cwd", project], {
+      stdout: out2.stream,
+      stderr: err2.stream,
+    });
+    assert.equal(doctor.exitCode, EXIT.SUCCESS, err2.text());
+    assert.match(out2.text(), /healthy|Status/i);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("generate dry-run writes nothing; collision exits 3", async () => {
+  const parent = mkdtempSync(path.join(tmpdir(), "nf-p22-dry-"));
+  try {
+    const project = scaffoldMinimal(parent);
+    const out = collectStream();
+    const err = collectStream();
+    const dry = await runDevCli(["generate", "service", "lookup", "--dry-run", "--cwd", project], {
+      stdout: out.stream,
+      stderr: err.stream,
+    });
+    assert.equal(dry.exitCode, EXIT.SUCCESS, err.text());
+    assert.match(out.text(), /Dry run/);
+    assert.ok(!existsSync(path.join(project, "src/services/lookup.service.ts")));
+
+    const out2 = collectStream();
+    const err2 = collectStream();
+    const first = await runDevCli(["generate", "service", "lookup", "--cwd", project], {
+      stdout: out2.stream,
+      stderr: err2.stream,
+    });
+    assert.equal(first.exitCode, EXIT.SUCCESS, err2.text());
+
+    const err3 = collectStream();
+    const second = await runDevCli(["generate", "service", "lookup", "--cwd", project], {
+      stdout: collectStream().stream,
+      stderr: err3.stream,
+    });
+    assert.equal(second.exitCode, EXIT.FS_SAFETY, err3.text());
+    assert.match(err3.text(), /overwrite|Refusing/i);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("generate store without zustand fails validation", async () => {
+  const parent = mkdtempSync(path.join(tmpdir(), "nf-p22-store-"));
+  try {
+    const project = scaffoldMinimal(parent);
+    const err = collectStream();
+    const result = await runDevCli(["generate", "store", "sidebar", "--cwd", project], {
+      stdout: collectStream().stream,
+      stderr: err.stream,
+    });
+    assert.equal(result.exitCode, EXIT.VALIDATION, err.text());
+    assert.match(err.text(), /zustand/i);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("doctor --json reports broken config with exit 2", async () => {
+  const parent = mkdtempSync(path.join(tmpdir(), "nf-p22-doctor-json-"));
+  try {
+    const project = scaffoldMinimal(parent);
+    const tsconfigPath = path.join(project, "tsconfig.json");
+    const tsconfig = JSON.parse(readFileSync(tsconfigPath, "utf8"));
+    tsconfig.compilerOptions.strict = false;
+    writeFileSync(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`, "utf8");
+
+    const out = collectStream();
+    const err = collectStream();
+    const result = await runDevCli(["doctor", "--json", "--cwd", project], {
+      stdout: out.stream,
+      stderr: err.stream,
+    });
+    assert.equal(result.exitCode, EXIT.VALIDATION, err.text());
+    const report = JSON.parse(out.text());
+    assert.equal(report.ok, false);
+    assert.ok(report.errorCount >= 1);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
 test("list shows installed and available modules", async () => {
   const parent = mkdtempSync(path.join(tmpdir(), "nf-p21-list-"));
   try {
@@ -263,7 +368,7 @@ test("install failure rolls back through CLI", async () => {
   }
 });
 
-test("packed next-foundation-cli tarball runs add outside monorepo", async () => {
+test("packed next-foundation-cli tarball runs generate and doctor outside monorepo", async () => {
   const { spawnSync } = await import("node:child_process");
   const packDir = mkdtempSync(path.join(tmpdir(), "nf-p21-pack-"));
   const installDir = mkdtempSync(path.join(tmpdir(), "nf-p21-install-"));
@@ -334,12 +439,30 @@ test("packed next-foundation-cli tarball runs add outside monorepo", async () =>
 
       const out = collectStream();
       const err = collectStream();
-      const result = await cli.runDevCli(
+      const add = await cli.runDevCli(
         ["add", "docker", "--yes", "--skip-install", "--cwd", project],
         { stdout: out.stream, stderr: err.stream },
       );
-      assert.equal(result.exitCode, 0, err.text());
+      assert.equal(add.exitCode, 0, err.text());
       assert.ok(existsSync(path.join(project, "Dockerfile")));
+
+      const outGen = collectStream();
+      const errGen = collectStream();
+      const generate = await cli.runDevCli(["generate", "feature", "shipments", "--cwd", project], {
+        stdout: outGen.stream,
+        stderr: errGen.stream,
+      });
+      assert.equal(generate.exitCode, 0, errGen.text());
+      assert.ok(existsSync(path.join(project, "src/features/shipments/index.ts")));
+
+      const outDoc = collectStream();
+      const errDoc = collectStream();
+      const doctor = await cli.runDevCli(["doctor", "--json", "--cwd", project], {
+        stdout: outDoc.stream,
+        stderr: errDoc.stream,
+      });
+      assert.equal(doctor.exitCode, 0, errDoc.text());
+      assert.equal(JSON.parse(outDoc.text()).ok, true);
     } finally {
       process.chdir(previous);
     }

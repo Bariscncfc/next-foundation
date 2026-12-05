@@ -6,6 +6,7 @@
  * P18: deterministic template composition, config merging, and validation.
  * P20: bundled assets, package-manager adapters.
  * P21: incremental module add with managed-file protection and rollback.
+ * P22: day-2 code generators and read-only doctor diagnostics.
  */
 
 export const GENERATOR_CORE_PACKAGE_NAME = "@next-foundation/generator-core";
@@ -23,6 +24,18 @@ export {
   type PlannedChange,
 } from "./add-modules.js";
 export { type BundledAssetRoots, resolveBundledAssetRoots } from "./assets.js";
+export { applyGenerate, planGenerate } from "./codegen/generate.js";
+export {
+  type ApplyGenerateInput,
+  type ApplyGenerateResult,
+  CodegenError,
+  type GeneratePlan,
+  isSchematicId,
+  type PlanGenerateInput,
+  type PlannedGeneratedFile,
+  SCHEMATIC_IDS,
+  type SchematicId,
+} from "./codegen/types.js";
 export {
   composeProject,
   type ComposeProjectInput,
@@ -35,6 +48,15 @@ export {
   DEPENDENCY_CATALOG,
   isCatalogPackage,
 } from "./dependency-catalog.js";
+export {
+  type DoctorDiagnostic,
+  type DoctorReport,
+  type DoctorSeverity,
+  findCrossFeatureImports,
+  listEnvExampleKeys,
+  runDoctor,
+  type RunDoctorInput,
+} from "./doctor.js";
 export {
   buildNextFoundationJson,
   type FoundationFileRecord,
@@ -65,6 +87,20 @@ export {
   safeParseModuleManifest,
 } from "./manifest.js";
 export { type EnvMergeResult, mergeEnvFromModules } from "./merge-env.js";
+export {
+  assertCamelName,
+  assertKebabSegment,
+  assertPascalName,
+  NamingError,
+  normalizeHookName,
+  stripSchemaSuffix,
+  stripServiceSuffix,
+  stripStoreSuffix,
+  toCamelCase,
+  toKebabCase,
+  tokenizeIdentifier,
+  toPascalCase,
+} from "./naming.js";
 export {
   getPackageManagerAdapter,
   type InstallDependencies,
