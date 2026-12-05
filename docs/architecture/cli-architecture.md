@@ -1,6 +1,6 @@
 # CLI Architecture
 
-> **Status:** `create-next-foundation` end-to-end in P19–P20. `next-foundation-cli add` / `list` delivered in P21. `generate` / `doctor` delivered in P22 (module-aware schematics + read-only diagnostics). Both CLIs sit on `@next-foundation/generator-core`.
+> **Status:** Implemented through P22; packed compatibility verified in P23; flag tables cross-checked in P24 ([CLI Reference](../guides/cli-reference.md)). Both CLIs sit on `@next-foundation/generator-core`.
 
 ## 1. Two-Package CLI Model
 
@@ -16,7 +16,7 @@ Next Foundation separates greenfield bootstrapping from day-2 project evolution 
 
 ---
 
-## 2. Planned Public Command Contracts
+## 2. Public Command Contracts
 
 ### 2.1 Project Creation (`create-next-foundation`)
 

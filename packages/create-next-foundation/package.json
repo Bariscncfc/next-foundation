@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Interactive and non-interactive Next Foundation project scaffolder.",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "create-next-foundation": "./dist/cli.js"
@@ -19,6 +20,15 @@
   "files": [
     "dist"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bariscncfc/next-foundation.git",
+    "directory": "packages/create-next-foundation"
+  },
+  "bugs": {
+    "url": "https://github.com/Bariscncfc/next-foundation/issues"
+  },
+  "homepage": "https://github.com/Bariscncfc/next-foundation/tree/main/packages/create-next-foundation#readme",
   "engines": {
     "node": ">=24.11.0"
   },

@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Shared internal engineering configuration for Next Foundation workspace packages.",
+  "license": "MIT",
   "type": "module",
   "files": [
     "eslint",
@@ -17,6 +18,15 @@
     "./tsconfig.library.json": "./tsconfig.library.json",
     "./package.json": "./package.json"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bariscncfc/next-foundation.git",
+    "directory": "packages/shared-config"
+  },
+  "bugs": {
+    "url": "https://github.com/Bariscncfc/next-foundation/issues"
+  },
+  "homepage": "https://github.com/Bariscncfc/next-foundation/tree/main/packages/shared-config#readme",
   "engines": {
     "node": ">=24.11.0"
   },

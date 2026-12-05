@@ -23,6 +23,7 @@ export type ParseArgsResult =
  * Parse argv with Commander. Help/version are returned as data so callers control IO + exit codes.
  */
 export function parseCreateArgs(argv: readonly string[]): ParseArgsResult {
+  let helpOutput = "";
   const program = new Command();
   program
     .name("create-next-foundation")
@@ -39,11 +40,11 @@ export function parseCreateArgs(argv: readonly string[]): ParseArgsResult {
     .version(readPackageVersion(), "-v, --version", "Show CLI version")
     .helpOption("-h, --help", "Show help")
     .configureOutput({
-      writeOut: () => {
-        /* captured via exitOverride */
+      writeOut: (str) => {
+        helpOutput += str;
       },
-      writeErr: () => {
-        /* captured via exitOverride */
+      writeErr: (str) => {
+        helpOutput += str;
       },
     })
     .exitOverride();
@@ -57,7 +58,10 @@ export function parseCreateArgs(argv: readonly string[]): ParseArgsResult {
   } catch (error) {
     if (error instanceof CommanderError) {
       if (error.code === "commander.helpDisplayed") {
-        return { kind: "help", output: program.helpInformation() };
+        return {
+          kind: "help",
+          output: helpOutput.length > 0 ? helpOutput : program.helpInformation(),
+        };
       }
       if (error.code === "commander.version") {
         return { kind: "version", output: `${readPackageVersion()}\n` };

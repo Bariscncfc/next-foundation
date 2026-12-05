@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Shared generation engine for Next Foundation CLIs (manifests, resolution, composition, staging).",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -17,6 +18,15 @@
     "dist",
     "assets"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bariscncfc/next-foundation.git",
+    "directory": "packages/generator-core"
+  },
+  "bugs": {
+    "url": "https://github.com/Bariscncfc/next-foundation/issues"
+  },
+  "homepage": "https://github.com/Bariscncfc/next-foundation/tree/main/packages/generator-core#readme",
   "engines": {
     "node": ">=24.11.0"
   },

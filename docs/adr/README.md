@@ -43,6 +43,7 @@ To distinguish settled architectural principles from implementation proposals aw
 | [ADR-0024](./0024-observability-and-monitoring.md) | Observability, Structured Logging, and Optional Exporters | Accepted (Verified in P14) |
 | [ADR-0025](./0025-devops-containerization-and-ci-templates.md) | Containerization, Health Probes, and CI Templates | Accepted (Verified in P15) |
 | [ADR-0026](./0026-p16-composed-playground.md) | Composed Playground and Full Integration Overlay | Accepted in P16 |
+| [ADR-0027](./0027-mit-license-selection.md) | MIT License Selection | Accepted (Verified in P24) |
 
 ---
 

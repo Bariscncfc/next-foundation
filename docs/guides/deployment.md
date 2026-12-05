@@ -2,7 +2,7 @@
 
 How to run a Next Foundation application in production with containers or Vercel. Generated apps stay ordinary Next.js projects: no runtime dependency on Next Foundation CLIs.
 
-Related: [Security Standards](./security-standards.md), [Observability](./observability.md), [ADR-0025](../adr/0025-devops-containerization-and-ci-templates.md).
+Docker/CI assets ship with the `docker` module (`next-foundation-cli add docker` or profiles that include it, e.g. `enterprise`). Related: [Security Standards](./security-standards.md), [Observability](./observability.md), [Troubleshooting](./troubleshooting.md), [ADR-0025](../adr/0025-devops-containerization-and-ci-templates.md).
 
 ---
 

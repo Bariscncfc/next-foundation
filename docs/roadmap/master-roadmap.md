@@ -322,7 +322,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** All docs match actual CLI flags and file layouts 1:1; `npm pack --dry-run` shows zero leaked internal files; `pnpm audit` shows zero unaddressed high/critical vulnerabilities.
 - **Expected branch:** `docs/p24-docs-production-audit`
 - **Explicit out-of-scope items:** New product features or unscheduled modules.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `docs/p24-production-audit` (task branch name). MIT license + ADR-0027; package `license`/`repository` metadata; README + CLI reference + module catalog + troubleshooting + CONTRIBUTING/SECURITY/CHANGELOG/open-source; fixed `next-foundation-cli` subcommand `--help`; checklist [p24-release-readiness.md](../audits/p24-release-readiness.md). Reused P23 evidence; targeted pack/audit/help verification only. P25 blockers: npm ownership, clear `private`, release workflow/provenance.
 
 ### P25 — NPM Publishing & Automated Releases
 - **Phase identifier:** `P25`

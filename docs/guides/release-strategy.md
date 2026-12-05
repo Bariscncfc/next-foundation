@@ -1,6 +1,6 @@
 # Release Strategy
 
-> **Status:** Planned release and distribution strategy (Phase P0). No npm packages are published during P0, and automated publishing workflows will be implemented in Phase P25.
+> **Status:** Versioning and Changesets policy are in force. Public npm publishing and release automation remain **P25**. P24 completed the docs/license/tarball audit ([checklist](../audits/p24-release-readiness.md)).
 
 ---
 
@@ -58,8 +58,10 @@ Changesets was initialized in P1 (`.changeset/config.json`) and release automati
 | `packages/generator-core` | `@next-foundation/generator-core` | Public (`access: "public"`) |
 | `packages/shared-config` | `@next-foundation/config` | Internal workspace (`private: true` initially; public only if external consumption is desired) |
 
-### Pre-Publish Verification Checklist (Required Before P25)
+### Pre-Publish Verification Checklist (Required Before / During P25)
 
-1. **Scope & Name Ownership:** Verify availability and claim ownership of the `@next-foundation` npm organization scope as well as unscoped `create-next-foundation` and `next-foundation-cli` package names (Note: npm enforces similarity checks on unscoped `create-*` names; if unavailable, document and adopt scoped fallback `@next-foundation/create` / `@next-foundation/cli` via an ADR update before P19/P25).
-2. **Trusted Publishing / Provenance:** Configure npm Trusted Publishers (OIDC from GitHub Actions) or granular automation tokens with `--provenance` enabled so consumers can verify cryptographic build provenance.
-3. **Tarball Hygiene (`npm pack --dry-run`):** Assert explicit `files` allowlists in every publishable `package.json` so test fixtures, source maps not intended for distribution, or local caches never leak into published tarballs.
+1. **Scope & Name Ownership:** **BLOCKER** — Verify and claim `@next-foundation` plus unscoped `create-next-foundation` / `next-foundation-cli` (npm similarity checks may force scoped fallbacks `@next-foundation/create` / `@next-foundation/cli` via ADR).
+2. **Trusted Publishing / Provenance:** **BLOCKER** — Configure npm Trusted Publishers (OIDC) or automation tokens with `--provenance`.
+3. **Tarball Hygiene (`npm pack --dry-run`):** **PASS in P24** — Explicit `files` allowlists; CLIs ship `dist` only; generator ships `dist` + `assets` (no package `src/`). Re-verify after any pack script change.
+4. **License & metadata:** **PASS in P24** — MIT `LICENSE`, `license` / `repository` / `bugs` / `homepage` on packages. P25 still sets `publishConfig` and clears `private`.
+5. Full checklist: [docs/audits/p24-release-readiness.md](../audits/p24-release-readiness.md).

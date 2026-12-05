@@ -1,207 +1,143 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P20` Completed on branch):** Next Foundation has shipped through **Milestone 4** and CLI scaffolding through **P20** on `feat/p20-project-generator`. `create-next-foundation` scaffolds standalone Next.js apps from bundled templates/modules (compose → install → optional git init). `next-foundation-cli` day-2 commands remain P21–P22. No npm packages have been published.
+> **Status:** P24 documentation and production audit complete on `docs/p24-production-audit`. CLI surface through P23 is verified from packed tarballs. Packages remain `private` at `0.0.0` until **P25** publishes `v1.0.0`.
 
-**Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
-
-Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation combines a **canonical minimal Next.js 16 App Router base template** with **composable, opt-in modules**, **curated project profiles**, and **day-2 CLI code generators**—while guaranteeing that every generated project remains a **100% standard, independently maintainable Next.js application** with zero runtime dependency on our CLI.
+**Next Foundation** is a modular Next.js ecosystem: a canonical App Router base template, composable modules, curated profiles, and day-2 CLIs. Every generated app is a **standard, independently maintainable Next.js application** with **zero runtime dependency** on Next Foundation packages.
 
 ---
 
-## Target Use Cases
+## Quick start
 
-1. **Enterprise Applications & Administrative Dashboards** — Data-intensive consoles with dashboard shells, RBAC, TanStack Query, accessible forms, server/client data tables, testing, and Docker support.
-2. **SaaS Applications** — Authenticated multi-surface web products pairing SEO-ready public pages with interactive product workspaces.
-3. **SEO-Oriented Public Websites** — Fast, server-first localized properties with `next-intl`, structured metadata, dynamic sitemaps, robots rules, and minimal client JavaScript.
-4. **Minimal Custom Next.js Applications** — Lean greenfield Next.js 16 + strict TypeScript + Tailwind CSS v4 projects free of unused abstractions.
+Requires **Node.js `>=24.11.0`** (verified 24.15 / 26.x) and a package manager (`pnpm` recommended; `npm`, `yarn`, and `bun` are supported adapters).
+
+```bash
+# After P25 publish (not available yet):
+npx create-next-foundation@latest my-app
+cd my-app
+pnpm dev
+```
+
+Until publish, use the monorepo CLIs after `pnpm install` and `pnpm build`:
+
+```bash
+node packages/create-next-foundation/dist/cli.js my-app --template minimal --pm pnpm
+cd my-app && pnpm dev
+```
+
+Non-interactive examples (flags match the live CLI):
+
+```bash
+create-next-foundation my-app --template enterprise --pm pnpm --yes
+create-next-foundation my-app --template minimal --features auth,i18n,query,docker --yes
+create-next-foundation my-app --template public-web --dry-run --yes
+```
+
+Day-2 (inside a generated project):
+
+```bash
+next-foundation-cli add auth rbac --yes
+next-foundation-cli generate feature users
+next-foundation-cli generate component ProductCard --client
+next-foundation-cli doctor --json
+next-foundation-cli list
+```
+
+Full flag tables: [CLI Reference](./docs/guides/cli-reference.md). Compatibility matrix: [CLI Compatibility](./docs/guides/cli-compatibility.md).
 
 ---
 
-## Planned Ecosystem Packages
+## Features
 
-| Package *(Provisional Name)* | Workspace Path | Purpose | Current state (P1) |
-| :--- | :--- | :--- | :--- |
-| `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | P19–P20 end-to-end (compose, install, git) |
-| `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) | Stub CLI (`--help`, `--version`) |
-| `@next-foundation/generator-core` | `packages/generator-core` | Module manifests, DAG resolution, profile resolution, composition, bundled assets, PM adapters | P16–P20 engine |
-| `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig`, ESLint, and Prettier presets |
+- Next.js 16 App Router base with strict TypeScript, Tailwind CSS v4, Zod, and security headers
+- Composable modules (`ui`, `auth`, `query`, `forms`, `i18n`, `docker`, …) via declarative manifests
+- Profiles: `minimal`, `enterprise`, `saas`, `public-web`
+- `create-next-foundation` (greenfield) and `next-foundation-cli` (`add` / `generate` / `list` / `doctor`)
+- Generated apps own their source — no `@next-foundation/*` runtime imports
 
-*(Package names and npm scope ownership will be verified prior to public release in Phase P25. All packages are currently `private`.)*
+### Unsupported / deferred
+
+| Item | Status |
+| :--- | :--- |
+| `storybook`, `openapi` modules | Catalog stubs only — rejected by create/add |
+| Public npm packages | Deferred to P25 (`private: true` today) |
+| Bun in CI | Adapter covered; no required CI cell |
+| Yarn Berry PnP | Unsupported; use `nodeLinker: node-modules` |
+| Billing / multi-tenant org switching | Out of scope for `v1.0.0` SaaS profile |
 
 ---
 
-## Development Setup
+## Profiles
 
-### Prerequisites
-
-| Tool | Version | Notes |
+| Profile | Best for | Included modules (high level) |
 | :--- | :--- | :--- |
-| Node.js | `24.15.0` (`.node-version`); `>=24.11.0` | Use a version manager that reads `.node-version` (nvm, fnm, mise, ...) |
-| pnpm | `12.23.0` (`packageManager`) | Provision with Corepack: `corepack enable`. A globally installed pnpm 10 cannot auto-switch to pnpm 12 |
+| `minimal` | Lean greenfield apps | `ui`, `theme` |
+| `enterprise` | Admin consoles / B2B platforms | Auth, RBAC, query, forms, tables, i18n, testing, docker |
+| `saas` | Public + authenticated product | Auth, RBAC, query, forms, i18n, seo, testing |
+| `public-web` | Marketing / SEO sites | Layouts, i18n, seo |
 
-Rationale and compatibility findings: [ADR-0011](./docs/adr/0011-workspace-toolchain-baseline.md).
+Details: [Project Profiles](./docs/architecture/project-profiles.md), [Module Catalog](./docs/guides/module-catalog.md).
 
-### Install (fresh clone)
+---
+
+## Packages
+
+| Package | Role | Publish target |
+| :--- | :--- | :--- |
+| `create-next-foundation` | Project scaffolder | Public (P25) |
+| `next-foundation-cli` | Day-2 `add` / `generate` / `doctor` / `list` | Public (P25) |
+| `@next-foundation/generator-core` | Manifests, composition, bundled assets | Public (P25) |
+| `@next-foundation/config` | Internal monorepo ESLint/Prettier/tsconfig | Internal (`private`) |
+
+npm scope/name ownership is verified in P25. License: **MIT** ([ADR-0027](./docs/adr/0027-mit-license-selection.md)).
+
+---
+
+## Monorepo development
+
+| Tool | Version |
+| :--- | :--- |
+| Node.js | `24.15.0` (`.node-version`); engines `>=24.11.0` |
+| pnpm | `12.23.0` (`packageManager`) via Corepack |
 
 ```bash
 corepack enable
 pnpm install --frozen-lockfile
 pnpm --filter @next-foundation/generator-core build
-node scripts/materialize-playground.mjs   # generate the all-modules playground
+node scripts/materialize-playground.mjs
 pnpm install --frozen-lockfile
+pnpm check
 ```
-
-The first frozen install bootstraps the generator without pruning the playground lockfile entry. The second links dependencies into the newly materialized app ([ADR-0026](./docs/adr/0026-p16-composed-playground.md)).
-
-### Scripts
 
 | Command | Behavior |
 | :--- | :--- |
-| `pnpm dev` | Starts the playground with `next dev` on [http://localhost:3000](http://localhost:3000) |
-| `pnpm build` | Builds every workspace package (`pnpm -r run build`): CLIs/libraries with `tsup`, the playground with `next build` |
-| `pnpm typecheck` | Type-checks every workspace package (`tsc --noEmit`; the playground runs `next typegen && tsc --noEmit`) |
-| `pnpm lint` / `pnpm lint:fix` | ESLint over the workspace, then over the template through the playground (`--max-warnings 0`) |
-| `pnpm format` / `pnpm format:check` | Prettier write / check over the workspace and the template (through the playground) |
-| `pnpm check:architecture` | Workspace dependency direction plus the architecture, import, and Commitlint fixture suites |
-| `pnpm smoke:cli` | Runs the built CLIs' `--help`, `--version`, and unknown-option paths (run `pnpm build` first) |
-| `pnpm test:performance` | Cache policy, tag, revalidation, QueryClient, budget checker, and performance structure tests |
-| `pnpm check:performance` | Checks the last playground build against `performance-budgets.playground.json` (initial JS per route, CSS, static routes) |
-| `pnpm analyze` | Opens `next analyze` (Turbopack bundle analyzer) for the playground |
-| `pnpm measure:vitals` | Lab Core Web Vitals (Lighthouse via `pnpm dlx`, Chrome required) against a production build; see [Performance & Caching](./docs/guides/performance-caching.md#7-core-web-vitals) |
-| `pnpm check` | `format:check` → `lint` → `check:architecture` → `typecheck` → `build` → `check:performance` → `smoke:cli`; fails at the first failing gate |
-| `pnpm validate:standalone` | Installs a copy of the template outside the repo and runs every gate and Git hook scenario (needs network) |
-| `pnpm playground:materialize` | Re-generates `apps/playground` from the full module composition (refuses to overwrite local edits; add `--force` to discard them) |
-| `pnpm clean` | Removes each package's `dist/` output |
-| `pnpm changeset` | Creates a Changesets entry (see [Release Strategy](./docs/guides/release-strategy.md)) |
+| `pnpm dev` | Playground `next dev` |
+| `pnpm check` | format → lint → architecture fixtures → tests → typecheck → build → budgets → CLI smoke |
+| `pnpm validate:cli-integration` | Packed-tarball compatibility harness (P23) |
+| `pnpm validate:standalone` | Outside-repo template gates (network) |
+| `pnpm audit:deps` | `pnpm audit --audit-level=high` |
 
-Template-scoped scripts (`lint`, `format*`, `test`) run in the playground, so materialize and install first.
+Edit `templates/base` and `modules/*/files`; regenerate the playground with `pnpm playground:materialize`. See [Repository Structure](./docs/architecture/repository-structure.md).
 
-### Code quality tooling
+---
 
-Two toolchains, intentionally separate: **monorepo tooling** (root `eslint.config.mjs`, `prettier.config.mjs`, Husky, lint-staged, Commitlint; shared presets in `@next-foundation/config`) and **standalone application tooling** that lives in `templates/base` and ships unchanged into the playground and generated apps (self-contained, no workspace dependencies). Rules, scripts, hook behavior, Conventional Commit validation, CI gates, troubleshooting, and known limitations: [Engineering Standards §7](./docs/guides/engineering-standards.md#7-code-quality-tooling), [Automated Enforcement](./docs/architecture/application-architecture.md#automated-enforcement-p3), [Git Workflow §4](./docs/guides/git-workflow.md#4-ci-quality-gates), and [ADR-0013](./docs/adr/0013-code-quality-toolchain-and-typescript-6-pin.md).
+## Documentation
 
-Husky installs the hooks during `pnpm install` (the root `prepare` script); it is skipped in CI, with `HUSKY=0`, and when there is no `.git` directory. Bypass once with `HUSKY=0 git commit ...`.
-
-### Base template and playground
-
-`templates/base` is the canonical Next.js application and the **only** place to author base application files. `apps/playground` is generated from it, ignored by Git, and disposable:
-
-1. Edit core files in `templates/base` and optional files in `modules/<id>/files` (composition wiring is synthesized by generator-core).
-2. Run `pnpm playground:materialize`, then `pnpm install` if the template's dependencies changed.
-3. Run `pnpm dev`, or `pnpm check` for every quality gate.
-
-For a standalone tree without showcases, run `node scripts/compose-template.mjs --bare|--minimal|--profile <id>|--modules a,b --out <empty-directory>` after building generator-core. `pnpm validate:standalone --minimal` installs, builds, and serves the minimal profile; without the flag it validates the full composition. Focused fixture suites compose fresh sources by default and use the playground's installed dependencies; `NEXT_FOUNDATION_API_TEMPLATE` selects an already-installed full standalone app instead.
-
-The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
-
-Playground-only files live in `playground-overlay/` and are layered on top of the template (add-only; never shipped to generated apps). The design system showcase is there: run `pnpm dev` and open [http://localhost:3000/design-system](http://localhost:3000/design-system) to see every token, primitive, toast, and overlay in light and dark mode. Tokens, theming, adding components, and accessibility conventions: [Design System & Theme Guide](./docs/guides/design-system.md).
-
-| Template dependency | Version |
+| Topic | Doc |
 | :--- | :--- |
-| `next` | `16.4.6` |
-| `react`, `react-dom` | `19.3.1` |
-| `typescript` (generated apps and monorepo) | `6.0.3` (exact; typescript-eslint supports `<6.1.0`, see [ADR-0013](./docs/adr/0013-code-quality-toolchain-and-typescript-6-pin.md)) |
-| `eslint` | `^9.39.5` |
-| `tailwindcss`, `@tailwindcss/postcss` | `^4.3.5` |
-| `shadcn` (dev), `radix-ui` | `^4.23.1`, `^1.8.1` |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | `^0.7.1`, `^2.1.1`, `^3.7.1` |
-| `lucide-react`, `sonner`, `next-themes` | `^1.82.0`, `^2.0.8`, `^0.4.6` |
-| `zod` | `^4.6.7` |
-| `server-only` | `^0.0.1` |
-
-Compatibility findings are recorded in [ADR-0004](./docs/adr/0004-server-first-nextjs-architecture.md#p2-compatibility-verification). Environment variable conventions (server-only vs `NEXT_PUBLIC_*`, all optional in the base template) are documented in [`templates/base/README.md`](./templates/base/README.md#environment-variables).
-
-### Validate the standalone template
-
-The template must install, lint, type-check, build, and run its Git hooks outside the monorepo:
-
-```bash
-pnpm validate:standalone      # needs network access; takes about a minute
-```
-
-It copies `templates/base` to a temporary directory, installs from the npm registry, runs `format:check`, `lint`, `typecheck`, and `build`, starts the production server and checks the home page (and that the playground-only `/design-system` route is absent), verifies the shadcn/ui paths in `components.json`, proves that a valid feature import passes and a deliberately invalid one fails, checks for unpublished workspace dependencies and monorepo-relative paths, and exercises hook installation with no Git repository, no `git` binary, `CI`, `HUSKY=0`, and omitted dev dependencies, plus staged-file linting/formatting and Commitlint in a temporary Git repository.
-
-### Local CLI smoke tests
-
-```bash
-pnpm build
-pnpm smoke:cli
-```
-
-### Workspace packages
-
-| Directory | Package | Responsibility |
-| :--- | :--- | :--- |
-| `packages/create-next-foundation` | `create-next-foundation` | Project creation CLI (bin: `create-next-foundation`; compose + install + git) |
-| `packages/next-foundation-cli` | `next-foundation-cli` | Future module install / generators / doctor CLI (bin: `next-foundation-cli`) |
-| `packages/generator-core` | `@next-foundation/generator-core` | Future shared generation engine (ESM + `.d.ts`) |
-| `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig` presets plus ESLint (`/eslint`) and Prettier (`/prettier`) presets consumed by the monorepo; never used by generated apps |
-| `apps/playground` *(generated)* | `@next-foundation/playground` | Internal Next.js sandbox materialized from `templates/base`; not committed, never published |
-
-`templates/base` is an asset directory, not a workspace package. See [Repository Architecture](./docs/architecture/repository-structure.md) for dependency rules.
+| Architecture overview | [overview.md](./docs/architecture/overview.md) |
+| CLI reference | [cli-reference.md](./docs/guides/cli-reference.md) |
+| Module catalog | [module-catalog.md](./docs/guides/module-catalog.md) |
+| Deployment | [deployment.md](./docs/guides/deployment.md) |
+| Troubleshooting | [troubleshooting.md](./docs/guides/troubleshooting.md) |
+| Security standards | [security-standards.md](./docs/guides/security-standards.md) |
+| Release readiness (P24) | [p24-release-readiness.md](./docs/audits/p24-release-readiness.md) |
+| Contributing | [CONTRIBUTING.md](./CONTRIBUTING.md) |
+| Security policy | [SECURITY.md](./SECURITY.md) |
+| ADR index | [docs/adr/README.md](./docs/adr/README.md) |
+| Roadmap | [phase-status.md](./docs/roadmap/phase-status.md) |
 
 ---
 
-## Planned CLI Experience
+## License
 
-> *Note: The commands below illustrate the target public CLI contract defined in [CLI Architecture](./docs/architecture/cli-architecture.md) and are not yet published to npm.*
-
-### Create a New Project
-
-```bash
-# Interactive setup wizard
-npx create-next-foundation@latest my-project
-
-# Non-interactive profile selection (minimal | enterprise | saas | public-web)
-npx create-next-foundation my-project --template enterprise --pm pnpm
-
-# Minimal foundation with custom composable modules
-npx create-next-foundation my-project --template minimal --features auth,i18n,query,docker
-```
-
-### Evolve an Existing Project
-
-```bash
-# Install modules idempotently on day 2
-npx next-foundation-cli add auth
-npx next-foundation-cli add docker
-
-# Scaffold conventions-compliant architectural slices
-npx next-foundation-cli generate feature users
-npx next-foundation-cli generate component ProductCard
-npx next-foundation-cli generate hook useProducts
-npx next-foundation-cli generate service productService
-
-# Validate project health and architectural boundaries
-npx next-foundation-cli doctor
-```
-
----
-
-## Documentation Index
-
-### Architecture Specifications
-- [Architecture Overview & Technology Strategy](./docs/architecture/overview.md)
-- [Monorepo & Repository Structure](./docs/architecture/repository-structure.md)
-- [Generated Application Architecture](./docs/architecture/application-architecture.md)
-- [Modular Template System](./docs/architecture/module-system.md)
-- [Project Profiles & Compatibility Matrix](./docs/architecture/project-profiles.md)
-- [CLI Architecture](./docs/architecture/cli-architecture.md)
-
-### Architecture Decision Records (ADRs)
-- [ADR Index (`ADR-0001` – `ADR-0014`)](./docs/adr/README.md)
-
-### Engineering & Operational Guides
-- [Application Engineering Standards](./docs/guides/engineering-standards.md)
-- [Design System & Theme Guide](./docs/guides/design-system.md)
-- [API & Networking Guide](./docs/guides/api-networking.md)
-- [Security & Authentication Standards](./docs/guides/security-standards.md)
-- [Performance & Caching](./docs/guides/performance-caching.md)
-- [Testing Strategy](./docs/guides/testing-strategy.md)
-- [Git Workflow](./docs/guides/git-workflow.md)
-- [Release Strategy](./docs/guides/release-strategy.md)
-
-### Roadmap & AI Agent Governance
-- [Master Roadmap (`P0` – `P25`)](./docs/roadmap/master-roadmap.md)
-- [Phase Status Tracker](./docs/roadmap/phase-status.md)
-- [AI Agent Instructions (`AGENTS.md`)](./AGENTS.md)
+[MIT](./LICENSE)

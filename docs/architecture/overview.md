@@ -1,6 +1,6 @@
 # Architecture Overview
 
-> **Status:** Phase P0 — Architecture & Engineering Standards (Planning & Specification). No runtime packages, templates, or CLI commands are implemented yet.
+> **Status:** Implemented through P23; P24 production/docs audit. CLIs and modules ship in-repo; public npm publish is P25. Core independence guarantee below remains normative.
 
 ## 1. Vision & Purpose
 
@@ -34,15 +34,15 @@ Generated applications **must remain standard, idiomatic, independently maintain
 
 ## 3. Product Identity & Package Mapping
 
-| Artifact | Workspace Directory | Planned npm Package | Role |
+| Artifact | Workspace Directory | npm Package | Role |
 | :--- | :--- | :--- | :--- |
 | Repository | `/` | *(private root workspace)* | Monorepo orchestrating templates, modules, CLIs, and docs |
 | Creation CLI | `packages/create-next-foundation` | `create-next-foundation` | Interactive & non-interactive greenfield project scaffolder |
-| Development CLI | `packages/next-foundation-cli` | `next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), diagnostics (`doctor`) |
-| Generator Engine | `packages/generator-core` | `@next-foundation/generator-core` | Manifest resolution, DAG planning, AST/config merging, safe file operations |
-| Shared Config | `packages/shared-config` | `@next-foundation/config` | Internal TypeScript, ESLint, Prettier, and Vitest base configurations |
+| Development CLI | `packages/next-foundation-cli` | `next-foundation-cli` | Day-2 `add`, `generate`, `list`, `doctor` |
+| Generator Engine | `packages/generator-core` | `@next-foundation/generator-core` | Manifests, composition, bundled assets, PM adapters |
+| Shared Config | `packages/shared-config` | `@next-foundation/config` | Internal TypeScript, ESLint, and Prettier presets (not used by generated apps) |
 
-> **Package Naming Note:** All npm package names and the `@next-foundation` scope are provisional until npm registry availability and scope ownership are formally verified prior to public publishing (see [Release Strategy](../guides/release-strategy.md)).
+> **Package Naming Note:** Names remain provisional until npm scope/ownership verification in P25 ([Release Strategy](../guides/release-strategy.md), [P24 checklist](../audits/p24-release-readiness.md)). User CLI docs: [CLI Reference](../guides/cli-reference.md).
 
 ---
 
