@@ -12,22 +12,35 @@ import { pathToFileURL } from "node:url";
 import {
   assertNoWorkspaceLeak,
   cleanupTemp,
+  commandExists,
   ensureUnixExecutable,
   installPackedClis,
   isExecutableBitSet,
   listTarballContents,
   makeTemp,
   packCliPackages,
-  pmCommand,
   readShebang,
   repoRoot,
+  resolvePmSpawn,
   runNodeBin,
   toFileDependency,
 } from "../scripts/cli-integration/lib.mjs";
 
-test("Windows spawn helpers use .cmd shims and file: URL deps", () => {
-  assert.equal(pmCommand("pnpm"), process.platform === "win32" ? "pnpm.cmd" : "pnpm");
-  assert.equal(pmCommand("npm"), process.platform === "win32" ? "npm.cmd" : "npm");
+test("commandExists finds node and rejects missing binaries", () => {
+  assert.equal(commandExists("node"), true);
+  assert.equal(commandExists("definitely-not-a-real-nf-binary-9f3a2"), false);
+});
+
+test("Windows PM spawn uses cmd.exe /d /s /c; file: deps use URL form", () => {
+  const win = resolvePmSpawn("pnpm", ["pack", "--ignore-scripts"], "win32");
+  assert.match(win.command, /cmd\.exe$/i);
+  assert.deepEqual(win.args.slice(0, 4), ["/d", "/s", "/c", "pnpm"]);
+  assert.deepEqual(win.args.slice(4), ["pack", "--ignore-scripts"]);
+
+  const unix = resolvePmSpawn("npm", ["install"], "linux");
+  assert.equal(unix.command, "npm");
+  assert.deepEqual(unix.args, ["install"]);
+
   const sample = path.join(repoRoot, "packages/generator-core/package.json");
   const dep = toFileDependency(sample);
   assert.ok(dep.startsWith("file:"), `expected file: URL, got ${dep}`);

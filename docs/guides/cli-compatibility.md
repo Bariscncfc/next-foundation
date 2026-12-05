@@ -10,7 +10,7 @@ Empirical support matrix for published Next Foundation CLIs (`create-next-founda
 | :--- | :--- | :--- |
 | **Node.js** | `>=24.11.0` (verified **24.15.0**, **26.x**) | Matches package `engines`. Node 22 and earlier are unsupported. |
 | **Package managers** | `pnpm` (reference), `npm`, `yarn` (Classic), `bun` (adapter) | Detection via `--pm`, lockfiles, or `npm_config_user_agent`. |
-| **Operating systems** | Linux, macOS, Windows | Spawns use argv arrays + `.cmd` on Windows; no shell interpolation. |
+| **Operating systems** | Linux, macOS, Windows | Spawns use argv arrays; on Windows package managers launch via `cmd.exe /d /s /c` (CVE-2024-27980; avoids `shell: true` / DEP0190). |
 
 `bun` is covered by adapter unit contracts and optional local runs when `bun` is on `PATH`. CI does not require Bun.
 
@@ -29,7 +29,7 @@ The matrix is **bounded** on purpose. Exhaustive OS × Node × PM × profile pro
 | Ubuntu · Node 24 · npm | `pm` | Alternate PM create + install + build |
 | Ubuntu · Node 24 · yarn | `pm` | Yarn create with `--skip-install` (adapter + metadata) |
 | macOS · Node 24 · pnpm | `smoke` | Darwin path / spawn |
-| Windows · Node 24 · npm | `smoke` | Win32 path / `.cmd` resolution |
+| Windows · Node 24 · npm | `smoke` | Win32 path / `cmd.exe` PM spawn |
 | Ubuntu · Node 24 | `offline` | Packaging, security, idempotency, conflicts without generated-app installs |
 
 Representative profiles (`minimal`, `public-web`, `saas`, `enterprise`) are exercised as dry-runs and selective creates; full install verification focuses on `minimal` (plus `public-web` offline create).

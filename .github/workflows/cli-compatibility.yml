@@ -71,7 +71,7 @@ jobs:
             profile: minimal
             timeout: 45
 
-          # Windows path/.cmd resolution (npm is the native default)
+          # Windows path / cmd.exe PM spawn (npm is the native default)
           - name: "Windows · Node 24 · npm · smoke"
             os: windows-latest
             node: "24.15.0"
@@ -107,7 +107,10 @@ jobs:
 
       - name: Enable Yarn (Classic) via Corepack
         if: matrix.pm == 'yarn'
-        run: corepack prepare yarn@1.22.22 --activate
+        run: |
+          corepack prepare yarn@1.22.22 --activate
+          # Verify outside the monorepo: Corepack rejects yarn when packageManager is pnpm.
+          (cd "$RUNNER_TEMP" && yarn --version)
 
       - name: Install workspace and build CLIs
         run: |

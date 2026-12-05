@@ -141,7 +141,7 @@ npx next-foundation-cli doctor --json
 
 ### OS Compatibility (Windows, macOS, Linux)
 
-- Spawn external binaries (`pnpm`, `npm`, `git`) safely via cross-platform argument arrays without unsanitized shell interpolation (handling `.cmd` resolution on Windows safely).
+- Spawn external binaries (`pnpm`, `npm`, `git`) safely via cross-platform argument arrays without unsanitized shell interpolation. On Windows, package managers are launched as `cmd.exe /d /s /c <manager> …` so Node does not hit CVE-2024-27980 `EINVAL` on `.cmd` shims or DEP0190 from `shell: true`.
 - Use `node:path` and `node:fs/promises` exclusively; never invoke Unix-only shell utilities (`rm -rf`, `cp -r`, `chmod` assumptions).
 - Validate path lengths and reserved filenames on Windows.
 

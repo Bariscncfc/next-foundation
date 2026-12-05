@@ -30,9 +30,19 @@ export const PACKAGES = [
   { dir: "packages/next-foundation-cli", name: "next-foundation-cli" },
 ];
 
-/** Resolve package-manager argv0 for spawnSync (Windows needs the `.cmd` shim). */
-export function pmCommand(manager) {
-  return process.platform === "win32" ? `${manager}.cmd` : manager;
+/**
+ * Resolve package-manager spawn argv.
+ * On Windows, Node refuses `.cmd`/`.bat` without a shell (CVE-2024-27980 → EINVAL).
+ * Prefer `cmd.exe /d /s /c` over `shell: true` to avoid DEP0190 on Node 24+.
+ */
+export function resolvePmSpawn(manager, args = [], platform = process.platform) {
+  if (platform === "win32") {
+    return {
+      command: process.env.ComSpec || "cmd.exe",
+      args: ["/d", "/s", "/c", manager, ...args],
+    };
+  }
+  return { command: manager, args: [...args] };
 }
 
 /** Absolute path as an npm `file:` dependency (forward-slash form works on Windows). */
@@ -67,16 +77,14 @@ export function packCliPackages(packDir) {
 
   for (const pkg of PACKAGES) {
     // pnpm pack rewrites workspace:* to concrete versions; npm pack does not.
-    const result = spawnSync(
-      pmCommand("pnpm"),
-      ["pack", "--pack-destination", packDir, "--ignore-scripts"],
-      {
-        cwd: path.join(repoRoot, pkg.dir),
-        encoding: "utf8",
-        shell: false,
-        windowsHide: true,
-      },
-    );
+    const packArgs = ["pack", "--pack-destination", packDir, "--ignore-scripts"];
+    const invocation = resolvePmSpawn("pnpm", packArgs);
+    const result = spawnSync(invocation.command, invocation.args, {
+      cwd: path.join(repoRoot, pkg.dir),
+      encoding: "utf8",
+      shell: false,
+      windowsHide: true,
+    });
     if (result.status !== 0) {
       throw new Error(`pnpm pack failed for ${pkg.name}:\n${formatSpawnFailure(result)}`);
     }
@@ -125,7 +133,8 @@ export function installPackedClis(installDir, tarballs) {
     )}\n`,
   );
 
-  const install = spawnSync(pmCommand("npm"), ["install", "--ignore-scripts"], {
+  const installInvocation = resolvePmSpawn("npm", ["install", "--ignore-scripts"]);
+  const install = spawnSync(installInvocation.command, installInvocation.args, {
     cwd: installDir,
     encoding: "utf8",
     shell: false,
@@ -180,7 +189,8 @@ export function runNodeBin(binPath, args, options = {}) {
 }
 
 export function runPm(manager, args, options = {}) {
-  const result = spawnSync(pmCommand(manager), args, {
+  const invocation = resolvePmSpawn(manager, args);
+  const result = spawnSync(invocation.command, invocation.args, {
     cwd: options.cwd,
     encoding: "utf8",
     env: {
@@ -202,11 +212,32 @@ export function runPm(manager, args, options = {}) {
   };
 }
 
+/**
+ * True when `command` resolves on PATH.
+ * Linux has no `/usr/bin/command` binary (`command` is a shell builtin), so spawning
+ * `command -v` with `shell: false` always ENOENTs there — prefer `which`, then `sh -c`.
+ */
 export function commandExists(command) {
-  const probe = process.platform === "win32" ? "where" : "command";
-  const args = process.platform === "win32" ? [command] : ["-v", command];
-  const result = spawnSync(probe, args, { encoding: "utf8", shell: false, windowsHide: true });
-  return result.status === 0;
+  if (process.platform === "win32") {
+    const result = spawnSync("where.exe", [command], {
+      encoding: "utf8",
+      shell: false,
+      windowsHide: true,
+    });
+    return result.status === 0;
+  }
+
+  const which = spawnSync("which", [command], {
+    encoding: "utf8",
+    shell: false,
+  });
+  if (which.status === 0) return true;
+
+  const builtin = spawnSync("sh", ["-c", 'command -v -- "$1"', "command-exists", command], {
+    encoding: "utf8",
+    shell: false,
+  });
+  return builtin.status === 0;
 }
 
 export function makeTemp(prefix) {
