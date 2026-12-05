@@ -99,7 +99,7 @@ export interface ModuleManifest {
   files: Array<{
     source: string;                  // Path inside module's `files/` directory
     target: string;                  // Normalized POSIX relative path inside user project
-    condition?: string;              // Optional module presence expression, e.g., "has:i18n"
+    condition?: string;              // Optional presence expression: "has:i18n" or "has:seo+theme"
     overwritePolicy: "error" | "prompt" | "skip-if-identical";
   }>;
 

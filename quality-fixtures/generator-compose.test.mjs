@@ -134,6 +134,10 @@ test("full selectable modules match merged package.json and omit stubs/showcases
     );
     assert.match(readFileSync(path.join(out, "src/proxy.ts"), "utf8"), /createLocaleProxy/);
     assert.match(readFileSync(path.join(out, "next.config.ts"), "utf8"), /next-intl/);
+    const home = readFileSync(path.join(out, "src/app/[locale]/page.tsx"), "utf8");
+    assert.match(home, /ThemeSwitcher/);
+    assert.match(home, /LanguageSwitcher/);
+    assert.match(home, /buildOrganizationJsonLd/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -182,6 +186,33 @@ test("representative partial combinations stage only selected bridges", () => {
       readFileSync(path.join(monitoringDocker, "src/instrumentation.shutdown.ts"), "utf8"),
       /registerGracefulShutdown/,
     );
+
+    const i18nTheme = path.join(dir, "i18n-theme");
+    composeProject({
+      targetRoot: i18nTheme,
+      baseRoot,
+      catalog,
+      profiles,
+      modules: ["i18n", "ui", "theme"],
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
+    const themeHome = readFileSync(path.join(i18nTheme, "src/app/[locale]/page.tsx"), "utf8");
+    assert.match(themeHome, /ThemeSwitcher/);
+    assert.match(themeHome, /LanguageSwitcher/);
+    assert.doesNotMatch(themeHome, /buildOrganizationJsonLd/);
+
+    const i18nSeo = path.join(dir, "i18n-seo");
+    composeProject({
+      targetRoot: i18nSeo,
+      baseRoot,
+      catalog,
+      profiles,
+      modules: ["i18n", "seo"],
+      createdAt: "1970-01-01T00:00:00.000Z",
+    });
+    const seoHome = readFileSync(path.join(i18nSeo, "src/app/[locale]/page.tsx"), "utf8");
+    assert.match(seoHome, /buildOrganizationJsonLd/);
+    assert.doesNotMatch(seoHome, /ThemeSwitcher/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

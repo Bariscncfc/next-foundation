@@ -157,6 +157,18 @@
       "overwritePolicy": "prompt"
     },
     {
+      "source": "files/src/app/[locale]/page.theme.tsx",
+      "target": "src/app/[locale]/page.tsx",
+      "condition": "has:theme",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/app/[locale]/page.seo.theme.tsx",
+      "target": "src/app/[locale]/page.tsx",
+      "condition": "has:seo+theme",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/app/global-error.tsx",
       "target": "src/app/global-error.tsx",
       "overwritePolicy": "prompt"

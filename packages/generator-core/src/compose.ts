@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import { conditionSatisfied as conditionSatisfiedShared } from "./condition.js";
 import { buildNextFoundationJson, stringifyNextFoundationJson } from "./emit-foundation-json.js";
 import type { LoadedModuleCatalog } from "./load-catalog.js";
 import type { LoadedProfileCatalog } from "./load-profiles.js";
@@ -92,15 +93,11 @@ export type ComposeProjectResult = {
 };
 
 function conditionSatisfied(condition: string | undefined, selected: Set<string>): boolean {
-  if (condition === undefined) return true;
-  const match = /^has:([a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/.exec(condition);
-  const moduleId = match?.[1];
-  if (moduleId === undefined) {
-    throw new CompositionError(
-      `Unsupported file condition "${condition}" (expected has:<moduleId>)`,
-    );
+  try {
+    return conditionSatisfiedShared(condition, selected);
+  } catch (error) {
+    throw new CompositionError(error instanceof Error ? error.message : String(error));
   }
-  return selected.has(moduleId);
 }
 
 function copyBaseLayer(baseRoot: string, out: string, omit: readonly string[]): void {

@@ -30,7 +30,7 @@ Fresh checkouts install with the frozen lockfile, build generator-core, material
 | `auth` → layouts / query / monitoring | Inline guard fallbacks; `auth-cache` + `auth-api-monitoring` no-op adapters overwritten with `has:query` / `has:monitoring` |
 | `forms` → api | Generic `field-errors.ts`; ApiError mapper in `field-errors.api.ts` (`has:api`) |
 | `data-table` → api | Local `SortDirection` in data-table state |
-| `i18n` → ui/theme/query/seo/layouts/monitoring | Locale layout uses synthesized `AppProviders`; plain home page + `has:seo` / `has:layouts` / `has:ui` variants; local request-id in locale proxy |
+| `i18n` → ui/theme/query/seo/layouts/monitoring | Locale layout uses synthesized `AppProviders`; plain home page + `has:seo` / `has:theme` / `has:seo+theme` (compound) / `has:layouts` variants; `LanguageSwitcher` gated on `has:ui`; local request-id in locale proxy |
 | `seo` → i18n / layouts pathname | `normalizePathname` in base `utils/pathname.ts`; default sitemap + `has:i18n` localized overwrite |
 | `monitoring` → docker | `instrumentation.shutdown` no-op + `has:docker` overwrite |
 | `testing` → auth / query | Base `render.tsx` + `has:query` / `has:auth` overwrites |
