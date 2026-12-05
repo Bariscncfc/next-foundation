@@ -74,6 +74,18 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/test/render.query.tsx",
+      "target": "src/test/render.tsx",
+      "condition": "has:query",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/test/render.auth.tsx",
+      "target": "src/test/render.tsx",
+      "condition": "has:auth",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/test/setup.ts",
       "target": "src/test/setup.ts",
       "overwritePolicy": "error"
@@ -91,7 +103,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run check:performance"
       }
     },
     {

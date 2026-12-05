@@ -20,6 +20,7 @@ const config = await importSource("i18n/config.ts");
 const paths = await importSource("i18n/paths.ts");
 const messages = await importSource("i18n/messages.ts");
 const navigation = await importSource("i18n/navigation.ts");
+const navigationLayouts = await importSource("i18n/navigation.layouts.ts");
 const { formats } = await importSource("i18n/formats.ts");
 const { createLocaleProxy } = await importSource("i18n/proxy.ts");
 const { evaluateAuthProxyRequest } = await importSource("lib/auth/server/proxy.ts");
@@ -28,7 +29,7 @@ const { sanitizeRedirectPath, buildLoginRedirectUrl } = await importSource("lib/
 const validation = await importSource("i18n/validation.ts");
 const { dateOnlyToUtcDate } = await importSource("utils/dates.ts");
 const { formatFileSize, validateFiles } = await importSource("lib/forms/files.ts");
-const { mapFieldErrors } = await importSource("lib/forms/field-errors.ts");
+const { mapFieldErrors } = await importSource("lib/forms/field-errors.api.ts");
 const { nextIntl, nextServer, z } = await loadI18nPackages();
 const { NextRequest } = nextServer;
 
@@ -103,7 +104,8 @@ describe("locale prefixes", () => {
   });
 
   test("navigation helpers localize internal hrefs only", () => {
-    const { localizeHref, localizeNavGroups, localizeBreadcrumbs } = navigation;
+    const { localizeHref } = navigation;
+    const { localizeNavGroups, localizeBreadcrumbs } = navigationLayouts;
     assert.equal(localizeHref("/settings?tab=1", "tr"), "/tr/settings?tab=1");
     assert.equal(localizeHref("/", "en"), "/en");
     assert.equal(localizeHref("https://nextjs.org/docs", "tr"), "https://nextjs.org/docs");
@@ -112,11 +114,11 @@ describe("locale prefixes", () => {
     const [group] = localizeNavGroups(
       [
         {
-          label: "Main",
+          title: "Main",
           items: [
-            { label: "Home", href: "/" },
-            { label: "Docs", href: "https://nextjs.org", external: true },
-            { label: "Settings", items: [{ label: "Profile", href: "/settings/profile" }] },
+            { title: "Home", href: "/" },
+            { title: "Docs", href: "https://nextjs.org", external: true },
+            { title: "Settings", items: [{ title: "Profile", href: "/settings/profile" }] },
           ],
         },
       ],

@@ -1,20 +1,32 @@
 /**
  * Public entry point of the Next Foundation generation engine.
  *
- * P16 delivers manifest validation, the dependency catalog, deterministic
- * module resolution (DAG / cycles / conflicts), and thin file staging.
- * P17 adds declarative project profiles and profile-plus-override resolution.
- * Full configuration merging and provider synthesis are P18.
+ * P16: manifest validation, dependency catalog, DAG resolution, thin file staging.
+ * P17: declarative project profiles and profile-plus-override resolution.
+ * P18: deterministic template composition, config merging, and validation.
  */
 
 export const GENERATOR_CORE_PACKAGE_NAME = "@next-foundation/generator-core";
 
+export {
+  composeProject,
+  type ComposeProjectInput,
+  type ComposeProjectResult,
+  CompositionError,
+} from "./compose.js";
 export {
   type CatalogPackageName,
   catalogVersion,
   DEPENDENCY_CATALOG,
   isCatalogPackage,
 } from "./dependency-catalog.js";
+export {
+  buildNextFoundationJson,
+  type FoundationFileRecord,
+  type NextFoundationJson,
+  sha256Hex,
+  stringifyNextFoundationJson,
+} from "./emit-foundation-json.js";
 export {
   assertCatalogReferences,
   type LoadedModuleCatalog,
@@ -37,6 +49,9 @@ export {
   parseModuleManifest,
   safeParseModuleManifest,
 } from "./manifest.js";
+export { type EnvMergeResult, mergeEnvFromModules } from "./merge-env.js";
+export { toPosixProjectPath } from "./path-safety.js";
+export { assertSafeProjectPath } from "./path-safety.js";
 export {
   isNonSelectableModule,
   NON_SELECTABLE_MODULES,
@@ -68,3 +83,14 @@ export {
   type StageModulesOptions,
   writeJson,
 } from "./stage-files.js";
+export { synthesizeNextConfig } from "./synthesize-next-config.js";
+export { synthesizeAppProviders } from "./synthesize-providers.js";
+export { synthesizeProxy } from "./synthesize-proxy.js";
+export {
+  collectCompositionIssues,
+  type CompositionIssue,
+  detectDependencyConflicts,
+  detectFileCollisions,
+  detectUnsupportedCombinations,
+  type PlannedFile,
+} from "./validate-composition.js";

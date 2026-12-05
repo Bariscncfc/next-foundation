@@ -2,15 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import { ErrorState } from "@/components/shared/feedback/error-state";
-import { LoadingState } from "@/components/shared/feedback/loading-state";
 import { useAuth } from "@/hooks/use-auth";
 
 export interface AuthGuardProps {
   readonly children: ReactNode;
   /** Rendered when the visitor is unauthenticated. Default `null`. */
   readonly fallback?: ReactNode;
-  /** Rendered while authentication status is unresolved (`"loading"`). Defaults to `<LoadingState />`. */
+  /** Rendered while authentication status is unresolved (`"loading"`). */
   readonly loadingFallback?: ReactNode;
   /** Rendered on a temporary session retrieval outage (`"error"`). */
   readonly errorFallback?: ReactNode;
@@ -28,6 +26,8 @@ export interface AuthGuardProps {
  *
  * Restricted UI is never flashed during `"loading"`, `"unauthenticated"`, or `"error"` states.
  * UX behavior only: authoritative protection MUST run on the server (`requireSession`).
+ *
+ * Default loading/error UI is inline so layouts feedback components are not required.
  */
 export function AuthGuard({
   children,
@@ -40,7 +40,9 @@ export function AuthGuard({
 
   if (status === "loading") {
     return loadingFallback === undefined ? (
-      <LoadingState label={labels.loading ?? "Checking session…"} />
+      <div role="status" aria-live="polite">
+        {labels.loading ?? "Checking session…"}
+      </div>
     ) : (
       <>{loadingFallback}</>
     );
@@ -48,16 +50,17 @@ export function AuthGuard({
 
   if (status === "error") {
     return errorFallback === undefined ? (
-      <ErrorState
-        title={labels.errorTitle ?? "Unable to verify session"}
-        description={
-          error ??
-          labels.errorDescription ??
-          "The authentication service is temporarily unavailable."
-        }
-        retryLabel={labels.retry}
-        onRetry={() => void revalidateSession()}
-      />
+      <div role="alert">
+        <p>{labels.errorTitle ?? "Unable to verify session"}</p>
+        <p>
+          {error ??
+            labels.errorDescription ??
+            "The authentication service is temporarily unavailable."}
+        </p>
+        <button type="button" onClick={() => void revalidateSession()}>
+          {labels.retry ?? "Retry"}
+        </button>
+      </div>
     ) : (
       <>{errorFallback}</>
     );

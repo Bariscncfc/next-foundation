@@ -5,14 +5,15 @@ import { parseRequestId, REQUEST_ID_HEADER } from "@/lib/monitoring/correlation"
 import { serverLogger } from "@/lib/monitoring/logger.server";
 import { registerOpenTelemetry } from "@/lib/monitoring/otel.server";
 import { reportServerError } from "@/lib/monitoring/report-error";
-import { registerGracefulShutdown } from "@/lib/runtime/graceful-shutdown";
+
+import { registerDockerShutdown } from "./instrumentation.shutdown";
 
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "edge") {
     // Edge: keep the surface minimal. Full Node OTel registration runs in the Node server runtime.
     return;
   }
-  registerGracefulShutdown((message, attributes) => {
+  registerDockerShutdown((message, attributes) => {
     serverLogger.info(message, attributes);
   });
   await registerOpenTelemetry();

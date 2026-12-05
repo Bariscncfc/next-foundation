@@ -1,35 +1,36 @@
 # ADR-0026: Compose the playground from the minimal base and modules
 
 ## Status
-Accepted in P16. Supersedes the base-only materialization and bootstrap steps in [ADR-0012](./0012-generated-playground-from-base-template.md); its add-only showcase overlay and drift protection still apply.
+Accepted in P16; composition engine completed in P18. Supersedes the base-only materialization and bootstrap steps in [ADR-0012](./0012-generated-playground-from-base-template.md); its add-only showcase overlay and drift protection still apply. The temporary `templates/integrations/full` overlay is retired.
 
 ## Context
-The base must build and serve `/` without optional modules. The playground and existing standalone checks exercise a localized application with all modules, but the general-purpose config merger is P18 work.
+The base must build and serve `/` without optional modules. Generated apps and the playground must support arbitrary selectable module sets without workspace or CLI runtime coupling.
 
 ## Decision
-Keep one minimal application in `templates/base`. Repository tooling uses the built generator to stage all module manifests, in resolved order, over that base. `templates/integrations/full` then supplies the shared configuration and entry points specific to this combination. The minimal home is omitted: the full proxy negotiates a locale and `[locale]/page.tsx` serves it. UI owns the full stylesheet. Only the playground adds `playground-overlay`, and only on unused paths.
+Keep one minimal application in `templates/base`. `@next-foundation/generator-core` `composeProject` stages selected module manifests in resolved order over that base, then synthesizes shared configuration:
+
+- `package.json` dependencies/scripts
+- `src/config/env.{server,client}.ts` and `.env.example`
+- `next.config.ts`, `src/proxy.ts`, `src/providers/app-providers.tsx`
+- `next-foundation.json` (module set + managed-file hashes)
+- Optional `pnpm-workspace.yaml` / locale-aware `performance-budgets.json`
+
+Residual optional cross-imports from P16 are resolved with conditional `has:<module>` files, local types, and no-op adapters (see below). Repository tooling (`scripts/compose-template.mjs`, playground materialization, standalone validation) calls the same engine. Storybook and OpenAPI remain non-selectable stubs.
 
 ## Alternatives considered
-Copying the full application into a second template would duplicate the module sources. Synthesizing arbitrary combinations now would move the P18 config merger into this phase.
+Copying the full application into a second template would duplicate module sources. Keeping a hand-maintained full overlay drifted from subset compositions.
 
 ## Consequences
-Fresh checkouts first install with the frozen lockfile and build generator-core, then materialize the playground and repeat the frozen install to link its dependencies. Focused fixtures test a composition without showcase files unless they explicitly opt into the overlay. Neither generated variant depends on generator-core at runtime.
+Fresh checkouts install with the frozen lockfile, build generator-core, materialize the playground, and reinstall to link playground dependencies. Neither generated apps nor the playground depend on generator-core at runtime. Day-2 CLI installers (P19–P21) reuse `composeProject` / staging primitives.
 
-## Trade-offs
-The full integration's coupled configuration must be kept in sync as modules change. This is a repository validation target, not a new public project profile.
+## P18 residual optional cross-imports — resolved
 
-## P18 requirements — residual optional cross-imports
-
-P16 keeps the **full** selection working via `templates/integrations/full` plus module file staging. The following optional cross-module imports remain in module sources and are **explicit P18 bridge work** (conditional files / config merges). They must not be treated as hard `requires` edges:
-
-| Module source | Still imports (optional peer) | P18 bridge |
-| :--- | :--- | :--- |
-| `auth` (`auth-guard`, provider, server API) | `layouts` feedback UI; `@tanstack/react-query`; monitoring hooks | Guard fallbacks without layouts; query/auth provider order; monitoring enhance for auth API |
-| `forms` (`field-errors`) | `api` error types | Split generic form errors from `ApiError` mapping (`has:api`) |
-| `data-table` (`state`) | `api` pagination types | Local `SortDirection` or shared neutral type |
-| `i18n` (locale layout/page, switcher, proxy, navigation) | `ui`, `theme`, `query`, `seo`, `layouts`, `monitoring` | Locale shell variants; condition switcher on `ui`; SEO/metadata bridges; request-id only with monitoring |
-| `seo` (sitemap/urls, `seo.server`) | `i18n`, layouts pathname helper | Nonlocalized sitemap/OG; move `normalizePathname` out of layouts |
-| `monitoring` (`instrumentation`) | `docker` graceful-shutdown | Register shutdown only when `docker` is selected |
-| `testing` (`render.tsx`) | `auth`, `query` | Adapter wrappers keyed on selected modules |
-
-Until those bridges land, subset compositions other than **minimal** and **full** are unsupported.
+| Bridge | Resolution |
+| :--- | :--- |
+| `auth` → layouts / query / monitoring | Inline guard fallbacks; `auth-cache` + `auth-api-monitoring` no-op adapters overwritten with `has:query` / `has:monitoring` |
+| `forms` → api | Generic `field-errors.ts`; ApiError mapper in `field-errors.api.ts` (`has:api`) |
+| `data-table` → api | Local `SortDirection` in data-table state |
+| `i18n` → ui/theme/query/seo/layouts/monitoring | Locale layout uses synthesized `AppProviders`; plain home page + `has:seo` / `has:theme` / `has:seo+theme` (compound) / `has:layouts` variants; `LanguageSwitcher` gated on `has:ui`; local request-id in locale proxy |
+| `seo` → i18n / layouts pathname | `normalizePathname` in base `utils/pathname.ts`; default sitemap + `has:i18n` localized overwrite |
+| `monitoring` → docker | `instrumentation.shutdown` no-op + `has:docker` overwrite |
+| `testing` → auth / query | Base `render.tsx` + `has:query` / `has:auth` overwrites |

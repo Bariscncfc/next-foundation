@@ -1,7 +1,7 @@
 import type { FieldPath } from "react-hook-form";
 import { z } from "zod";
 
-import type { FieldErrorMappingOptions } from "@/lib/forms/field-errors";
+import type { FieldErrorMappingOptions } from "@/lib/forms/field-errors.api";
 import {
   dateOnlyInput,
   numberInput,

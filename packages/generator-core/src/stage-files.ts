@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { conditionSatisfied } from "./condition.js";
 import type { LoadedModuleCatalog } from "./load-catalog.js";
 import type { ModuleManifest } from "./manifest.js";
 import { resolveModules } from "./resolve.js";
@@ -13,7 +14,7 @@ export type StageModulesOptions = {
   requested: readonly string[];
   /**
    * When true, skip files whose `condition` is set and not satisfied by the
-   * selected set. Conditions use the form `has:<moduleId>`.
+   * selected set. Conditions use `has:<moduleId>` or `has:<a>+<b>` (all required).
    */
   respectConditions?: boolean;
 };
@@ -23,16 +24,6 @@ export type StagedFile = {
   source: string;
   target: string;
 };
-
-function conditionSatisfied(condition: string | undefined, selected: Set<string>): boolean {
-  if (condition === undefined) return true;
-  const match = /^has:([a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/.exec(condition);
-  const moduleId = match?.[1];
-  if (moduleId === undefined) {
-    throw new Error(`Unsupported file condition "${condition}" (expected has:<moduleId>)`);
-  }
-  return selected.has(moduleId);
-}
 
 function assertSafeTarget(targetRoot: string, relativeTarget: string): string {
   if (relativeTarget.includes("\0") || path.isAbsolute(relativeTarget)) {
@@ -49,8 +40,8 @@ function assertSafeTarget(targetRoot: string, relativeTarget: string): string {
 
 /**
  * Copy module files into a target project in deterministic install order.
- * This is a thin file-staging helper for playground materialization and tests;
- * structured config merging and provider synthesis remain P18 work.
+ * Prefer `composeProject` for full compositions (config merge + synthesis).
+ * This helper remains for targeted staging and lower-level tests.
  */
 export function stageModuleFiles(options: StageModulesOptions): StagedFile[] {
   const resolved = resolveModules({

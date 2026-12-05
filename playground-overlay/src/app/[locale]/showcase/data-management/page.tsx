@@ -14,7 +14,8 @@ import { clientEnv } from "@/config/env.client";
 import { AuthHeaderAccountSlot } from "@/features/auth-showcase";
 import { playgroundAuthRuntime } from "@/features/auth-showcase/server";
 import { DataManagementShowcase } from "@/features/projects";
-import { Link, localizeBreadcrumbs, localizeHref } from "@/i18n/navigation";
+import { Link, localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 
 import { AuthShowcaseProvider } from "../auth/_provider";

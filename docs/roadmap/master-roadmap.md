@@ -236,13 +236,14 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 ### P18 — Template Composition & Validation
 - **Phase identifier:** `P18`
 - **Objective:** Implement the file staging, structured config merging (`package.json`, `env.ts`, `next.config.ts`, `app-providers.tsx`), and automated composition matrix test suite.
-- **Scope:** Composition & config-merge engine in `@next-foundation/generator-core`, cross-module conditional bridges (`i18n + seo`, `api + auth`, `testing + query`, plus the residual optional imports listed in [ADR-0026](../adr/0026-p16-composed-playground.md#p18-requirements--residual-optional-cross-imports)), `next-foundation.json` emitter, and integration tests compiling & building all 4 profiles plus key custom combinations.
+- **Scope:** Composition & config-merge engine in `@next-foundation/generator-core`, cross-module conditional bridges (`i18n + seo`, `api + auth`, `testing + query`, plus the residual optional imports listed in [ADR-0026](../adr/0026-p16-composed-playground.md#p18-residual-optional-cross-imports--resolved)), `next-foundation.json` emitter, and integration tests compiling & building all 4 profiles plus key custom combinations.
 - **Dependencies:** `P17`
 - **Expected deliverables:** Complete template composer in `@next-foundation/generator-core`, `tests/integration/` composition matrix suite.
 - **Acceptance criteria:** All 4 profiles and tested custom module combinations pass `tsc --noEmit`, `eslint`, `vitest`, and `next build` in isolated temp directories with deterministic byte-identical output.
 - **Expected branch:** `test/p18-template-validation`
 - **Explicit out-of-scope items:** Public CLI argument parsers and interactive prompts.
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `feat/p18-template-composition`. `composeProject` replaces the temporary full overlay; residual P16 optional cross-imports use conditional files/adapters; Storybook/OpenAPI remain stubs; CLI remains P19. Verified: generator unit + integration matrix; typecheck for bare/minimal/public-web/enterprise/saas/full/partial; lint + production build for minimal/full; playground rematerialize typecheck/lint.
 
 ---
 

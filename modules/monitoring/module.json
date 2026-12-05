@@ -51,6 +51,22 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/instrumentation.shutdown.ts",
+      "target": "src/instrumentation.shutdown.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/instrumentation.shutdown.docker.ts",
+      "target": "src/instrumentation.shutdown.ts",
+      "condition": "has:docker",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/lib/errors/server.ts",
+      "target": "src/lib/errors/server.ts",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/lib/api/hooks.client.ts",
       "target": "src/lib/api/hooks.client.ts",
       "condition": "has:api",

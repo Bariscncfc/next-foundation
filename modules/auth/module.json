@@ -44,6 +44,17 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/lib/auth/client/auth-cache.ts",
+      "target": "src/lib/auth/client/auth-cache.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/client/auth-cache.query.ts",
+      "target": "src/lib/auth/client/auth-cache.ts",
+      "condition": "has:query",
+      "overwritePolicy": "prompt"
+    },
+    {
       "source": "files/src/lib/auth/client/auth-context.ts",
       "target": "src/lib/auth/client/auth-context.ts",
       "overwritePolicy": "error"
@@ -51,6 +62,7 @@
     {
       "source": "files/src/lib/auth/client/query-isolation.ts",
       "target": "src/lib/auth/client/query-isolation.ts",
+      "condition": "has:query",
       "overwritePolicy": "error"
     },
     {
@@ -72,6 +84,17 @@
       "source": "files/src/lib/auth/server/api.ts",
       "target": "src/lib/auth/server/api.ts",
       "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/auth-api-monitoring.ts",
+      "target": "src/lib/auth/server/auth-api-monitoring.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/auth-api-monitoring.monitoring.ts",
+      "target": "src/lib/auth/server/auth-api-monitoring.ts",
+      "condition": "has:monitoring",
+      "overwritePolicy": "prompt"
     },
     {
       "source": "files/src/lib/auth/server/cookies.ts",

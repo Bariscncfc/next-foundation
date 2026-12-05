@@ -78,7 +78,7 @@ next-foundation/
 ### `scripts/`
 
 - Internal, dependency-free Node.js maintenance scripts for the repository (never published).
-- **`scripts/compose-template.mjs`** — stages `templates/base` alone (`minimal`) or base + all modules + `templates/integrations/full` (`full`) using `@next-foundation/generator-core` (see [ADR-0026](../adr/0026-p16-composed-playground.md)). Not the general-purpose P18 merger.
+- **`scripts/compose-template.mjs`** — thin CLI over `composeProject` for bare base, the four profiles, full selectable modules, or `--modules` lists (see [ADR-0026](../adr/0026-p16-composed-playground.md)).
 - **`scripts/materialize-playground.mjs`** — generates `apps/playground` from a full composition plus the add-only `playground-overlay/` (see [ADR-0012](../adr/0012-generated-playground-from-base-template.md), [ADR-0026](../adr/0026-p16-composed-playground.md)).
 - **`scripts/check-workspace-deps.mjs`** — validates the dependency direction between workspace packages and that the template stays standalone.
 - **`scripts/smoke-cli.mjs`** — runs the built CLIs' `--help`, `--version`, and unknown-option paths.

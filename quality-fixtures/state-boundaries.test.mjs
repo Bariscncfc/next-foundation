@@ -124,11 +124,14 @@ describe("provider and layout", () => {
 
   test("the root layout stays a Server Component and renders each provider once", () => {
     const layout = readTemplate("src/app/[locale]/layout.tsx");
+    const providers = readTemplate("src/providers/app-providers.tsx");
     assert.doesNotMatch(layout, /^["']use client["']/m);
+    assert.match(layout, /<AppProviders\b/);
     for (const tag of ["ThemeProvider", "QueryProvider", "TooltipProvider", "Toaster"]) {
-      assert.equal(layout.match(new RegExp(`<${tag}\\b`, "g"))?.length, 1, `<${tag}> count`);
+      assert.equal(providers.match(new RegExp(`<${tag}\\b`, "g"))?.length, 1, `<${tag}> count`);
     }
     assert.doesNotMatch(layout, /AuthProvider|SessionProvider/);
+    assert.doesNotMatch(providers, /AuthProvider|SessionProvider/);
   });
 
   test("the QueryClient layer is not coupled to the UI", () => {

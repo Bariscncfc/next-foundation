@@ -8,7 +8,8 @@ import { PageHeader } from "@/components/shared/content/page-header";
 import { Breadcrumbs } from "@/components/shared/navigation/breadcrumbs";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { monitoringConfig } from "@/config/monitoring";
-import { Link, localizeBreadcrumbs, localizeHref } from "@/i18n/navigation";
+import { Link, localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Monitoring" };

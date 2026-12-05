@@ -10,7 +10,8 @@ import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { layoutLabels, themeSwitcherLabels } from "@/i18n/labels";
-import { Link, localizeHref, localizeNavGroups } from "@/i18n/navigation";
+import { Link, localizeHref } from "@/i18n/navigation";
+import { localizeNavGroups } from "@/i18n/navigation.layouts";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 
 import { DashboardBreadcrumbs } from "../_components/dashboard-breadcrumbs";

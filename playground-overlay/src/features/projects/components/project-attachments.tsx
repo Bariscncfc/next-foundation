@@ -12,7 +12,7 @@ import { FormActions } from "@/components/shared/forms/form-actions";
 import { FormFileUpload } from "@/components/shared/forms/form-file-upload";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { handleSubmitError } from "@/lib/forms/field-errors";
+import { handleSubmitError } from "@/lib/forms/field-errors.api";
 import { formatFileSize } from "@/lib/forms/files";
 import { fileListInput } from "@/lib/forms/validation";
 

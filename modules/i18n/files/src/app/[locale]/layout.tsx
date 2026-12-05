@@ -3,19 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { WebVitalsGate } from "@/components/shared/web-vitals-gate";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { securityConfig } from "@/config/security";
 import { siteConfig } from "@/config/site";
 import { getLocaleDirection, isLocale, locales } from "@/i18n/config";
 import { pickMessages, rootClientNamespaces } from "@/i18n/messages";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 import { getCspNonce } from "@/lib/security/nonce.server";
-import { robotsMetadata } from "@/lib/seo/indexing";
-import { getIndexingPolicy } from "@/lib/seo/indexing.server";
-import { QueryProvider } from "@/providers/query-provider";
-import { ThemeProvider } from "@/providers/theme-provider";
+import { AppProviders } from "@/providers/app-providers";
 
 import "@/styles/globals.css";
 
@@ -34,8 +28,6 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
     applicationName: siteConfig.name,
     title: { default: siteConfig.name, template: siteConfig.titleTemplate },
     description: t("siteDescription"),
-    // Default for pages that do not build their own metadata; `buildLocalizedMetadata` overrides it.
-    robots: robotsMetadata(getIndexingPolicy()),
   };
 }
 
@@ -65,15 +57,12 @@ export default async function LocaleLayout({
         {/*
           Locale, time zone, and formats come from `src/i18n/request.ts`. Only the root client
           namespaces are serialized here; subtrees add theirs with `ClientMessagesProvider`.
+          Theme / Query / Tooltip / Toaster / Web Vitals are composed into `AppProviders`.
         */}
         <NextIntlClientProvider messages={pickMessages(messages, rootClientNamespaces)}>
-          <ThemeProvider nonce={nonce}>
-            <QueryProvider cachePartition={locale}>
-              <TooltipProvider>{children}</TooltipProvider>
-            </QueryProvider>
-          </ThemeProvider>
-          <Toaster />
-          <WebVitalsGate />
+          <AppProviders locale={locale} nonce={nonce}>
+            {children}
+          </AppProviders>
         </NextIntlClientProvider>
       </body>
     </html>

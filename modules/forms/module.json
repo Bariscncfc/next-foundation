@@ -107,6 +107,11 @@
     {
       "source": "files/src/lib/forms/field-errors.ts",
       "target": "src/lib/forms/field-errors.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/forms/field-errors.api.ts",
+      "target": "src/lib/forms/field-errors.api.ts",
       "condition": "has:api",
       "overwritePolicy": "error"
     },

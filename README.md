@@ -86,11 +86,11 @@ Husky installs the hooks during `pnpm install` (the root `prepare` script); it i
 
 `templates/base` is the canonical Next.js application and the **only** place to author base application files. `apps/playground` is generated from it, ignored by Git, and disposable:
 
-1. Edit core files in `templates/base`, optional files in `modules/<id>/files`, and all-modules wiring in `templates/integrations/full`.
+1. Edit core files in `templates/base` and optional files in `modules/<id>/files` (composition wiring is synthesized by generator-core).
 2. Run `pnpm playground:materialize`, then `pnpm install` if the template's dependencies changed.
 3. Run `pnpm dev`, or `pnpm check` for every quality gate.
 
-For a standalone tree without showcases, run `node scripts/compose-template.mjs --minimal --out <empty-directory>` or use `--profile full` after building generator-core. `pnpm validate:standalone --minimal` installs, builds, and serves the minimal home; without the flag it validates the full composition. Focused fixture suites compose fresh sources by default and use the playground's installed dependencies; `NEXT_FOUNDATION_API_TEMPLATE` selects an already-installed full standalone app instead.
+For a standalone tree without showcases, run `node scripts/compose-template.mjs --bare|--minimal|--profile <id>|--modules a,b --out <empty-directory>` after building generator-core. `pnpm validate:standalone --minimal` installs, builds, and serves the minimal profile; without the flag it validates the full composition. Focused fixture suites compose fresh sources by default and use the playground's installed dependencies; `NEXT_FOUNDATION_API_TEMPLATE` selects an already-installed full standalone app instead.
 
 The materializer copies dotfiles, renames the package to `@next-foundation/playground`, skips `node_modules`, build output, and local `.env*` files, and stops with a list of files when the playground contains edits it would overwrite. See [ADR-0012](./docs/adr/0012-generated-playground-from-base-template.md).
 

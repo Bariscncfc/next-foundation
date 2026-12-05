@@ -22,6 +22,21 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/.github/dependabot.yml",
+      "target": ".github/dependabot.yml",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/.github/workflows/ci.yml",
+      "target": ".github/workflows/ci.yml",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/.gitlab-ci.yml",
+      "target": ".gitlab-ci.yml",
+      "overwritePolicy": "error"
+    },
+    {
       "source": "files/Dockerfile",
       "target": "Dockerfile",
       "overwritePolicy": "error"

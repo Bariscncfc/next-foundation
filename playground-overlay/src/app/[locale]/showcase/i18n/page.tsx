@@ -9,7 +9,8 @@ import { PageContainer } from "@/components/shared/content/page-container";
 import { PageHeader } from "@/components/shared/content/page-header";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { defaultTimeZone, getLocaleDirection, type Locale } from "@/i18n/config";
-import { localizeBreadcrumbs, localizeHref } from "@/i18n/navigation";
+import { localizeHref } from "@/i18n/navigation";
+import { localizeBreadcrumbs } from "@/i18n/navigation.layouts";
 import { buildLocalizedMetadata } from "@/i18n/seo.server";
 import { type LocaleParams, resolveRequestLocale } from "@/i18n/server";
 import {
@@ -17,7 +18,7 @@ import {
   createLocalizedValidators,
   createValidationErrorMap,
 } from "@/i18n/validation";
-import { mapFieldErrors } from "@/lib/forms/field-errors";
+import { mapFieldErrors } from "@/lib/forms/field-errors.api";
 import { dateOnlyToUtcDate } from "@/utils/dates";
 
 import en from "./_messages/en.json";

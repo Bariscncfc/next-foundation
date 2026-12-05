@@ -51,9 +51,10 @@ describe("performance structure", () => {
     const users = files.filter(({ content }) => /<QueryProvider\b/.test(content));
     assert.deepEqual(
       users.map(({ file }) => file),
-      [path.join("src", "app", "[locale]", "layout.tsx")],
+      [path.join("src", "providers", "app-providers.tsx")],
     );
     assert.match(users[0].content, /<QueryProvider cachePartition=\{locale\}>/);
+    assert.match(read("src/app/[locale]/layout.tsx"), /<AppProviders\b/);
   });
 
   test("revalidation helpers are server-only", () => {
