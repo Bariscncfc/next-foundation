@@ -19,6 +19,7 @@ import type { LoadedModuleCatalog } from "./load-catalog.js";
 import type { LoadedProfileCatalog } from "./load-profiles.js";
 import type { ModuleManifest } from "./manifest.js";
 import { mergeEnvFromModules } from "./merge-env.js";
+import { restorePackedGitignoreNames } from "./packed-gitignore.js";
 import { assertSafeProjectPath } from "./path-safety.js";
 import type { ProfileId } from "./profile.js";
 import { resolveModules } from "./resolve.js";
@@ -81,6 +82,10 @@ export type ComposeProjectInput = {
   /** Fixed createdAt for deterministic next-foundation.json. */
   createdAt?: string;
   foundationVersion?: string;
+  /** npm package name written into generated `package.json`. */
+  projectName?: string;
+  /** Recorded in `next-foundation.json` when provided. */
+  packageManager?: string;
 };
 
 export type ComposeProjectResult = {
@@ -361,8 +366,14 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
   try {
     const omit = selectedSet.has("i18n") ? ["src/app/page.tsx"] : [];
     copyBaseLayer(input.baseRoot, staging, omit);
+    restorePackedGitignoreNames(staging);
 
     const stagedFiles = stagePlannedFiles(input.catalog, installOrder, selectedSet, staging);
+    restorePackedGitignoreNames(staging);
+
+    if (input.projectName !== undefined && input.projectName.length > 0) {
+      packageJson.name = input.projectName;
+    }
 
     writeJson(path.join(staging, "package.json"), packageJson);
 
@@ -419,6 +430,7 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
       version: input.foundationVersion ?? "0.4.0",
       profile: profileId,
       modules: selected,
+      packageManager: input.packageManager,
       files: managedContents.map((file) => ({
         path: file.path,
         content: file.content,

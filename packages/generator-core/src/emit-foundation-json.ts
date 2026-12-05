@@ -9,6 +9,8 @@ export type NextFoundationJson = {
   version: string;
   profile: string | null;
   modules: string[];
+  /** Package manager selected at create time (optional for older fixtures). */
+  packageManager?: string;
   createdAt: string;
   files: FoundationFileRecord[];
 };
@@ -24,6 +26,7 @@ export function buildNextFoundationJson(input: {
   files: ReadonlyArray<{ path: string; content: string | Buffer }>;
   /** Fixed timestamp for deterministic tests; defaults to ISO now. */
   createdAt?: string;
+  packageManager?: string;
 }): NextFoundationJson {
   const files = input.files
     .map((file) => ({
@@ -36,6 +39,7 @@ export function buildNextFoundationJson(input: {
     version: input.version,
     profile: input.profile,
     modules: [...input.modules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    ...(input.packageManager !== undefined ? { packageManager: input.packageManager } : {}),
     createdAt: input.createdAt ?? new Date().toISOString(),
     files,
   };

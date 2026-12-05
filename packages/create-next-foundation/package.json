@@ -2,7 +2,7 @@
   "name": "create-next-foundation",
   "version": "0.0.0",
   "private": true,
-  "description": "Interactive and non-interactive Next Foundation project scaffolder (generation writes land in P20).",
+  "description": "Interactive and non-interactive Next Foundation project scaffolder.",
   "type": "module",
   "bin": {
     "create-next-foundation": "./dist/cli.js"
@@ -23,6 +23,7 @@
     "node": ">=24.11.0"
   },
   "scripts": {
+    "prepack": "pnpm run build",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "pnpm run build && node --test \"../../quality-fixtures/create-cli*.test.mjs\"",

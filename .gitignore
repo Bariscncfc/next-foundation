@@ -84,6 +84,9 @@ out
 # Local composition / validation scratch trees
 .tmp/
 
+# Bundled into @next-foundation/generator-core at build/prepack (ADR-0009)
+/packages/generator-core/assets/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

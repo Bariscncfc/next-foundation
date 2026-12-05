@@ -10,6 +10,7 @@ import {
 import { resolveAssetRoots } from "./assets.js";
 import { CliError, EXIT, type ExitCode } from "./exit-codes.js";
 import { assertSelectableFeatures } from "./features.js";
+import { formatNextSteps, generateProject } from "./generate.js";
 import { canUseInteractivePrompts } from "./interactive.js";
 import { detectPackageManager } from "./package-manager.js";
 import { parseCreateArgs } from "./parse-args.js";
@@ -31,6 +32,7 @@ export async function runCreateCli(
   io: {
     stdout?: NodeJS.WritableStream;
     stderr?: NodeJS.WritableStream;
+    signal?: AbortSignal;
   } = {},
 ): Promise<RunCreateCliResult> {
   const stdout = io.stdout ?? process.stdout;
@@ -50,7 +52,7 @@ export async function runCreateCli(
     const request = await buildGenerationRequest(parsed.flags);
     const modules = loadModuleCatalog(request.assets.modulesRoot);
     const profiles = loadProfileCatalog(request.assets.profilesRoot);
-    const composition = composeProject({
+    const compositionPlan = composeProject({
       targetRoot: request.targetDirectory,
       baseRoot: request.assets.baseRoot,
       catalog: modules,
@@ -58,9 +60,11 @@ export async function runCreateCli(
       profile: request.profile,
       include: request.features,
       dryRun: true,
+      projectName: request.projectName,
+      packageManager: request.packageManager,
     });
 
-    const summary = formatConfigurationSummary(request, composition);
+    const summary = formatConfigurationSummary(request, compositionPlan);
     const interactive = canUseInteractivePrompts();
 
     if (request.dryRun) {
@@ -71,14 +75,16 @@ export async function runCreateCli(
 
     if (interactive && !parsed.flags.yes) {
       await confirmPlan(summary);
-      p.outro(
-        "Configuration ready. Filesystem generation, install, and git init are implemented in P20.",
-      );
     } else {
       stdout.write(`${summary}\n`);
-      stdout.write(
-        "\nConfiguration ready. Filesystem generation, install, and git init are implemented in P20.\n",
-      );
+    }
+
+    const result = await generateProject(request, { signal: io.signal });
+    const nextSteps = formatNextSteps(request, result);
+    if (interactive) {
+      p.outro(nextSteps);
+    } else {
+      stdout.write(`\n${nextSteps}\n`);
     }
 
     return { exitCode: EXIT.SUCCESS, request };

@@ -1,0 +1,169 @@
+import { spawn, type SpawnOptions } from "node:child_process";
+
+export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
+
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+export function isPackageManager(value: string): value is PackageManager {
+  return (PACKAGE_MANAGERS as readonly string[]).includes(value);
+}
+
+/** Minimal adapter: install / add / runScript argv builders (no shell interpolation). */
+export type PackageManagerAdapter = {
+  id: PackageManager;
+  installArgs(options?: { offline?: boolean }): string[];
+  addArgs(packages: readonly string[], options?: { dev?: boolean }): string[];
+  runScriptArgs(script: string, scriptArgs?: readonly string[]): string[];
+};
+
+const ADAPTERS: Record<PackageManager, PackageManagerAdapter> = {
+  pnpm: {
+    id: "pnpm",
+    installArgs({ offline } = {}) {
+      return offline ? ["install", "--offline"] : ["install"];
+    },
+    addArgs(packages, { dev } = {}) {
+      return ["add", ...(dev ? ["-D"] : []), ...packages];
+    },
+    runScriptArgs(script, scriptArgs = []) {
+      return ["run", script, ...scriptArgs];
+    },
+  },
+  npm: {
+    id: "npm",
+    installArgs({ offline } = {}) {
+      return offline ? ["install", "--offline"] : ["install"];
+    },
+    addArgs(packages, { dev } = {}) {
+      return ["install", ...(dev ? ["--save-dev"] : ["--save"]), ...packages];
+    },
+    runScriptArgs(script, scriptArgs = []) {
+      return scriptArgs.length > 0 ? ["run", script, "--", ...scriptArgs] : ["run", script];
+    },
+  },
+  yarn: {
+    id: "yarn",
+    installArgs({ offline } = {}) {
+      return offline ? ["install", "--offline"] : ["install"];
+    },
+    addArgs(packages, { dev } = {}) {
+      return ["add", ...(dev ? ["--dev"] : []), ...packages];
+    },
+    runScriptArgs(script, scriptArgs = []) {
+      return scriptArgs.length > 0 ? ["run", script, ...scriptArgs] : ["run", script];
+    },
+  },
+  bun: {
+    id: "bun",
+    installArgs() {
+      return ["install"];
+    },
+    addArgs(packages, { dev } = {}) {
+      return ["add", ...(dev ? ["-d"] : []), ...packages];
+    },
+    runScriptArgs(script, scriptArgs = []) {
+      return ["run", script, ...scriptArgs];
+    },
+  },
+};
+
+export function getPackageManagerAdapter(manager: PackageManager): PackageManagerAdapter {
+  return ADAPTERS[manager];
+}
+
+export type RunPackageManagerResult = {
+  code: number | null;
+  signal: NodeJS.Signals | null;
+  stdout: string;
+  stderr: string;
+};
+
+export type RunPackageManagerInput = {
+  manager: PackageManager;
+  args: readonly string[];
+  cwd: string;
+  env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
+  /** When true, inherit stdio for live progress (tests typically keep this false). */
+  inheritStdio?: boolean;
+};
+
+/**
+ * Spawn a package manager with an argv array (never a shell string) to avoid injection.
+ */
+export function runPackageManager(input: RunPackageManagerInput): Promise<RunPackageManagerResult> {
+  const command = resolveBinaryName(input.manager);
+  const options: SpawnOptions = {
+    cwd: input.cwd,
+    env: input.env ?? process.env,
+    shell: false,
+    stdio: input.inheritStdio ? "inherit" : ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  };
+
+  return new Promise((resolve, reject) => {
+    if (input.signal?.aborted) {
+      reject(
+        Object.assign(new Error("Package manager invocation cancelled."), { code: "ABORT_ERR" }),
+      );
+      return;
+    }
+
+    const child = spawn(command, [...input.args], options);
+    let stdout = "";
+    let stderr = "";
+
+    if (child.stdout) {
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk: string) => {
+        stdout += chunk;
+      });
+    }
+    if (child.stderr) {
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk: string) => {
+        stderr += chunk;
+      });
+    }
+
+    const onAbort = () => {
+      child.kill("SIGTERM");
+    };
+    input.signal?.addEventListener("abort", onAbort, { once: true });
+
+    child.on("error", (error) => {
+      input.signal?.removeEventListener("abort", onAbort);
+      reject(error);
+    });
+    child.on("close", (code, signal) => {
+      input.signal?.removeEventListener("abort", onAbort);
+      resolve({ code, signal, stdout, stderr });
+    });
+  });
+}
+
+export async function installDependencies(input: {
+  manager: PackageManager;
+  cwd: string;
+  offline?: boolean;
+  env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
+  inheritStdio?: boolean;
+}): Promise<RunPackageManagerResult> {
+  const adapter = getPackageManagerAdapter(input.manager);
+  return runPackageManager({
+    manager: input.manager,
+    args: adapter.installArgs({ offline: input.offline }),
+    cwd: input.cwd,
+    env: input.env,
+    signal: input.signal,
+    inheritStdio: input.inheritStdio,
+  });
+}
+
+function resolveBinaryName(manager: PackageManager): string {
+  if (process.platform === "win32") {
+    return `${manager}.cmd`;
+  }
+  return manager;
+}
