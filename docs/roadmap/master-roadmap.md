@@ -258,7 +258,8 @@ This roadmap defines the 26 sequential phases (`P0`–`P25`) across 6 milestones
 - **Acceptance criteria:** Never hangs in non-TTY CI environments; `Ctrl+C` exits `130` cleanly; `--dry-run` prints accurate plan with zero disk writes.
 - **Expected branch:** `feat/p19-create-cli`
 - **Explicit out-of-scope items:** Day-2 `add`/`generate`/`doctor` commands (`next-foundation-cli`).
-- **Status:** Planned
+- **Status:** Completed
+- **Delivery notes:** Implemented on `feat/p19-create-cli`. Resolves profiles/modules via generator-core, emits a typed `GenerationRequest` for P20, and prints dry-run plans through `composeProject({ dryRun: true })` with zero writes. Storybook/OpenAPI remain non-selectable. Filesystem scaffolding, package install, and git init remain P20.
 
 ### P20 — Project Generator & Installer
 - **Phase identifier:** `P20`

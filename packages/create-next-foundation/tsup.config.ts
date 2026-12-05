@@ -1,9 +1,13 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: { cli: "src/cli.ts" },
+  entry: {
+    cli: "src/cli.ts",
+    index: "src/index.ts",
+  },
   format: ["esm"],
   target: "node24",
   platform: "node",
+  dts: true,
   clean: true,
 });

@@ -13,8 +13,19 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const clis = [
-  { name: "create-next-foundation", directory: "packages/create-next-foundation" },
-  { name: "next-foundation-cli", directory: "packages/next-foundation-cli" },
+  {
+    name: "create-next-foundation",
+    directory: "packages/create-next-foundation",
+    // Commander help does not use the stub "Name\n\nUsage:" layout.
+    helpPattern: /Usage: create-next-foundation/,
+    unknownPattern: /unknown option/i,
+  },
+  {
+    name: "next-foundation-cli",
+    directory: "packages/next-foundation-cli",
+    helpPattern: /^next-foundation-cli\n[\s\S]*Usage:/,
+    unknownPattern: /unknown option or command "--unknown"/,
+  },
 ];
 
 function runCli(directory, args) {
@@ -23,6 +34,7 @@ function runCli(directory, args) {
     [path.join(repoRoot, directory, "dist", "cli.js"), ...args],
     {
       encoding: "utf8",
+      env: { ...process.env, CI: "true" },
     },
   );
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -41,15 +53,14 @@ function check(name, assertion) {
   }
 }
 
-for (const { name, directory } of clis) {
+for (const { name, directory, helpPattern, unknownPattern } of clis) {
   const manifest = JSON.parse(readFileSync(path.join(repoRoot, directory, "package.json"), "utf8"));
 
   for (const flag of ["--help", "-h"]) {
     check(`${name} ${flag} prints usage and exits 0`, () => {
       const result = runCli(directory, [flag]);
       assert.equal(result.status, 0, result.stderr);
-      assert.match(result.stdout, new RegExp(`^${name}\\n`));
-      assert.match(result.stdout, /Usage:/);
+      assert.match(result.stdout, helpPattern);
     });
   }
 
@@ -63,8 +74,8 @@ for (const { name, directory } of clis) {
 
   check(`${name} rejects an unknown option with exit code 2`, () => {
     const result = runCli(directory, ["--unknown"]);
-    assert.equal(result.status, 2);
-    assert.match(result.stderr, /unknown option or command "--unknown"/);
+    assert.equal(result.status, 2, result.stderr || result.stdout);
+    assert.match(result.stderr, unknownPattern);
   });
 }
 

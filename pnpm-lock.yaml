@@ -452,6 +452,16 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@26.1.0(supports-color@7.2.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
 
   packages/create-next-foundation:
+    dependencies:
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
+      '@next-foundation/generator-core':
+        specifier: workspace:*
+        version: link:../generator-core
+      commander:
+        specifier: ^14.0.3
+        version: 14.0.3
     devDependencies:
       '@next-foundation/config':
         specifier: workspace:*

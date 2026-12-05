@@ -1,6 +1,6 @@
 # Next Foundation
 
-> **Project Status — Active Development (`P4` Completed):** Next Foundation is in foundational development (**Milestone 2 — Application Infrastructure**). The pnpm workspace, four package stubs, the canonical Next.js 16 base template (`templates/base`) with its design system and theming (shadcn/ui, semantic tokens, next-themes), a playground generated from it, and enforced code-quality tooling (ESLint, Prettier, Husky, Commitlint, CI) exist. All CLI commands, composable modules, and project profiles documented below represent **planned capabilities** scheduled across Phases `P5`–`P25`. The CLIs currently only support `--help` and `--version`. No npm packages have been published.
+> **Project Status — Active Development (`P19` Completed on branch):** Next Foundation has shipped through **Milestone 4** (modules, profiles, composition) and the P19 create CLI UX on `feat/p19-create-cli`. `create-next-foundation` supports interactive `@clack/prompts` flows and non-interactive flags, resolving profiles/modules into a typed `GenerationRequest`. Filesystem scaffolding, dependency install, and git init land in **P20**. `next-foundation-cli` day-2 commands remain P21–P22. No npm packages have been published.
 
 **Next Foundation** is a production-ready, modular Next.js development ecosystem engineered for senior frontend developers and teams.
 
@@ -21,9 +21,9 @@ Unlike rigid meta-frameworks or bloated kitchen-sink starters, Next Foundation c
 
 | Package *(Provisional Name)* | Workspace Path | Purpose | Current state (P1) |
 | :--- | :--- | :--- | :--- |
-| `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | Stub CLI (`--help`, `--version`) |
+| `create-next-foundation` | `packages/create-next-foundation` | Interactive & non-interactive greenfield project scaffolder | P19 UX + `GenerationRequest` (writes in P20) |
 | `next-foundation-cli` | `packages/next-foundation-cli` | Day-2 module installer (`add`), code generators (`generate`), and diagnostics (`doctor`) | Stub CLI (`--help`, `--version`) |
-| `@next-foundation/generator-core` | `packages/generator-core` | Module manifests, DAG resolution, profile resolution, thin file staging | P16–P17 engine; config merger in P18 |
+| `@next-foundation/generator-core` | `packages/generator-core` | Module manifests, DAG resolution, profile resolution, composition | P16–P18 engine |
 | `@next-foundation/config` | `packages/shared-config` | Internal monorepo TypeScript, ESLint, Prettier, and Vitest configurations | Shared `tsconfig`, ESLint, and Prettier presets |
 
 *(Package names and npm scope ownership will be verified prior to public release in Phase P25. All packages are currently `private`.)*
@@ -132,7 +132,7 @@ pnpm smoke:cli
 
 | Directory | Package | Responsibility |
 | :--- | :--- | :--- |
-| `packages/create-next-foundation` | `create-next-foundation` | Future project creation CLI (bin: `create-next-foundation`) |
+| `packages/create-next-foundation` | `create-next-foundation` | Project creation CLI UX (bin: `create-next-foundation`; writes in P20) |
 | `packages/next-foundation-cli` | `next-foundation-cli` | Future module install / generators / doctor CLI (bin: `next-foundation-cli`) |
 | `packages/generator-core` | `@next-foundation/generator-core` | Future shared generation engine (ESM + `.d.ts`) |
 | `packages/shared-config` | `@next-foundation/config` | Shared `tsconfig` presets plus ESLint (`/eslint`) and Prettier (`/prettier`) presets consumed by the monorepo; never used by generated apps |
