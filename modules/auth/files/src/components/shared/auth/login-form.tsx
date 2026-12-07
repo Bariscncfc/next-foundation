@@ -42,12 +42,7 @@ const DEFAULT_LABELS = {
  * Minimal credential form for `/login`. Uses `useAuth().login` (Server Actions or same-origin
  * endpoints). Presentational only — validation and authentication stay on the server.
  */
-export function LoginForm({
-  returnTo,
-  labels,
-  className,
-  defaultIdentifier = "",
-}: LoginFormProps) {
+export function LoginForm({ returnTo, labels, className, defaultIdentifier = "" }: LoginFormProps) {
   const { login } = useAuth();
   const copy = { ...DEFAULT_LABELS, ...labels };
   const [identifier, setIdentifier] = useState(defaultIdentifier);
@@ -111,9 +106,7 @@ export function LoginForm({
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
             aria-invalid={Boolean(fieldErrors.identifier)}
-            aria-describedby={
-              fieldErrors.identifier ? "auth-login-identifier-error" : undefined
-            }
+            aria-describedby={fieldErrors.identifier ? "auth-login-identifier-error" : undefined}
             disabled={pending}
             required
           />

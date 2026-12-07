@@ -5,11 +5,7 @@ import "server-only";
 import type { LoginOperationResult, LogoutOperationResult } from "../contracts";
 import { isAuthenticationError } from "../errors";
 import type { LoginInput, PublicSession } from "../types";
-import {
-  loginWithCredentials,
-  logoutSession,
-  refreshCurrentSession,
-} from "./session";
+import { loginWithCredentials, logoutSession, refreshCurrentSession } from "./session";
 
 export interface LoginActionInput extends LoginInput {
   readonly returnTo?: string;
