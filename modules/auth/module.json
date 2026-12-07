@@ -2,10 +2,10 @@
   "id": "auth",
   "version": "0.4.0",
   "name": "Authentication",
-  "description": "Backend-independent sessions, REST adapter, CSRF checks and scoped client authentication.",
+  "description": "Backend-independent sessions, REST adapter, CSRF checks, scoped client auth, and a minimal customizable login flow.",
   "requires": ["ui", "api"],
   "conflicts": [],
-  "enhances": ["layouts", "query", "rbac"],
+  "enhances": ["layouts", "query", "rbac", "forms", "i18n"],
   "dependencies": {
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
@@ -17,6 +17,29 @@
     "node": ">=24.11.0"
   },
   "files": [
+    {
+      "source": "files/src/app/[locale]/login/page.tsx",
+      "target": "src/app/[locale]/login/page.tsx",
+      "condition": "has:i18n",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/[locale]/login/page.layouts.tsx",
+      "target": "src/app/[locale]/login/page.tsx",
+      "condition": "has:i18n+layouts",
+      "overwritePolicy": "prompt"
+    },
+    {
+      "source": "files/src/app/login/page.tsx",
+      "target": "src/app/login/page.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/app/login/page.layouts.tsx",
+      "target": "src/app/login/page.tsx",
+      "condition": "has:layouts",
+      "overwritePolicy": "prompt"
+    },
     {
       "source": "files/src/components/shared/auth/auth-guard.test.tsx",
       "target": "src/components/shared/auth/auth-guard.test.tsx",
@@ -31,6 +54,11 @@
     {
       "source": "files/src/components/shared/auth/guest-guard.tsx",
       "target": "src/components/shared/auth/guest-guard.tsx",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/components/shared/auth/login-form.tsx",
+      "target": "src/components/shared/auth/login-form.tsx",
       "overwritePolicy": "error"
     },
     {
@@ -76,8 +104,23 @@
       "overwritePolicy": "error"
     },
     {
+      "source": "files/src/lib/auth/login-page.ts",
+      "target": "src/lib/auth/login-page.ts",
+      "overwritePolicy": "error"
+    },
+    {
       "source": "files/src/lib/auth/redirects.ts",
       "target": "src/lib/auth/redirects.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/actions.ts",
+      "target": "src/lib/auth/server/actions.ts",
+      "overwritePolicy": "error"
+    },
+    {
+      "source": "files/src/lib/auth/server/auth-provider-actions.ts",
+      "target": "src/lib/auth/server/auth-provider-actions.ts",
       "overwritePolicy": "error"
     },
     {
@@ -207,6 +250,9 @@
   "validation": {
     "requiredFiles": [
       "src/lib/auth/server/session.ts",
+      "src/lib/auth/server/actions.ts",
+      "src/lib/auth/server/auth-provider-actions.ts",
+      "src/components/shared/auth/login-form.tsx",
       "src/providers/auth-provider.tsx",
       "src/hooks/use-auth.ts"
     ],

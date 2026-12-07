@@ -206,6 +206,13 @@ export function planModuleAdd(input: PlanModuleAddInput): ModuleAddPlan {
   }
 
   for (const planned of plannedModuleFiles) {
+    if (
+      selectedSet.has("i18n") &&
+      selectedSet.has("auth") &&
+      planned.target.startsWith("src/app/login/")
+    ) {
+      continue;
+    }
     const absoluteSource = resolveModuleSource(input.catalog, planned);
     const sourceBuf = readFileSync(absoluteSource);
     classifyFileChange({
@@ -300,6 +307,12 @@ export async function applyModuleAdd(input: ApplyModuleAddInput): Promise<ApplyM
       writeFileSync(absolute, write.content);
     }
     restorePackedGitignoreNames(manifest.projectRoot);
+    if (plan.selected.includes("i18n") && plan.selected.includes("auth")) {
+      const nonLocaleLogin = path.join(manifest.projectRoot, "src/app/login");
+      if (existsSync(nonLocaleLogin)) {
+        rmSync(nonLocaleLogin, { recursive: true, force: true });
+      }
+    }
     applied = true;
 
     if (!input.skipInstall) {
@@ -597,6 +610,13 @@ function buildWrites(
 
   const plannedModuleFiles = planAllModuleFiles(catalog, plan.selected, selectedSet);
   for (const planned of plannedModuleFiles) {
+    if (
+      selectedSet.has("i18n") &&
+      selectedSet.has("auth") &&
+      planned.target.startsWith("src/app/login/")
+    ) {
+      continue;
+    }
     const absoluteSource = resolveModuleSource(catalog, planned);
     stagedContents.set(planned.target, readFileSync(absoluteSource));
   }

@@ -257,19 +257,36 @@ describe("template architectural invariants for authentication", () => {
     const guardFiles = readdirSync(guardDir).filter(
       (name) => name.endsWith(".tsx") && !/\.(test|spec)\.tsx$/.test(name),
     );
-    assert.equal(guardFiles.length, 4);
+    assert.ok(guardFiles.includes("login-form.tsx"));
+    assert.ok(guardFiles.includes("auth-guard.tsx"));
+    assert.ok(guardFiles.includes("guest-guard.tsx"));
     for (const file of guardFiles) {
       const source = readFileSync(path.join(guardDir, file), "utf8");
       assert.doesNotMatch(source, /@\/lib\/auth\/server|next\/headers|server-only/);
     }
   });
 
-  test("canonical template contains zero playground auth routes, zero fixture backends, and zero demo credentials", () => {
+  test("canonical template ships /login with Server Actions and no playground fixtures or demo credentials", () => {
     assert.equal(existsSync(path.join(templateRoot, "src/app/showcase")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/app/[locale]/showcase")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/app/api/playground")), false);
     assert.equal(existsSync(path.join(templateRoot, "src/app/api/health/route.ts")), true);
     assert.equal(existsSync(path.join(templateRoot, "src/features")), false);
+    assert.equal(existsSync(path.join(templateRoot, "src/app/login/page.tsx")), false);
+    assert.equal(existsSync(path.join(templateRoot, "src/app/[locale]/login/page.tsx")), true);
+    assert.equal(existsSync(path.join(templateRoot, "src/lib/auth/server/actions.ts")), true);
+    const actions = readFileSync(path.join(templateRoot, "src/lib/auth/server/actions.ts"), "utf8");
+    assert.match(actions, /loginAction/);
+    assert.match(actions, /logoutAction/);
+    assert.match(actions, /refreshSessionAction/);
+    assert.doesNotMatch(actions, /demo-|playground-only|hardcoded password/i);
+    const loginPage = readFileSync(
+      path.join(templateRoot, "src/app/[locale]/login/page.tsx"),
+      "utf8",
+    );
+    assert.match(loginPage, /auth-provider-actions/);
+    assert.match(loginPage, /LoginForm/);
+    assert.doesNotMatch(loginPage, /demo-admin-pass|ada@demo/);
   });
 });
 

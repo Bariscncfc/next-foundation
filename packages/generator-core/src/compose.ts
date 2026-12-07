@@ -152,6 +152,25 @@ function planModuleFiles(
   return planned;
 }
 
+/**
+ * When `i18n` is selected, auth ships `/[locale]/login` and the unprefixed `/login` route must not
+ * remain (next-intl `localePrefix: "always"`).
+ */
+export function reconcileAuthLoginRoutes(
+  targetRoot: string,
+  selected: ReadonlySet<string>,
+  stagedFiles: readonly string[],
+): string[] {
+  if (!selected.has("i18n") || !selected.has("auth")) {
+    return [...stagedFiles];
+  }
+  const nonLocaleLoginRoot = path.join(targetRoot, "src/app/login");
+  if (existsSync(nonLocaleLoginRoot)) {
+    rmSync(nonLocaleLoginRoot, { recursive: true, force: true });
+  }
+  return stagedFiles.filter((relative) => !relative.startsWith("src/app/login/"));
+}
+
 function stagePlannedFiles(
   catalog: LoadedModuleCatalog,
   installOrder: readonly string[],
@@ -370,6 +389,8 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
 
     const stagedFiles = stagePlannedFiles(input.catalog, installOrder, selectedSet, staging);
     restorePackedGitignoreNames(staging);
+    // Locale routing owns `/[locale]/login`; drop the unprefixed auth login page when i18n is on.
+    const retainedStagedFiles = reconcileAuthLoginRoutes(staging, selectedSet, stagedFiles);
 
     if (input.projectName !== undefined && input.projectName.length > 0) {
       packageJson.name = input.projectName;
@@ -419,7 +440,7 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
         managedContents.push({ path: relative, content: readFileSync(absolute) });
       }
     }
-    for (const relative of stagedFiles) {
+    for (const relative of retainedStagedFiles) {
       const absolute = assertSafeProjectPath(staging, relative);
       if (existsSync(absolute) && lstatSync(absolute).isFile()) {
         managedContents.push({ path: relative, content: readFileSync(absolute) });
@@ -448,7 +469,7 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
     );
 
     // Ensure no path escapes (defense in depth after staging).
-    for (const relative of stagedFiles) {
+    for (const relative of retainedStagedFiles) {
       assertSafeProjectPath(staging, relative);
     }
 
@@ -460,7 +481,7 @@ export function composeProject(input: ComposeProjectInput): ComposeProjectResult
       installOrder,
       profileId,
       stagedFiles: [
-        ...stagedFiles,
+        ...retainedStagedFiles,
         "package.json",
         "next.config.ts",
         "src/proxy.ts",

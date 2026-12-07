@@ -3,6 +3,7 @@
 Single source of truth for execution progress across the [Master Roadmap](./master-roadmap.md).
 
 - **Last Completed Phase:** `P25 — NPM Publishing & Automated Releases` *(implemented on `chore/p25-npm-release`; not yet merged; first npm publish blocked on maintainer npm/GitHub setup)*
+- **Post-roadmap:** `AUTH-DX-001` (production-ready `/login` + Server Actions + `LoginForm`) on `feat/auth-dx-login-flow`
 - **Next Scheduled Phase:** none (roadmap complete through P25; public `v1.0.0` cut awaits approved Version Packages + `npm-publish` environment)
 
 ---

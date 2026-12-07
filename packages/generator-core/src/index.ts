@@ -41,6 +41,7 @@ export {
   type ComposeProjectInput,
   type ComposeProjectResult,
   CompositionError,
+  reconcileAuthLoginRoutes,
 } from "./compose.js";
 export {
   type CatalogPackageName,
