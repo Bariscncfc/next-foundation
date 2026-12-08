@@ -60,7 +60,7 @@ export function synthesizeProxy(
       cookieConfig,
       loginPath: "/login",
       protectedPrefixes: [],
-      guestOnlyPrefixes: [],
+      guestOnlyPrefixes: ["/login"],
     }),`
       : "";
 
@@ -82,6 +82,57 @@ ${responseHeaders}
 
 export const config = {
   matcher: ["/((?!api|_next|_vercel|.*\\\\..*).*)"],
+};
+`;
+  }
+
+  if (authorize) {
+    return `import { type NextRequest, NextResponse } from "next/server";
+
+import { securityConfig } from "@/config/security";
+import { resolveAuthCookieConfig } from "@/lib/auth/server/cookies";
+import { ${authorize.exportName} } from "${authorize.importPath}";
+import { createNonce, CSP_NONCE_HEADER } from "@/lib/security/csp";
+import { buildNonceCspHeaders } from "@/lib/security/headers";
+
+const cookieConfig = resolveAuthCookieConfig({
+  isProduction: process.env.NODE_ENV === "production",
+});
+
+export default function proxy(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.delete("content-security-policy");
+  headers.delete("content-security-policy-report-only");
+  headers.delete(CSP_NONCE_HEADER);
+
+  const authDecision = ${authorize.exportName}(
+    {
+      pathname: request.nextUrl.pathname,
+      search: request.nextUrl.search,
+      cookies: request.cookies,
+      returnTo: \`\${request.nextUrl.pathname}\${request.nextUrl.search}\`,
+    },
+    {
+      cookieConfig,
+      loginPath: "/login",
+      protectedPrefixes: [],
+      guestOnlyPrefixes: ["/login"],
+    },
+  );
+  if (authDecision.action === "redirect") {
+    return NextResponse.redirect(new URL(authDecision.destination, request.url));
+  }
+
+  if (securityConfig.cspMode === "static") return NextResponse.next({ request: { headers } });
+  const scoped = buildNonceCspHeaders(securityConfig, createNonce());
+  for (const [key, value] of Object.entries(scoped.request)) headers.set(key, value);
+  const response = NextResponse.next({ request: { headers } });
+  for (const [key, value] of Object.entries(scoped.response)) response.headers.set(key, value);
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|icon.svg).*)"],
 };
 `;
   }

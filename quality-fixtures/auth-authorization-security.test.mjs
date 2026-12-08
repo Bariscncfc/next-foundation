@@ -510,8 +510,8 @@ describe("server-only boundary and environment secret protection", () => {
       const source = readFileSync(path.join(serverDir, name), "utf8");
       assert.match(
         source,
-        /^import ["']server-only["'];/,
-        `src/lib/auth/server/${name} must start with import "server-only";`,
+        /^(?:["']use server["'];\s*)?import ["']server-only["'];/,
+        `src/lib/auth/server/${name} must start with import "server-only"; (optional "use server" first for Server Actions)`,
       );
     }
 

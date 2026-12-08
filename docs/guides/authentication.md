@@ -36,6 +36,8 @@ External Backend / Identity Gateway (via AuthAdapter, e.g. createRestAuthAdapter
 
 ```text
 src/
+├── app/
+│   └── login/page.tsx                # Guest login (or `app/[locale]/login` when i18n is selected)
 ├── config/
 │   └── env.server.ts                 # Optional AUTH_* server-only variables (`server-only`)
 ├── types/
@@ -45,6 +47,7 @@ src/
 │       ├── types.ts                  # Role, Permission, AuthUser, Session, PublicSession, AuthStatus
 │       ├── errors.ts                 # AuthenticationError + kind guards + normalizeAdapterError
 │       ├── contracts.ts              # AuthAdapter, SessionStore, Login/Logout/Refresh contracts
+│       ├── login-page.ts             # Shared guest-page returnTo helpers
 │       ├── permissions.ts            # Pure deny-by-default role/permission predicates
 │       ├── redirects.ts              # sanitizeRedirectPath & buildLoginRedirectUrl
 │       ├── navigation.ts             # canViewNavEntry & filterNavigationByAccess
@@ -54,6 +57,8 @@ src/
 │       │   ├── auth-context.ts       # Typed React context contract
 │       │   └── query-isolation.ts    # User/tenant-scoped keys, epoch cache guard, private purge
 │       └── server/                   # Every file starts with `import "server-only"`
+│           ├── actions.ts            # loginAction / logoutAction / refreshSessionAction
+│           ├── auth-provider-actions.ts # authProviderActions map for AuthProvider
 │           ├── session-codec.ts      # HKDF-SHA256 + AES-256-GCM AEAD & HMAC-SHA256 codecs
 │           ├── cookies.ts            # __Host-nf_session / nf_session cookie attributes & I/O
 │           ├── csrf.ts               # Origin, Sec-Fetch-Site, method, and HMAC CSRF checks
@@ -68,7 +73,7 @@ src/
 │   └── use-auth.ts                   # useAuth, useSession, usePermission, useRole
 └── components/
     └── shared/
-        └── auth/                     # AuthGuard, GuestGuard, PermissionGuard, RoleGuard
+        └── auth/                     # LoginForm, AuthGuard, GuestGuard (+ RBAC guards)
 ```
 
 Notice there are **no internal `index.ts` barrel files** inside `src/lib/auth/` or `src/components/shared/auth/`—import directly from the specific module so bundler server/client boundaries stay unambiguous.
@@ -165,19 +170,34 @@ If an identity provider issues large enterprise JWTs (for example 50+ SAML/AD gr
 
 ---
 
-## 5. Login, Logout & Remote Revocation
+## 5. Login UI, Logout & Remote Revocation
 
-### Login (`loginWithCredentials` / `POST` Route Handler)
+### Generated login surface (`AUTH-DX-001`)
 
-1. Verify `POST` method (`assertMutationMethod`) and trusted origin (`verifyTrustedOrigin`).
-2. Authenticate credentials via `adapter.authenticate()`. Upstream `400`/`401`/`403`/`404`/`422` login failures normalize to uniform `AuthenticationError` (`kind: "invalid-credentials"`, safe message `"Invalid credentials."`) so responses never leak whether an email exists.
+Installing `auth` ships a minimal, backend-independent login flow:
+
+| Artifact | Role |
+| :--- | :--- |
+| `src/app/login/page.tsx` (or `src/app/[locale]/login` with `i18n`) | Guest page; redirects authenticated visitors; mounts `AuthProvider` with Server Actions |
+| `src/components/shared/auth/login-form.tsx` | Presentational credential form (`ui` primitives; optional label overrides for i18n) |
+| `src/lib/auth/server/actions.ts` | `loginAction` / `logoutAction` / `refreshSessionAction` |
+| `src/lib/auth/server/auth-provider-actions.ts` | `authProviderActions` map for `AuthProvider` |
+
+Optional modules enhance the same targets without becoming requirements: `layouts` wraps the page in `AuthLayout`; `i18n` localizes the route and `auth.login.*` messages; `forms` remains compatible (the shipped form stays on `ui` inputs so shared-layer boundaries hold); `rbac` continues to own server route-access helpers.
+
+Wire `authProviderActions` into any authenticated layout that mounts `AuthProvider`. Configure `AUTH_API_BASE_URL` (or `API_BASE_URL`) and your `AuthAdapter`—no fixtures or hardcoded credentials are generated.
+
+### Login (`loginWithCredentials` / Server Actions)
+
+1. Verify trusted origin (`verifyTrustedOrigin`) on the Server Action / Route Handler request.
+2. Authenticate credentials via `adapter.login()`. Upstream `400`/`401`/`403`/`404`/`422` login failures normalize to uniform `AuthenticationError` (`kind: "invalid-credentials"`, safe message `"Invalid credentials."`) so responses never leak whether an email exists.
 3. Generate a fresh session identifier (preventing session fixation), seal or sign the session cookie, issue a session-bound HMAC CSRF cookie, and set `Cache-Control: private, no-store, max-age=0`.
 4. Redirect only through `sanitizeRedirectPath(returnTo)`.
 
-### Logout (`logoutSession` / `POST` Route Handler)
+### Logout (`logoutSession` / Server Actions)
 
 1. Reject `GET` logout endpoints (`405 Method Not Allowed`) so `<img src="/api/auth/logout">` or link prefetching can never sign users out.
-2. Verify `Origin`/`Sec-Fetch-Site` and double-submit `x-csrf-token` (`verifyCsrfRequest`).
+2. Verify `Origin`/`Sec-Fetch-Site` and double-submit `x-csrf-token` (`verifyCsrfRequest`) when a CSRF token is required.
 3. Mark the session ID in the refresh coordinator tombstone set (`invalidateSession`) so an in-flight refresh from before logout can never re-persist credentials.
 4. Clear local session and CSRF cookies **even if remote backend revocation fails** (`remoteRevoked: false` is reported in `LogoutOperationResult` for structured logging without trapping the user in a broken signed-in state).
 
@@ -279,11 +299,27 @@ If you create `src/proxy.ts`, call `evaluateAuthProxyRequest(request, { protecte
 
 ### Scoped `AuthProvider` (`src/providers/auth-provider.tsx`)
 
-`AuthProvider` is **not** mounted globally in the root `src/app/layout.tsx` unless your entire app requires session bootstrap—keeping public routes (`/`) statically prerenderable. Mount it in authenticated or hybrid segment layouts, hydrated from server `getClientAuthBootstrap()`:
+`AuthProvider` is **not** mounted globally in the root `src/app/layout.tsx` unless your entire app requires session bootstrap—keeping public routes (`/`) statically prerenderable. Mount it in authenticated or hybrid segment layouts (and on `/login`), hydrated from server `getClientAuthBootstrap()` and wired to Server Actions:
 
 ```tsx
+import { authProviderActions } from "@/lib/auth/server/auth-provider-actions";
+import { getClientAuthBootstrap } from "@/lib/auth/server/session";
+import { AuthProvider } from "@/providers/auth-provider";
+
 const bootstrap = await getClientAuthBootstrap();
-// bootstrap = { session: PublicSession | null, csrfToken?: string }
+// bootstrap = { initialSession, initialError, needsRefresh }
+
+return (
+  <AuthProvider
+    initialSession={bootstrap.initialSession}
+    initialError={bootstrap.initialError}
+    needsInitialRefresh={bootstrap.needsRefresh}
+    actions={authProviderActions}
+    navigateOnAuthChange
+  >
+    {children}
+  </AuthProvider>
+);
 ```
 
 ### Client Hooks (`src/hooks/use-auth.ts`)

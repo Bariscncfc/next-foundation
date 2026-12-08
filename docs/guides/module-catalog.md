@@ -14,7 +14,7 @@ Install at create time (`--features`) or day-2 (`next-foundation-cli add <id>`).
 | `theme` | Light/dark/system (`next-themes`) | `ui` | Yes |
 | `layouts` | App shells, nav, shared content/feedback | `ui` | Yes |
 | `api` | Native `fetch` HTTP client, errors, retry | — | Yes |
-| `auth` | Sessions, REST adapter, CSRF, client guards | `ui`, `api` | Yes |
+| `auth` | Sessions, REST adapter, CSRF, `/login` + LoginForm, client guards | `ui`, `api` | Yes |
 | `rbac` | Roles/permissions, server + client guards | `auth` | Yes |
 | `query` | TanStack Query client + SSR helpers | `api` | Yes |
 | `zustand` | Scoped Zustand stores | — | Yes |
