@@ -21,24 +21,24 @@ allowBuilds:
 # Single source of truth for dev-tooling versions shared by workspace packages.
 # Packages reference these with the `catalog:` protocol.
 catalog:
-  "@commitlint/cli": ^21.2.4
-  "@commitlint/config-conventional": ^21.2.4
+  "@commitlint/cli": ^21.3.0
+  "@commitlint/config-conventional": ^21.3.0
   "@eslint/js": ^9.39.5
   "@types/node": ^24.0.0
   eslint: ^9.39.5
-  eslint-config-prettier: ^10.1.9
+  eslint-config-prettier: ^10.2.0
   eslint-import-resolver-typescript: ^3.10.1
   eslint-plugin-import: ^2.32.0
   eslint-plugin-simple-import-sort: ^14.0.0
-  globals: ^17.14.0
+  globals: ^17.15.0
   husky: ^9.1.7
-  lint-staged: ^17.6.3
-  prettier: ^3.10.1
+  lint-staged: ^17.7.0
+  prettier: ^3.10.2
   tsup: ^9.0.0
   # Exact pin shared with templates/base: typescript-eslint supports >=4.8.4 <6.1.0 and TypeScript 7
   # ships no compiler API (see ADR-0013 and ADR-0011).
   typescript: 6.0.3
-  typescript-eslint: ^8.74.0
+  typescript-eslint: ^8.75.0
 
 minimumReleaseAgeExclude:
   - lint-staged@17.6.3
