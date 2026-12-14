@@ -65,7 +65,7 @@
     "prepare": "node scripts/prepare-hooks.mjs"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@next-foundation/config": "workspace:*",
